@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
+name: NiyamSutra
+# Same gate as your laptop: node .niyamsutra/scripts/niyamsutra.mjs gate
+# Branch protection should require: "NiyamSutra Gate", "Secret scan", "SAST (Semgrep)" (run: node .niyamsutra/scripts/niyamsutra.mjs protect)
+on:
+  pull_request:
+  pull_request_review:   # re-run the gate when a review is submitted (the PR-review check needs it)
+    types: [submitted, dismissed]
+  push:
+    branches: [main, master, develop]
+  schedule:
+    - cron: '0 3 * * 1'   # weekly 3C quality report
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# GitHub Free private repos: 2,000 Actions min/month. Cancel superseded runs, cap every job.
+concurrency:
+  group: niyamsutra-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: NiyamSutra Gate
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # NIYAMSUTRA:TOOLCHAIN (the installer fills in setup steps for your stack; add yours here if you copied this file by hand)
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci
+          elif [ -f package.json ]; then npm install
+          fi
+      - name: Rule files in sync (the PR's own generator; it may be a kit upgrade)
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
+        run: node .niyamsutra/scripts/niyamsutra.mjs gen --check
+      - name: Use the base branch gate scripts (niyamsutra-base-scripts - a PR cannot weaken its own gate)
+        if: github.event_name == 'pull_request' || github.event_name == 'pull_request_review'
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          git fetch --no-tags origin "$BASE_REF" || true
+          git checkout "origin/$BASE_REF" -- .niyamsutra/scripts .niyamsutra/niyamsutra.config.json || echo "base branch has no NiyamSutra files yet (first install PR): using the PR's own scripts"
+      - name: Report must be committed and fresh (PRs; judged by the base scripts)
+        if: (github.event_name == 'pull_request' || github.event_name == 'pull_request_review') && github.actor != 'dependabot[bot]' && github.actor != 'renovate[bot]'
+        run: node .niyamsutra/scripts/niyamsutra.mjs report --verify
+      - name: NiyamSutra gate (build, tests, coverage, lint, static, deps, conventions, 2A/2C/3A/3B + GitHub review)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NIYAMSUTRA_BASE_SCRIPTS: ${{ (github.event_name == 'pull_request' || github.event_name == 'pull_request_review') && '1' || '' }}
+        run: node .niyamsutra/scripts/niyamsutra.mjs gate --ci
+      - name: NiyamSutra report
+        if: always()
+        run: node .niyamsutra/scripts/niyamsutra.mjs report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: niyamsutra-report, path: .niyamsutra/reports/ }
+
+  secrets:
+    name: Secret scan
+    if: github.event_name != 'schedule' && github.event_name != 'pull_request_review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz -o gitleaks.tgz
+          echo "ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d  gitleaks.tgz" | sha256sum -c -
+          tar xzf gitleaks.tgz gitleaks
+          ./gitleaks detect --source . --redact --no-banner
+
+  sast:
+    name: SAST (Semgrep)
+    if: github.event_name != 'schedule' && github.event_name != 'pull_request_review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: { image: semgrep/semgrep }
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config auto --error
+
+  dependency-review:
+    name: Dependency review
+    # Needs GitHub Advanced Security on PRIVATE repos (not on Free): then it only warns. OSV job below is the free scanner.
+    continue-on-error: true
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+          deny-licenses: GPL-3.0-only, AGPL-3.0-only   # license compliance; edit to your policy
+
+  osv:
+    name: Dependency scan (OSV)
+    if: github.event_name != 'schedule' && github.event_name != 'pull_request_review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: osv-scanner (free, all ecosystems)
+        run: |
+          curl -sSfL https://github.com/google/osv-scanner/releases/download/v1.9.1/osv-scanner_linux_amd64 -o osv-scanner
+          echo "c52d68f857d9aa6d6a2e98fcf0fda9e75307d59ee1fe1db26ffc588f1c5fda33  osv-scanner" | sha256sum -c -
+          chmod +x osv-scanner
+          rc=0; ./osv-scanner -r . || rc=$?
+          if [ "$rc" = "128" ]; then echo "no lockfiles/packages found: nothing to scan"; rc=0; fi
+          exit $rc
+
+  quality:
+    name: 3C quality report
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node .niyamsutra/scripts/niyamsutra.mjs quality scan
+      - run: node .niyamsutra/scripts/niyamsutra.mjs report
+      - run: node .niyamsutra/scripts/niyamsutra.mjs maturity --no-gh
+      - uses: actions/upload-artifact@v4
+        with: { name: niyamsutra-quality-report, path: .niyamsutra/reports/ }

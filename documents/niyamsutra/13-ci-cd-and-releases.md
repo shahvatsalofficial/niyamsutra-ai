@@ -1,0 +1,48 @@
+# CI/CD and releases
+
+## In your project
+
+| Platform | Template | Where |
+|---|---|---|
+| GitHub Actions | `github-niyamsutra.yml`, `github-niyamsutra-main-watch.yml` | Written to `.github/workflows/` |
+| GitLab CI | `gitlab-ci.niyamsutra.yml` | `.niyamsutra/ci/` |
+| Azure Pipelines | `azure-pipelines.niyamsutra.yml` | `.niyamsutra/ci/` |
+
+`--ci=central` or `--ci=none` skips writing workflows when your organisation manages them.
+
+## Branch protection
+
+```bash
+npx niyamsutra protect            # prints the command
+npx niyamsutra protect --apply    # applies it (needs gh and admin rights)
+```
+
+Where protection is not available (a private repository on GitHub Free) use `merge <PR> --yes`, which checks everything before merging.
+
+## Release flow in your project
+
+```mermaid
+flowchart LR
+  F[Fragment per branch] --> P[release plan]
+  P --> S[A person stamps the version]
+  S --> T[Tag]
+```
+
+## Upgrade a project
+
+```bash
+npx niyamsutra@latest upgrade --check
+npx niyamsutra@latest upgrade --yes
+```
+
+Your edits are kept. Migrations run in version order.
+
+## This repository
+
+| Workflow | Does |
+|---|---|
+| `ci.yml` | Package test on Linux, Windows and macOS with Node 22, 24 and 26; full self-test on each system |
+| `codeql.yml` | Static analysis |
+| `scorecard.yml` | OpenSSF Scorecard |
+| `pages.yml` | Publishes this documentation |
+| `release.yml` | On a version tag: checks, packages, creates the GitHub release, publishes to npm when a token is configured |

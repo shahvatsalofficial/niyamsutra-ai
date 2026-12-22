@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functional specification | NiyamSutra AI</title>
+<meta name="description" content="Give a team one enforceable way of working with AI coding agents, across tools and languages, with evidence.">
+<meta name="author" content="Vatsal Shah">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/04-functional-specification.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="Functional specification | NiyamSutra AI">
+<meta property="og:description" content="Give a team one enforceable way of working with AI coding agents, across tools and languages, with evidence.">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/04-functional-specification.html">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Functional specification","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../index.html">NiyamSutra AI</a>
+<nav aria-label="Main"><ul>
+<li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
+<li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="../../samples/index.html">Proof</a></li>
+<li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<div class="layout"><aside class="toc"><details><summary>Chapters</summary><ol start="0"><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="04-functional-specification.html" aria-current="page">Functional specification</a></li><li><a href="05-technical-reference.html">Technical reference</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="07-cli-reference.html">Command reference</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ol></details></aside><article><h1 id="functional-specification">Functional specification</h1>
+<h2 id="purpose">Purpose</h2>
+<p>Give a team one enforceable way of working with AI coding agents, across tools and languages, with evidence.</p>
+<h2 id="actors">Actors</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Actor</th><th scope="col">Description</th></tr></thead><tbody><tr><td>Developer</td><td>Uses the kit every day</td></tr><tr><td>AI agent</td><td>Any coding assistant following the generated rules</td></tr><tr><td>Reviewer</td><td>Named person who approves</td></tr><tr><td>Lead</td><td>Configures and owns the rules</td></tr><tr><td>CI system</td><td>Repeats the gate on the server</td></tr></tbody></table></div>
+<h2 id="features">Features</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">ID</th><th scope="col">Feature</th><th scope="col">Behaviour</th><th scope="col">Level</th></tr></thead><tbody><tr><td>F-01</td><td>Maturity scan</td><td>Reads files, tests, CI, configuration and git history; reports done, partial, missing, unknown; changes only the report folder</td><td>All</td></tr><tr><td>F-02</td><td>Install and upgrade</td><td>Adds the kit; keeps user edits; works for one project or a folder of projects</td><td>1</td></tr><tr><td>F-03</td><td>Constitution</td><td>Written rules on 13 topics, applied to every selected tool</td><td>1A</td></tr><tr><td>F-04</td><td>Skill and role library</td><td>64 skills and 6 roles generated from one source</td><td>1B</td></tr><tr><td>F-05</td><td>Work artifacts</td><td>31 templates; lint; push to Jira or Redmine after a person agrees</td><td>1C</td></tr><tr><td>F-06</td><td>Tests with code</td><td>Source change without a test change fails</td><td>2A</td></tr><tr><td>F-07</td><td>CI gate</td><td>Branch, commit, size, secrets, build, test, coverage, lint, format, static, dependency, SAST, licence</td><td>2B</td></tr><tr><td>F-08</td><td>Review disposition</td><td>Every finding resolved, rejected with reason or deferred with ticket</td><td>2C</td></tr><tr><td>F-09</td><td>Human approval</td><td>Named approvals for artifacts and code; stale when content changes</td><td>3A, 3B</td></tr><tr><td>F-10</td><td>Quality after merge</td><td>Reverts and hotfixes of agent work, per 100 commits</td><td>3C</td></tr><tr><td>F-11</td><td>Evidence reports</td><td>HTML and JSON per branch; required and fresh before push</td><td>All</td></tr><tr><td>F-12</td><td>Guard</td><td>Asks before destructive commands; can limit edits to a folder</td><td>Safety</td></tr><tr><td>F-13</td><td>Memory</td><td>Decisions, learnings, saved context, retrospective</td><td>Team</td></tr><tr><td>F-14</td><td>Browser checks</td><td>Drive an installed browser for QA, accessibility, motion, vitals, screenshots</td><td>Quality</td></tr><tr><td>F-15</td><td>Security report</td><td>Secrets incl. history, CI and container checks, lock files, bill of materials, OWASP and STRIDE mapping</td><td>Security</td></tr><tr><td>F-16</td><td>Documents</td><td>Typed templates, lint, HTML and Word output</td><td>Docs</td></tr></tbody></table></div>
+<h2 id="business-rules">Business rules</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">ID</th><th scope="col">Rule</th></tr></thead><tbody><tr><td>R-01</td><td>An AI agent cannot record a human decision</td></tr><tr><td>R-02</td><td>An approval is bound to the exact change and expires when the code changes</td></tr><tr><td>R-03</td><td>Ledgers are append-only; editing or deleting an old event fails the gate in CI and strict mode</td></tr><tr><td>R-04</td><td>A pull request is checked with the base branch's gate scripts, so it cannot weaken its own check</td></tr><tr><td>R-05</td><td>Nothing leaves the machine without an explicit yes and a receipt</td></tr><tr><td>R-06</td><td>A scan never reports &quot;missing&quot; for something it cannot see; it reports &quot;unknown&quot;</td></tr></tbody></table></div>
+<h2 id="acceptance-criteria">Acceptance criteria</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">ID</th><th scope="col">Given</th><th scope="col">When</th><th scope="col">Then</th></tr></thead><tbody><tr><td>AC-1</td><td>A branch that changes source only</td><td>the gate runs</td><td>it fails on &quot;Tests ship with implementation&quot;</td></tr><tr><td>AC-2</td><td>A credential in added lines</td><td>the gate runs</td><td>it fails and names the file and line</td></tr><tr><td>AC-3</td><td>An agent shell</td><td><code>approve code</code> is run</td><td>it is refused</td></tr><tr><td>AC-4</td><td>An approved change</td><td>the code is edited</td><td>the approval is stale</td></tr><tr><td>AC-5</td><td>No report, or an old one</td><td><code>git push</code></td><td>the push is refused</td></tr><tr><td>AC-6</td><td>A project without a lock file</td><td>the kit is installed</td><td>no <code>npm audit</code> step is configured</td></tr></tbody></table></div>
+<h2 id="out-of-scope">Out of scope</h2>
+<p>Replacing your AI tool, CI service, scanners or tracker. Certifying compliance. Containing a hostile agent.</p>
+<div class="pager"><a class="btn" href="03-how-to-use.html">Previous: How to use it</a><a class="btn" href="05-technical-reference.html">Next: Technical reference</a></div></article></div>
+</main>
+<footer><div class="wrap">
+<p>NiyamSutra AI 0.1.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
+<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,3 @@
+#!/bin/sh
+# The hook lives in <project>/.githooks, the scripts in <project>/.niyamsutra (also right inside a sub-folder of a bigger repo).
+exec node "$(cd "$(dirname "$0")/.." && pwd)/.niyamsutra/scripts/niyamsutra.mjs" hook commit-msg "$1"

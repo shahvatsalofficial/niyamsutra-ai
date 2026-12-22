@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
+name: Bug report
+description: Something in the kit does not work as the guide says
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Please do not paste secrets, tokens, customer data or private repository names. If it is a security problem, do NOT open an issue: see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Kit version
+      description: "Run: node .niyamsutra/scripts/niyamsutra.mjs version"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Windows / macOS / Linux, Node version (node -v), AI tool and version if relevant
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you ran
+      description: The exact commands, in order
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+      description: Include the exact message. Say whether it happens every time.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: "Output of: node .niyamsutra/scripts/niyamsutra.mjs doctor"

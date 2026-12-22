@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
+# Azure DevOps: reference from azure-pipelines.yml (template) and add a branch policy (build validation) on this build.
+# Differences from the GitHub template (be aware): only Node is installed (add your toolchain steps); no GitHub-review check
+# (use Azure reviewer policies); no main-watch workflow.
+trigger: [main, master, develop]
+pr: [main, master, develop]
+pool: { vmImage: ubuntu-latest }
+steps:
+  - checkout: self
+    fetchDepth: 0
+  - task: NodeTool@0
+    inputs: { versionSpec: '22.x' }
+  - script: |
+      if [ -f package-lock.json ]; then npm ci; elif [ -f package.json ]; then npm install; fi
+    displayName: Install dependencies
+  - script: |
+      if [ "$BUILD_REASON" = "PullRequest" ]; then
+        node .niyamsutra/scripts/niyamsutra.mjs gen --check
+        TARGET="${SYSTEM_PULLREQUEST_TARGETBRANCH#refs/heads/}"
+        git fetch --no-tags origin "$TARGET" || true
+        git checkout "origin/$TARGET" -- .niyamsutra/scripts .niyamsutra/niyamsutra.config.json || echo "base has no NiyamSutra files yet: using the PR's own scripts"
+        node .niyamsutra/scripts/niyamsutra.mjs report --verify
+      fi
+    displayName: Base-branch gate scripts + report committed and fresh (PRs)
+  - script: NIYAMSUTRA_BASE_SCRIPTS="$([ "$BUILD_REASON" = "PullRequest" ] && echo 1)" node .niyamsutra/scripts/niyamsutra.mjs gate --ci
+    displayName: NiyamSutra gate
+  - script: node .niyamsutra/scripts/niyamsutra.mjs report
+    condition: always()
+    displayName: NiyamSutra report
+  - publish: .niyamsutra/reports
+    artifact: niyamsutra-report
+    condition: always()
+  - script: |
+      curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz -o gitleaks.tgz
+      echo "ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d  gitleaks.tgz" | sha256sum -c -
+      tar xzf gitleaks.tgz gitleaks
+      ./gitleaks detect --source . --redact --no-banner
+    displayName: Secret scan
+  - script: pip install semgrep && semgrep scan --config auto --error
+    displayName: SAST (Semgrep)

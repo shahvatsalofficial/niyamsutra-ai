@@ -1,0 +1,18 @@
+$ npx niyamsutra doctor
+[OK] niyamsutra.config.json is valid JSON
+[OK] Node >= 22 - v24.15.0
+[OK] Git repository
+[OK] Git hooks active (pre-push found) - demo-shop\.githooks\pre-push
+[OK] Skill size budget (descriptions <= 260 chars, ceilings only shrink)
+[OK] Generated tool files in sync
+[WARN] Project context filled in
+[WARN] Gate commands configured - build, coverage, lint, format, static, deps, sast, license empty
+[INFO] tool: gitleaks - optional locally, CI installs it (see tools/install-scanners)
+[INFO] tool: semgrep - optional locally, CI installs it (see tools/install-scanners)
+[INFO] tool: osv-scanner - optional locally, CI installs it (see tools/install-scanners)
+[OK] tool: gh
+[INFO] Tracker configured - none
+[INFO] NIYAMSUTRA_TRACKER_TOKEN env set - only needed for artifact push --yes
+[WARN] CODEOWNERS has real owners - required reviewers need it
+
+[exit code 0]

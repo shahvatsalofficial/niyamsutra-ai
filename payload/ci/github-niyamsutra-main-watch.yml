@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
+name: NiyamSutra main watch
+# GitHub Free + private repo has no branch protection. This is the DETECTIVE replacement:
+# every push to a default branch must come from a pull request with an approving review ON ITS FINAL COMMIT.
+# If not, an issue is opened and the run fails (visible, but it cannot block or undo the push).
+# Better: make the repo public, or use GitLab/Azure DevOps policies, or limit Write access and merge with:
+#   node .niyamsutra/scripts/niyamsutra.mjs merge <PR> --yes
+on:
+  push:
+    branches: [main, master, develop]
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+concurrency:
+  group: niyamsutra-main-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    name: Reached main via approved PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the pushed commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          ok=0
+          for n in $(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[].number'); do
+            head=$(gh api "repos/$REPO/pulls/$n" --jq '.head.sha')
+            a=$(gh api "repos/$REPO/pulls/$n/reviews?per_page=100" --jq "[.[] | select(.state==\"APPROVED\" and .commit_id==\"$head\")] | length")
+            if [ "$a" -ge 1 ]; then ok=1; fi
+          done
+          if [ "$ok" != "1" ]; then
+            gh issue create --repo "$REPO" --title "NiyamSutra: ${SHA:0:7} reached the default branch without an approved PR" \
+              --body "Commit $SHA was pushed by @$ACTOR without a pull request that has an approving review on its final commit. Review it now and, if needed, revert." \
+              || echo "could not open an issue (are Issues enabled?)"
+            echo "::error::push without approved PR"
+            exit 1
+          fi

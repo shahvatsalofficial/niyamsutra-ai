@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security and privacy | NiyamSutra AI</title>
+<meta name="description" content="The kit collects nothing: no telemetry, no analytics, no account, no update check.">
+<meta name="author" content="Vatsal Shah">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/10-security-and-privacy.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="Security and privacy | NiyamSutra AI">
+<meta property="og:description" content="The kit collects nothing: no telemetry, no analytics, no account, no update check.">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/10-security-and-privacy.html">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Security and privacy","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../index.html">NiyamSutra AI</a>
+<nav aria-label="Main"><ul>
+<li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
+<li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="../../samples/index.html">Proof</a></li>
+<li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<div class="layout"><aside class="toc"><details><summary>Chapters</summary><ol start="0"><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="05-technical-reference.html">Technical reference</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="07-cli-reference.html">Command reference</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="10-security-and-privacy.html" aria-current="page">Security and privacy</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ol></details></aside><article><h1 id="security-and-privacy">Security and privacy</h1>
+<h2 id="privacy-in-one-line">Privacy in one line</h2>
+<p>The kit collects nothing: no telemetry, no analytics, no account, no update check.</p>
+<h2 id="when-data-leaves-your-machine">When data leaves your machine</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Action</th><th scope="col">Destination</th><th scope="col">Consent</th></tr></thead><tbody><tr><td><code>artifact push</code></td><td>Your Jira or Redmine</td><td><code>--yes</code></td></tr><tr><td>CI gate reading reviews</td><td>Your repository's GitHub API</td><td>CI configuration</td></tr><tr><td><code>second-opinion</code></td><td>The AI command-line tool you name</td><td><code>--yes</code></td></tr><tr><td><code>canary</code>, <code>benchmark</code>, <code>security --url</code>, <code>linkcheck</code>, <code>browse</code></td><td>The URL you give</td><td><code>--yes</code> for remote addresses</td></tr><tr><td><code>upgrade --git</code></td><td>The git server you give</td><td><code>--yes</code></td></tr><tr><td>Opening a generated HTML document that has diagrams</td><td>A public CDN for the Mermaid library</td><td>Opening the file</td></tr></tbody></table></div>
+<p>Commands that send data record a receipt in a hash-chained log: <code>egress list</code>, <code>egress verify</code>.</p>
+<h2 id="protections-in-the-kit">Protections in the kit</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Threat</th><th scope="col">Protection</th><th scope="col">Limit</th></tr></thead><tbody><tr><td>Secret committed</td><td>Pattern scan at commit and in the gate; history scan in <code>security</code></td><td>Patterns miss unusual formats; also run a dedicated scanner</td></tr><tr><td>Destructive command</td><td><code>guard</code> asks, some are never allowed; push hook blocks force push in Claude Code</td><td>Cannot see inside scripts</td></tr><tr><td>Agent approving itself</td><td>Human-only commands refuse in agent shells</td><td>Environment detection, not identity</td></tr><tr><td>Pull request weakening its own gate</td><td>CI uses base branch scripts</td><td>Platform admins can override</td></tr><tr><td>History rewritten</td><td>Append-only ledger check</td><td>Strongest with branch protection</td></tr></tbody></table></div>
+<h2 id="your-responsibilities">Your responsibilities</h2>
+<ul><li>Turn on branch protection and required reviews.</li><li>Keep tokens in environment variables or your CI's secret store.</li><li>Read reports before sharing them: they can contain names, addresses from git history and paths.</li><li>Treat <code>.git/niyamsutra</code> as sensitive if you used <code>browse login</code>.</li></ul>
+<h2 id="security-of-the-package-itself">Security of the package itself</h2>
+<ul><li>Zero runtime and development dependencies.</li><li>Source is public and readable; the npm package is the same files.</li><li>CI runs the tests, CodeQL and OpenSSF Scorecard.</li><li>Report a vulnerability privately through GitHub security advisories. See <code>SECURITY.md</code>.</li></ul>
+<h2 id="not-claimed">Not claimed</h2>
+<p>No third-party penetration test or audit has been done. The kit is not certified against any standard.</p>
+<div class="pager"><a class="btn" href="09-quality-gate-and-approvals.html">Previous: Quality gate and approvals</a><a class="btn" href="11-ai-tools.html">Next: AI tools and compatibility</a></div></article></div>
+</main>
+<footer><div class="wrap">
+<p>NiyamSutra AI 0.1.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
+<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
+</div></footer>
+</body>
+</html>

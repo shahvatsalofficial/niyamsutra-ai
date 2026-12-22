@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NiyamSutra Getting Started</title>
+<style>
+:root{--bg:#f6f7f9;--fg:#15171a;--card:#fff;--mut:#5b6470;--line:#e3e6ea;--acc:#2457d6;--code:#eef1f5;--ok:#0a7d3b;--warn:#a15c00}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--fg:#e8eaed;--card:#171a20;--mut:#9aa3af;--line:#262b33;--acc:#7da2ff;--code:#1f242c;--ok:#3ddc84;--warn:#f5b041}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,Segoe UI,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 16px 80px}h1{margin:0 0 4px}h2{margin:44px 0 8px;padding-bottom:6px;border-bottom:2px solid var(--line)}h3{margin:22px 0 4px}
+.lead,.mut{color:var(--mut)}code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto;font-size:13.5px;line-height:1.5;position:relative}pre code{padding:0;background:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:14px 0}.card.ok{border-left:5px solid var(--ok)}.card.warn{border-left:5px solid var(--warn)}.card.info{border-left:5px solid var(--acc)}
+.step{counter-increment:s;position:relative;padding-left:46px;margin:18px 0}.step:before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+@media(prefers-color-scheme:dark){.step:before{color:#0f1115}}.steps{counter-reset:s}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 24px}nav a{color:var(--acc);text-decoration:none;border:1px solid var(--line);background:var(--card);padding:4px 10px;border-radius:99px;font-size:14px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px;display:block;overflow-x:auto}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--code)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:5px 11px;border-radius:99px;cursor:pointer;font:inherit;font-size:14px}.tabs button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media(prefers-color-scheme:dark){.tabs button[aria-pressed=true]{color:#0f1115}}
+.prompt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}.prompt h4{margin:0 0 4px;font-size:15px}.prompt pre{margin:6px 0 0;white-space:pre-wrap}
+.copy{float:right;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:12.5px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}summary{cursor:pointer;font-weight:600}
+</style></head><body><main>
+<h1>NiyamSutra Getting Started</h1>
+<p class="mut">Kit version 0.1.0 · <a href="NiyamSutra-Developer-Guide.html">full manual</a> · <a href="COMPLETE-GUIDE.html">complete guide</a> · <a href="AUDIT-REPORT-v0.1.0.html">audit report</a> · check your version: <code>node .niyamsutra/scripts/niyamsutra.mjs version</code></p>
+<p class="lead">From zero to your first report in about 20 minutes. No experience with the kit needed. Every step has the exact command and what you should see.</p>
+<nav><a href="#need">1. What you need</a><a href="#path">2. Pick a path</a><a href="#install">3. Install</a><a href="#oneclick">3a. One click</a><a href="#setup">4. Set up</a><a href="#report">5. Make the report</a><a href="#scan">6. Scan maturity</a><a href="#oneshot">6b. Scan without installing</a><a href="#daily">7. Daily use</a><a href="#prompts">8. Prompts per tool</a><a href="#platforms">8b. Agent platforms</a><a href="#new16">8c. Safety and memory</a><a href="#new17">8d. Browser and brain</a><a href="#fix">9. If it breaks</a><a href="#cheat">10. Cheat sheet</a></nav>
+
+<div class="card info"><b>What is this?</b> A kit you put into a project. After that, every AI tool you use (Claude Code, Cursor, Kiro, Antigravity, Copilot and 11 more) follows the same rules, a script blocks bad changes (no tests, secrets, giant PRs, no human approval), and two HTML pages tell you where the project stands: the <b>report</b> (is this change OK?) and the <b>maturity scan</b> (how mature is the whole project, what to do next?).</div>
+
+<h2 id="need">1. What you need (5 minutes)</h2>
+<table><tr><th>Thing</th><th>Check it</th><th>If missing</th></tr>
+<tr><td>Node.js 22 or newer</td><td>Open a terminal, type <code>node -v</code>. Should print <code>v18...</code> or higher.</td><td>Install from nodejs.org (LTS).</td></tr>
+<tr><td>Git</td><td><code>git --version</code></td><td>Install from git-scm.com. Windows: choose "Git Bash" during setup.</td></tr>
+<tr><td>Your project is a git repo</td><td>In the project folder: <code>git status</code> works.</td><td><code>git init</code> in the project folder.</td></tr>
+<tr><td>One AI tool</td><td>Claude Code, Cursor, Kiro, Antigravity, Copilot, Windsurf, Cline, ... any one.</td><td>The kit also works with no AI tool (it is then only the gate and the reports).</td></tr>
+<tr><td>(Optional) GitHub CLI</td><td><code>gh --version</code> then <code>gh auth login</code></td><td>Only needed so the scan can read your GitHub plan, and for the <code>protect</code> and <code>merge</code> commands. cli.github.com</td></tr></table>
+<p class="mut">How to open a terminal: Windows - press the Windows key, type "PowerShell", Enter. Mac - Cmd+Space, type "Terminal". VS Code / Cursor - menu Terminal &rarr; New Terminal (it opens inside your project).</p>
+
+<h2 id="path">2. Pick a path</h2>
+<table><tr><th></th><th>Path A: Installer (recommended)</th><th>Path B: Copy and paste</th></tr>
+<tr><td>Good for</td><td>Most people. Detects your tech, merges with files you already have, turns on git hooks.</td><td>No terminal comfort, locked-down machines, or you want to see every file first.</td></tr>
+<tr><td>You do</td><td>Run one command.</td><td>Copy one folder's contents into your project, then run 2 commands.</td></tr></table>
+
+<h2 id="install">3. Install</h2>
+<p>Find the kit folder <code>niyamsutra-ai</code> (the one you got). Below, replace <code>PROJECT</code> with the full path of your project folder, for example <code>C:\work\my-shop</code> or <code>/Users/ana/my-shop</code>.</p>
+
+<h3 id="oneclick">Path 0 - One click (easiest, any system)</h3>
+<div class="card ok"><b>Windows:</b> double-click <code>NiyamSutra-Setup.cmd</code> in the kit folder, or <b>drag your project folder onto it</b>.<br><b>macOS:</b> double-click <code>NiyamSutra-Setup.command</code> (first time: right-click &rarr; Open).<br><b>Linux / Git Bash:</b> <code>./niyamsutra-setup.sh /path/to/project</code><br>Works for one project or a folder that holds many projects.</div>
+<p>It finds the AI tools you use (in the project first, then on this computer), shows a plan, and after you press Enter installs the kit, reviews the project, generates the files, checks the setup, scans maturity, exports the prompts (and the Claude Cowork plugin, Kiro Crew, CrewAI, Goose files for the tools you use) and opens the report. It never commits, pushes or approves. Safe to run again.</p>
+<pre><code># no questions, for scripts and CI
+node one-click.mjs /path/to/project --yes --tools=claude,cursor
+# only show the plan
+node one-click.mjs /path/to/project --dry-run</code></pre>
+<p>After it: run <code>node .niyamsutra/scripts/niyamsutra.mjs setup</code> to say where the code is hosted (GitHub Free/Enterprise, GitLab...). The other paths below do the same steps by hand.</p>
+
+<h3>Path A - Installer</h3>
+<div class="steps">
+<div class="step"><b>Open a terminal in the kit folder.</b> Windows: open the folder in File Explorer, click the address bar, type <code>powershell</code>, Enter. Mac/Linux: <code>cd</code> to it.</div>
+<div class="step"><b>Run the installer.</b>
+<pre><code># Windows PowerShell or cmd
+.\install.cmd C:\work\my-shop
+
+# Mac / Linux / Git Bash
+./install.sh /Users/ana/my-shop
+
+# Any system
+node install.mjs /path/to/my-shop</code></pre>
+Add options when you want them: <code>--tracker=jira --key=ABC --url=https://yourco.atlassian.net</code> (or <code>--tracker=redmine</code>), <code>--owners=@lead1,@lead2</code>, <code>--tools=claude,cursor</code> (only these tools), <code>--no-ci</code> (no GitHub workflow).</div>
+<div class="step"><b>Read the last lines.</b> You should see <code>NiyamSutra installed in ...</code>, the tools list and the stack it detected (for example "Node.js", "Python"). If you see <code>git hooks: NOT set</code> it tells you the one command to run.</div>
+<div class="step"><b>Check it:</b> <pre><code>cd /path/to/my-shop
+node .niyamsutra/scripts/niyamsutra.mjs doctor</code></pre> Lines starting <code>[OK]</code> are good, <code>[WARN]</code> are things to fix later, <code>[BAD]</code> must be fixed now.</div>
+</div>
+
+<h3 id="pertool">Path A2 - Install only the tools you use</h3>
+<p>Rule, skill, agent and workflow files are made only for the tools you list. One line per tool (replace <code>PROJECT</code>); several tools: <code>--tools=claude,cursor,kiro</code>.</p>
+<!--TOOLTABLE:BEGIN-->
+<table><tr><th>Your tool</th><th>Install only this tool</th><th>Start a ticket (after install)</th><th>Files it uses</th></tr>
+<tr><td><b>Claude Code</b></td><td><code>node install.mjs PROJECT --tools=claude</code></td><td><code>/niyamsutra-workflow</code></td><td><code>CLAUDE.md, .claude/skills, .claude/agents</code></td></tr>
+<tr><td><b>Cursor</b></td><td><code>node install.mjs PROJECT --tools=cursor</code></td><td><code>/niyamsutra-workflow</code></td><td><code>.cursor/rules, .cursor/commands, .cursor/skills, .cursor/agents</code></td></tr>
+<tr><td><b>Kiro</b></td><td><code>node install.mjs PROJECT --tools=kiro</code></td><td><code>#niyamsutra-workflow</code></td><td><code>.kiro/steering, .kiro/skills, .kiro/agents</code></td></tr>
+<tr><td><b>Antigravity / Gemini CLI</b></td><td><code>node install.mjs PROJECT --tools=antigravity</code></td><td><code>/niyamsutra-workflow</code></td><td><code>GEMINI.md, .agents/rules, .agents/skills, .agents/workflows</code></td></tr>
+<tr><td><b>GitHub Copilot</b></td><td><code>node install.mjs PROJECT --tools=copilot</code></td><td><code>/niyamsutra-workflow</code></td><td><code>.github/copilot-instructions.md, .github/prompts, .github/agents, .github/skills</code></td></tr>
+<tr><td><b>Windsurf</b></td><td><code>node install.mjs PROJECT --tools=windsurf</code></td><td><code>/niyamsutra-workflow</code></td><td><code>.windsurf/rules, .windsurf/workflows, .windsurf/skills</code></td></tr>
+<tr><td><b>Cline</b></td><td><code>node install.mjs PROJECT --tools=cline</code></td><td><code>/niyamsutra-workflow.md</code></td><td><code>.clinerules, .clinerules/workflows</code></td></tr>
+<tr><td><b>Roo Code</b></td><td><code>node install.mjs PROJECT --tools=roo</code></td><td><code>/niyamsutra-workflow</code></td><td><code>.roo/rules, .roo/commands</code></td></tr>
+<tr><td><b>Continue</b></td><td><code>node install.mjs PROJECT --tools=continue</code></td><td><code>/niyamsutra-workflow</code></td><td><code>.continue/rules (invokable prompts)</code></td></tr>
+<tr><td><b>Amazon Q Developer</b></td><td><code>node install.mjs PROJECT --tools=amazonq</code></td><td><code>Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md</code></td><td><code>.amazonq/rules, .amazonq/cli-agents</code></td></tr>
+<tr><td><b>Augment</b></td><td><code>node install.mjs PROJECT --tools=augment</code></td><td><code>/niyamsutra-workflow</code></td><td><code>.augment/rules, .augment/commands, .augment/skills</code></td></tr>
+<tr><td><b>Trae</b></td><td><code>node install.mjs PROJECT --tools=trae</code></td><td><code>Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md</code></td><td><code>.trae/rules</code></td></tr>
+<tr><td><b>JetBrains Junie</b></td><td><code>node install.mjs PROJECT --tools=junie</code></td><td><code>/niyamsutra-workflow</code></td><td><code>.junie/guidelines.md, .junie/commands, .junie/skills</code></td></tr>
+<tr><td><b>Zed</b></td><td><code>node install.mjs PROJECT --tools=zed</code></td><td><code>Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md</code></td><td><code>.rules</code></td></tr>
+<tr><td><b>Aider</b></td><td><code>node install.mjs PROJECT --tools=aider</code></td><td><code>Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md (add it with /read)</code></td><td><code>CONVENTIONS.md, .aider.conf.yml</code></td></tr>
+<tr><td><b>Grok Build (xAI)</b></td><td><code>node install.mjs PROJECT --tools=grok</code></td><td><code>/niyamsutra-workflow</code></td><td><code>AGENTS.md, .grok/skills</code></td></tr>
+<tr><td><b>OpenCode</b></td><td><code>node install.mjs PROJECT --tools=opencode</code></td><td><code>/niyamsutra-workflow</code></td><td><code>AGENTS.md, .opencode/agents, .opencode/commands</code></td></tr>
+<tr><td><b>Gemini CLI</b></td><td><code>node install.mjs PROJECT --tools=gemini</code></td><td><code>/niyamsutra-workflow &lt;task&gt;</code></td><td><code>GEMINI.md, .gemini/commands/*.toml</code></td></tr>
+<tr><td><b>Goose</b></td><td><code>node install.mjs PROJECT --tools=goose</code></td><td><code>goose run --recipe .goose/recipes/niyamsutra-workflow.yaml --params task=ABC-123</code></td><td><code>.goosehints, .goose/recipes/*.yaml</code></td></tr>
+<tr><td><b>Kiro Crew</b></td><td><code>node install.mjs PROJECT --tools=kirocrew</code></td><td><code>#niyamsutra-workflow</code></td><td><code>AGENTS.md, .kiro/steering, .kiro/skills, .kiro/agents; Crew skills in ~/.kiro/crew/skills</code></td></tr>
+<tr><td><b>CrewAI (YAML)</b></td><td><code>node install.mjs PROJECT --tools=crewai</code></td><td><code>crew.kickoff(inputs={&quot;task&quot;: &quot;ABC-123&quot;})  # task key: niyamsutra_workflow</code></td><td><code>niyamsutra-crew/config/agents.yaml, tasks.yaml</code></td></tr>
+<tr><td><b>Factory Droid</b></td><td><code>node install.mjs PROJECT --tools=factory</code></td><td><code>/niyamsutra-workflow</code></td><td><code>AGENTS.md, .factory/droids, .factory/commands</code></td></tr>
+<tr><td><b>Codex / Jules / Devin / other AGENTS.md tools</b></td><td><code>node install.mjs PROJECT --tools=agents</code></td><td><code>Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md</code></td><td><code>AGENTS.md, .agents/skills</code></td></tr>
+</table>
+<!--TOOLTABLE:END-->
+<p class="mut">Not sure which tools your team uses? Leave <code>--tools</code> out: the installer detects tools already present (<code>.cursor</code>, <code>.claude</code>, <code>.kiro</code>, VS Code recommendations ...). You can change it later: <code>setup --tools=... --prune</code>.</p>
+
+<h3 id="many">Path C - A folder with MANY projects</h3>
+<p>One folder that holds several projects (each with its own <code>.git</code>, <code>package.json</code>, <code>pom.xml</code>, <code>go.mod</code> ...)? Do not install into the folder itself. Run from the kit folder:</p>
+<pre><code># see what it finds (installs nothing)
+node install.mjs /path/to/all-projects
+
+# install in every project it found, same tools everywhere
+node install.mjs /path/to/all-projects --all --tools=claude,cursor
+
+# deeper folders (default 2 levels, max 4)
+node install.mjs /path/to/all-projects --all --depth=3</code></pre>
+<p>Each project gets its own <code>.niyamsutra</code>, its own config and its own reports. A failure in one project does not stop the others; the summary lists them and exit code is 1. Then, <b>inside each project</b>, do sections 4 and 5. Scan them all at once: section 6c.</p>
+
+<h3>Path B - Copy and paste</h3>
+<div class="steps">
+<div class="step"><b>Show hidden files.</b> Windows Explorer: View &rarr; Show &rarr; Hidden items. Mac Finder: Cmd+Shift+. (dot). Many folders start with a dot (<code>.claude</code>, <code>.cursor</code>) and are hidden by default.</div>
+<div class="step"><b>Open</b> <code>niyamsutra-ai/ready/</code>. Pick <code>all-in-one/</code> (all tools) or <code>by-tool/&lt;your tool&gt;/</code> (for example <code>by-tool/cursor</code>).</div>
+<div class="step"><b>Select everything inside</b> that folder (Ctrl+A) and copy it into the <b>root of your project</b> (the folder that has your <code>.git</code> folder). Say "merge" if asked about same-named folders. If you already have <code>CLAUDE.md</code>, <code>AGENTS.md</code> or <code>GEMINI.md</code>, do not overwrite: open the kit's one and copy only the part between <code>NIYAMSUTRA:BEGIN</code> and <code>NIYAMSUTRA:END</code> into yours.</div>
+<div class="step"><b>Turn on the git hooks and check:</b>
+<pre><code>git config core.hooksPath .githooks
+node .niyamsutra/scripts/niyamsutra.mjs doctor</code></pre></div>
+</div>
+<div class="card warn"><b>Path B limits:</b> it does not detect your tech (you fill the commands yourself in step 4) and does not merge <code>.claude/settings.json</code> (copy the <code>hooks</code> part by hand if you already have one).</div>
+
+<h2 id="setup">4. Set up (10 minutes, once per project)</h2>
+<div class="steps">
+<div class="step"><b>Tell the kit where your code lives and which tools you use</b> (this is what makes the maturity report correct for GitHub Enterprise, GitLab, central CI and so on):
+<pre><code>node .niyamsutra/scripts/niyamsutra.mjs setup</code></pre>
+It asks: hosting and plan (GitHub Free / Team / Enterprise, GitLab, Azure, other), where CI is defined (this repo or centrally), which platform controls are already on, which IDEs / AI tools your team uses (only those get rule files) and whether documents are Markdown only or Markdown + HTML. Or in one line: <code>setup --platform=github --plan=enterprise-cloud --ci=central --declare=branchProtection,secretScanning --tools=cursor,claude --prune</code>. Your AI tool can do it for you: "Use niyamsutra-setup" (it asks you, it does not guess). Details: <a href="SCAN-GUIDE.html">scan-guide.html</a>.</div>
+<div class="step"><b>Let the kit review how your project already works:</b> <code>node .niyamsutra/scripts/niyamsutra.mjs project-review</code>. Read-only. It finds your documents (README, architecture, API spec, runbook...), their format, your commit and branch style, your logo and colours, and writes them into the project context.</div>
+<div class="step"><b>Tell the AI about your project.</b> Open <code>.niyamsutra/src/constitution/00-project-context.md</code>. Replace each <code>&lt;FILL ...&gt;</code> with one or two lines: what the product is, languages and frameworks, the folder map, key terms. <i>Or ask your AI tool</i> (see prompts below: "Fill project context").</div>
+<div class="step"><b>Tell the gate how to build and test.</b> Open <code>.niyamsutra/niyamsutra.config.json</code>, find <code>"commands"</code>. Put the real commands you already use. The installer filled what it could guess; check them.
+<pre><code>"commands": {
+  "build":    "npm run build",
+  "test":     "npm test",
+  "coverage": "npm run coverage",
+  "lint":     "npm run lint",
+  "format":   "npm run format:check",
+  "static":   "npm run typecheck",
+  "deps":     "npm audit --audit-level=high",
+  "sast":     "semgrep scan --config auto --error",
+  "license":  ""
+}</code></pre>
+A step can also be a list for monorepos: <code>"test": ["cd api &amp;&amp; npm test", "cd web &amp;&amp; npm test"]</code>. Empty = "not configured" (a warning). Each command must exit with success (0) when all is fine.</div>
+<div class="step"><b>Refresh generated files:</b> <code>node .niyamsutra/scripts/niyamsutra.mjs gen</code> (also runs by itself when you commit changes in <code>.niyamsutra/src</code>).</div>
+<div class="step"><b>Set code owners</b> (who must review): edit <code>.github/CODEOWNERS</code>, a line like <code>* @your-name @teammate</code>.</div>
+<div class="step"><b>Commit the kit</b> so everyone gets it:
+<pre><code>git checkout -b chore/ABC-0-add-niyamsutra
+git add -A
+git commit -m "chore: add NiyamSutra kit"</code></pre>
+Branch names look like <code>feature/ABC-123-short-name</code> and commit messages like <code>feat(login): add rate limit</code>. The hooks check this; they tell you if it is wrong.</div>
+</div>
+
+<h2 id="report">5. Make the report (the one required before push)</h2>
+<p>The <b>report</b> answers: "is this change OK to go?" It checks tests, secrets, size, naming, review findings and human approval, for nine areas called 1A to 3C.</p>
+<div class="steps">
+<div class="step"><b>Run the gate</b> (this also writes the report):
+<pre><code>node .niyamsutra/scripts/niyamsutra.mjs gate</code></pre>
+You get a list: <code>[PASS]</code> fine, <code>[WARN]</code> not set up yet, <code>[FAIL]</code> blocks you, <code>[SKIP]</code> not relevant. At the end: <code>GATE PASSED</code> or <code>GATE FAILED</code>. Fix each FAIL (the line says what to do) and run again. Tip: ask your AI tool "Use niyamsutra-pr-ready" and it fixes them with you.</div>
+<div class="step"><b>Open the report:</b>
+<pre><code># Windows
+start .niyamsutra\reports\niyamsutra-report.html
+# Mac
+open .niyamsutra/reports/niyamsutra-report.html
+# Linux
+xdg-open .niyamsutra/reports/niyamsutra-report.html</code></pre>
+Top: three level banners (green = good). Below: nine cards, each with PASS / WARN / FAIL rows and a reason.</div>
+<div class="step"><b>Commit the report</b> (push is blocked without a fresh committed report):
+<pre><code>git add .niyamsutra/reports/branches
+git commit -m "chore: update NiyamSutra report"
+node .niyamsutra/scripts/niyamsutra.mjs report --verify</code></pre>
+You should see <code>REPORT OK: committed, fresh, no FAIL.</code> Now <code>git push</code> works. If you change code later, run the gate again and commit the new report.</div>
+</div>
+<div class="card info"><b>Why "fresh"?</b> The report remembers which commit it was made on. If other files changed after that, it is stale and the push is blocked until you re-run the gate. Commit your approvals and review ledger <i>before</i> the final gate run.</div>
+
+<h2 id="scan">6. Scan how mature the project is</h2>
+<p>The <b>maturity scan</b> reads your whole existing project (files, tests, CI, configs, git history) and says: "you are at Level N, here is what is done, what is missing, and what to do next." Use it on day one of an old project, then weekly.</p>
+<div class="steps">
+<div class="step"><b>Run it:</b>
+<pre><code>node .niyamsutra/scripts/niyamsutra.mjs maturity</code></pre>
+(add <code>--no-gh</code> if you do not use GitHub CLI). The terminal shows your level, the scores for Level 1, 2 and 3, and the top 8 things to do next.</div>
+<div class="step"><b>Open the page:</b> <code>.niyamsutra/reports/niyamsutra-maturity.html</code> (same open commands as above).</div>
+<div class="step"><b>Read it top to bottom:</b>
+<table><tr><th>Part</th><th>Means</th></tr>
+<tr><td>Level cards</td><td>Level 1 Standardise (rules, prompts, templates), Level 2 Enforce (tests, CI, review), Level 3 Agent-led with human approval. A level counts when 80% of its checks are done.</td></tr>
+<tr><td>Platform box</td><td>Where the code lives, the plan, where CI is defined, whether the GitHub/GitLab CLI could read settings and whether your answers are saved. If it says GitHub Free private, branch protection is not available: each affected item shows a free workaround.</td></tr>
+<tr><td>Questions for you</td><td>Items marked UNKNOWN: the repository alone cannot answer them (for example rulesets on GitHub Enterprise). Answer with <code>setup</code>; they are not counted until you do.</td></tr>
+<tr><td>What changed</td><td>Items COMPLETED, UPDATED or REGRESSED since the last scan.</td></tr>
+<tr><td>Do next</td><td>Ten actions, most valuable first. Start at number 1.</td></tr>
+<tr><td>Check cards</td><td>Every check: DONE / PARTIAL / MISSING / UNKNOWN / N/A, the evidence found (hooks list each capability line by line), "Next:" what to do, and "GitHub Free / workaround:".</td></tr></table></div>
+<div class="step"><b>Do the top 3 actions, then scan again.</b> Items you fixed turn DONE and get a <b>COMPLETED</b> date. Items that got worse show <b>REGRESSED</b>. Nothing changes if you did nothing.</div>
+<div class="step"><b>Things the scan cannot see</b> (company rules set outside the code): mark them yourself:
+<pre><code>node .niyamsutra/scripts/niyamsutra.mjs maturity mark 2B.protection done --note "enforced by org policy"
+node .niyamsutra/scripts/niyamsutra.mjs maturity unmark 2B.protection</code></pre>
+The id is shown on each card in the .json (<code>niyamsutra-maturity.json</code>), for example <code>1A.codeowners</code>, <code>2B.ci</code>.</div>
+<div class="step"><b>Keep the history:</b> <code>git add .niyamsutra/reports &amp;&amp; git commit -m "chore: maturity scan"</code>. The file <code>maturity-state.json</code> is what remembers the completed dates.</div>
+</div>
+<div class="card ok"><b>In CI:</b> the weekly job runs the scan and attaches both pages to the run (GitHub &rarr; Actions &rarr; the run &rarr; Artifacts). To fail a pipeline below a level use <code>maturity --min-level 2</code>.</div>
+
+<h3 id="oneshot">6b. Scan any folder without installing anything</h3>
+<p>Just want the maturity report for a project, right now? Use the one-shot script that sits in the kit folder (next to <code>install.cmd</code>). It reads the code, tests, CI files, configs and git history and writes the report. It does not install anything and creates only <code>.niyamsutra/reports/</code> inside the project.</p>
+<pre><code># Windows
+.\scan.cmd C:\work\my-shop
+# Mac / Linux / Git Bash
+./scan.sh /Users/ana/my-shop
+# any system; options: --out &lt;folder&gt; (write the report elsewhere), --no-gh, --min-level 2
+node scan.mjs /path/to/my-shop</code></pre>
+<p>Then open <code>.niyamsutra/reports/niyamsutra-maturity.html</code> in that project. It works on any language, with or without git. A red banner says "Kit not installed"; the 1A-1C items about rules, skills and templates stay missing until you install (section 3). After installing, use <code>node .niyamsutra/scripts/niyamsutra.mjs maturity</code> and the history of completed items starts.</p>
+
+<h3 id="scanmany">6c. Scan a folder that holds many projects</h3>
+<pre><code># every project inside, one report each + one overview page
+node scan.mjs /path/to/all-projects
+
+# put all reports in one place; look 3 levels deep; fail (exit 1) if any project is below Level 2
+node scan.mjs /path/to/all-projects --out /path/to/reports --depth 3 --min-level 2</code></pre>
+<p>You get <code>niyamsutra-all-projects.html</code> (also <code>.md</code> and <code>.json</code>): one row per project with level, scores, chosen tools, platform and the top 3 actions, each linking to that project's own detailed report. Force a single project: <code>--single</code>. Force the many-project mode: <code>--all</code>. A project report ends with the exact commands for <b>your</b> tools (the section "Run the skills in YOUR tools").</p>
+
+<h2 id="daily">7. Daily use (one ticket)</h2>
+<ol>
+<li><code>git checkout -b feature/ABC-123-short-name</code></li>
+<li>Ask the AI: <i>run the workflow for ABC-123</i> (prompts below). It writes the story, design, plan, tests, then code.</li>
+<li>You read what it made. Approve artifacts: <code>node .niyamsutra/scripts/niyamsutra.mjs approve artifact --file &lt;file&gt; --reviewer "Your Name"</code></li>
+<li>Commit small, with messages like <code>feat(scope): what you did</code>.</li>
+<li>Ask the AI: <i>make this PR ready</i>. Then: <i>review this branch</i> and <i>close the review findings</i>.</li>
+<li>You read the diff. Then <code>node .niyamsutra/scripts/niyamsutra.mjs approve code --reviewer "Your Name"</code> and commit the ledger.</li>
+<li>Run the gate, commit the report, <code>git push</code>, open the pull request.</li>
+<li>Someone else reviews and merges. Later problems: <code>node .niyamsutra/scripts/niyamsutra.mjs quality log --type qa_escape --ref ABC-123 --note "..."</code></li>
+</ol>
+
+<h2 id="prompts">8. Prompts for each tool (click, copy, paste)</h2>
+<p>Pick your tool. The prompts use that tool's own way to call a skill. Replace <code>ABC-123</code> and the words in &lt;angle brackets&gt;.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Choose your AI tool"></div>
+<div class="card" id="how"></div>
+<div id="plist"></div>
+<noscript><div class="card warn">Turn on JavaScript to see the prompt picker. Without it: tell your tool "Read .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md and follow it for ABC-123". Every skill is a file in <code>.niyamsutra/src/skills/&lt;name&gt;/SKILL.md</code>.</div></noscript>
+
+<div class="card info"><b>Want every control on?</b> Install with <code>--profile=strict</code> (or set <code>"strict": true</code>): approval on every branch, artifacts and a constitution check per ticket, a different person reviewing through GitHub, docs enforced, unconfigured steps fail. Solo developer: the installer switches the "different person" rules off and says so.</div>
+<div class="card info"><b>Where is my report?</b> <code>.niyamsutra/reports/niyamsutra-report.html</code> is the latest run (not committed). The copy you commit and that the push check reads is <code>.niyamsutra/reports/branches/&lt;your-branch&gt;-&lt;hash&gt;/</code>.</div>
+<div class="card info"><b>Who runs what:</b> the AI may create artifacts, write code and tests, run the gate, record and resolve review findings. <b>You</b> (a named person) run <code>approve code</code>, <code>approve artifact</code>, <code>review reject</code>, <code>review defer</code> and <code>maturity mark</code>. Claude Code blocks the AI from running those; in other tools the rules forbid it. Install inside a sub-folder of a bigger repo, or upgrading? See the full manual, sections 3 and 21.</div>
+
+<h2 id="new17">8d. A real browser, brain, security audit, merge train</h2>
+<p>All commands are <code>node .niyamsutra/scripts/niyamsutra.mjs &lt;command&gt;</code>. They use the Chrome or Edge that is already on the machine; nothing is downloaded.</p>
+<table><tr><th>I want to...</th><th>Command</th></tr>
+<tr><td>Test my running app like a person</td><td><code>browse start</code> &middot; <code>browse goto http://localhost:3000</code> &middot; <code>browse snapshot</code> &middot; <code>browse click text="Sign in"</code> &middot; <code>browse screenshot --full</code> &middot; <code>browse console</code></td></tr>
+<tr><td>See the phone layout</td><td><code>browse viewport iphone</code> then <code>browse screenshot</code> (back: <code>browse viewport desktop</code>)</td></tr>
+<tr><td>Test something behind a login</td><td>You run <code>browse login https://app.example.com</code> and sign in yourself; the agent never sees the password</td></tr>
+<tr><td>Make a PDF of a document</td><td><code>doc pdf docs/guide.md</code></td></tr>
+<tr><td>Find the right place by meaning</td><td><code>brain search retry backoff payment</code></td></tr>
+<tr><td>Security report</td><td><code>security</code> (add <code>--url https://site --yes</code> for its headers)</td></tr>
+<tr><td>Merge several PRs in order</td><td><code>queue add 12</code> &middot; <code>queue add 15</code> &middot; <code>queue run</code> (you: <code>queue run --yes</code>)</td></tr>
+<tr><td>Stable or newest kit</td><td><code>upgrade --git &lt;url&gt; --channel stable --check --yes</code></td></tr>
+<tr><td>Weekly look at every project</td><td><code>retro --folder D:\work</code> &middot; <code>health --folder D:\work</code></td></tr></table>
+<p>Skills for this: <code>niyamsutra-browse</code>, <code>niyamsutra-design-system</code>, <code>niyamsutra-design-variants</code>, <code>niyamsutra-design-review</code>, <code>niyamsutra-design-html</code>, <code>niyamsutra-devex-review</code>, <code>niyamsutra-mobile-qa</code>, <code>niyamsutra-security-audit</code>, <code>niyamsutra-brain</code>, <code>niyamsutra-merge-train</code>, <code>niyamsutra-upgrade</code>, <code>niyamsutra-eval-plan</code>, <code>niyamsutra-review-autofix</code>, <code>niyamsutra-document-release</code>.</p>
+
+<h2 id="new16">8c. Safety, memory, planning, shipping</h2>
+<p>Run all commands as <code>node .niyamsutra/scripts/niyamsutra.mjs &lt;command&gt;</code>. Skills (48 now) are called in your tool as shown in the tool tabs above; the full list with one line each is in the Complete Guide, section 24.</p>
+<table><tr><th>I want to...</th><th>Command</th><th>Skill</th></tr>
+<tr><td>Stop destructive commands; keep edits in one folder</td><td><code>guard on src</code> &middot; <code>guard status</code> &middot; <code>guard unfreeze</code> (you)</td><td><code>niyamsutra-guard</code></td></tr>
+<tr><td>Record why we chose something</td><td><code>decision add --title ".." --why ".."</code></td><td><code>niyamsutra-decision</code></td></tr>
+<tr><td>Keep a trap or pattern for next time</td><td><code>learn add --type pitfall --text ".."</code> &middot; <code>learn search words</code></td><td><code>niyamsutra-learn</code></td></tr>
+<tr><td>Continue in a new chat</td><td><code>context save --note ".."</code> &middot; <code>context restore</code></td><td><code>niyamsutra-context</code></td></tr>
+<tr><td>Plan new work</td><td>-</td><td><code>niyamsutra-office-hours</code> &rarr; <code>niyamsutra-spec</code> &rarr; <code>niyamsutra-autoplan</code></td></tr>
+<tr><td>Check quality</td><td><code>health</code> &middot; <code>gate</code></td><td><code>niyamsutra-verify</code>, <code>niyamsutra-test-audit</code>, <code>niyamsutra-qa-explore</code></td></tr>
+<tr><td>Another agent reviews my diff</td><td><code>second-opinion --with codex</code> (add <code>--yes</code> to send)</td><td><code>niyamsutra-second-opinion</code></td></tr>
+<tr><td>See what the kit sent out; find personal data</td><td><code>egress list</code> &middot; <code>redact</code></td><td>-</td></tr>
+<tr><td>Release notes without conflicts</td><td><code>release fragment</code> &middot; <code>release plan</code> &middot; <code>release stamp</code> (you)</td><td><code>niyamsutra-release</code></td></tr>
+<tr><td>Ship, deploy, watch</td><td><code>canary --url U --yes</code> &middot; <code>benchmark --url U --save|--compare</code></td><td><code>niyamsutra-ship</code>, <code>niyamsutra-land-and-deploy</code>, <code>niyamsutra-canary</code></td></tr>
+<tr><td>Upgrade the kit</td><td><code>upgrade --kit &lt;kit folder&gt; --check</code>, then <code>--yes</code></td><td>-</td></tr>
+<tr><td>Weekly look back</td><td><code>retro --days 7</code></td><td><code>niyamsutra-retro</code></td></tr></table>
+<p>Commands marked <b>(you)</b> are for a person only: an AI agent is refused.</p>
+
+<h2 id="platforms">8b. Agent platforms (Kiro Crew, Claude Cowork, Grok Build, CrewAI, Goose) and your own tools</h2>
+<p>These tools are in the tool list above (<code>--tools=kirocrew,grok,opencode,gemini,goose,crewai</code>). Platforms that keep skills outside the project get an export:</p>
+<pre><code># everything: Cowork plugin (+zip), Kiro Crew, CrewAI, Goose, level prompts  ->  .niyamsutra/exports/
+node .niyamsutra/scripts/niyamsutra.mjs export
+
+# Claude Cowork: upload .niyamsutra/exports/cowork/niyamsutra-plugin.zip as a plugin
+# Kiro Crew: show what would be copied, then copy into ~/.kiro/crew/skills (your own terminal)
+node .niyamsutra/scripts/niyamsutra.mjs export --target=kirocrew --install
+node .niyamsutra/scripts/niyamsutra.mjs export --target=kirocrew --install --yes
+
+# The prompt for every level item 1A..3C (md, yaml, json, one pack)
+node .niyamsutra/scripts/niyamsutra.mjs export --target=prompts</code></pre>
+<p><b>A tool that is not on the list</b> (an internal bot, a new agent, "GrokBot" if you have one): describe its files in the config, no code needed. See Complete Guide section 19 for the format and an example; then <code>gen</code> and <code>doctor</code>.</p>
+
+<h2 id="fix">9. If it breaks</h2>
+<table><tr><th>You see</th><th>Do this</th></tr>
+<tr><td><code>node is not recognized</code> / <code>command not found</code></td><td>Install Node.js, close and reopen the terminal.</td></tr>
+<tr><td>Hook says commit message must match...</td><td>Use <code>type(scope): text</code>, for example <code>fix(cart): stop double charge</code>. Types: feat fix docs style refactor perf test build ci chore revert.</td></tr>
+<tr><td>Branch name check FAIL</td><td>Rename: <code>git branch -m feature/ABC-123-short-name</code></td></tr>
+<tr><td>[FAIL] Tests ship with implementation</td><td>You changed source code with no test file in this branch. Add a test (ask: "Use niyamsutra-testgen").</td></tr>
+<tr><td>[FAIL] PR size</td><td>Too many changed lines (limit 400). Split into two branches.</td></tr>
+<tr><td>[FAIL] Secret scan</td><td>A password or key is in your change. Remove it, use an environment variable, and change the leaked key.</td></tr>
+<tr><td>[FAIL] review findings open</td><td><code>node .niyamsutra/scripts/niyamsutra.mjs review list --open</code>, then resolve, reject (with reason) or defer (with ticket) each.</td></tr>
+<tr><td>[FAIL] ... newer than approval</td><td>The AI added commits after you approved. Read the new changes, approve again.</td></tr>
+<tr><td>Push blocked: report required</td><td>Run the gate, commit <code>.niyamsutra/reports</code>, push again.</td></tr>
+<tr><td>[WARN] ... not configured</td><td>Fill that command in <code>niyamsutra.config.json</code> (step 4.2).</td></tr>
+<tr><td>[WARN] tool missing: semgrep</td><td>Fine on your laptop (CI installs it). To install: <code>tools/install-scanners.ps1 -Yes</code> or <code>tools/install-scanners.sh --yes</code>.</td></tr>
+<tr><td>The AI tool does not show the skills</td><td>Open the project folder (the one containing <code>.niyamsutra</code>) as the workspace and restart the tool. Dot-folders are hidden in Explorer, not in the tool. Then ask: "Read .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md and follow it."</td></tr>
+<tr><td>"ledger ... is corrupt or has merge-conflict markers"</td><td>A git merge broke a file in <code>.niyamsutra/data</code>. Keep the entries of both sides so it is a valid JSON list, then retry.</td></tr>
+<tr><td>Hook added "AI-Assisted: yes" to my commit</td><td>You committed from an AI agent terminal. That is the disclosure working; a person must approve the branch.</td></tr>
+<tr><td>Windows: "DRIFT in N files"</td><td><code>git add --renormalize .</code> (the installer added .gitattributes for LF).</td></tr>
+<tr><td>Something else</td><td><code>node .niyamsutra/scripts/niyamsutra.mjs doctor</code> and the full guide <code>.niyamsutra/docs/user-guide.html</code> section "Troubleshooting".</td></tr></table>
+<div class="card warn"><b>Never</b> use <code>git commit --no-verify</code> or <code>git push --no-verify</code> to get around a check. CI runs the same checks and will fail anyway.</div>
+
+<h2 id="cheat">10. Cheat sheet</h2>
+<pre><code>node .niyamsutra/scripts/niyamsutra.mjs doctor                  # is setup OK?
+node .niyamsutra/scripts/niyamsutra.mjs version                 # which kit version?
+node .niyamsutra/scripts/niyamsutra.mjs feedback add --type bug --area gate --text "what happened"   # tell the kit owner
+node .niyamsutra/scripts/niyamsutra.mjs gate                    # check my change (+ writes the report)
+node .niyamsutra/scripts/niyamsutra.mjs report --verify         # may I push?
+node .niyamsutra/scripts/niyamsutra.mjs maturity                # how mature is the project? what next?
+node .niyamsutra/scripts/niyamsutra.mjs gen                     # refresh rules for all AI tools
+node .niyamsutra/scripts/niyamsutra.mjs docs                    # refresh folder map + rules; add --changelog for a draft
+node .niyamsutra/scripts/niyamsutra.mjs artifact new --type story --title "..." --ticket ABC-123
+node .niyamsutra/scripts/niyamsutra.mjs artifact lint
+node .niyamsutra/scripts/niyamsutra.mjs approve artifact --file &lt;f&gt; --reviewer "Your Name"
+node .niyamsutra/scripts/niyamsutra.mjs approve code --reviewer "Your Name"
+node .niyamsutra/scripts/niyamsutra.mjs review list --open
+node .niyamsutra/scripts/niyamsutra.mjs review resolve|reject|defer &lt;id&gt; ...
+node .niyamsutra/scripts/niyamsutra.mjs quality log --type qa_escape --ref ABC-123
+node .niyamsutra/scripts/niyamsutra.mjs merge &lt;PR&gt; --yes             # GitHub Free: checked merge</code></pre>
+<p class="mut">Full manual with every option, limits and GitHub Free details: <code>.niyamsutra/docs/user-guide.html</code>.</p>
+</main>
+<script>
+(function () {
+  // [name, where the rules live, how to call a skill, extra tip]
+/*TOOLS:BEGIN*/
+  var TOOLS = [
+    ["Claude Code", "CLAUDE.md, .claude/skills, .claude/agents", function (s) { return "/" + s + ""; }, "Open the project folder in Claude Code, type / and pick the skill, or write its name. A push guard hook is installed in .claude/settings.json.", "claude"],
+    ["Cursor", ".cursor/rules, .cursor/commands, .cursor/skills, .cursor/agents", function (s) { return "/" + s + ""; }, "Type / in Agent chat to pick a command or skill. Rules in .cursor/rules apply automatically.", "cursor"],
+    ["Kiro", ".kiro/steering, .kiro/skills, .kiro/agents", function (s) { return "#" + s + ""; }, "Constitution is always on. Type # and pick the steering file (manual steering) to include a skill; skills are also in .kiro/skills.", "kiro"],
+    ["Antigravity / Gemini CLI", "GEMINI.md, .agents/rules, .agents/skills, .agents/workflows", function (s) { return "/" + s + ""; }, "Workflows run with /name. Gemini CLI reads GEMINI.md.", "antigravity"],
+    ["GitHub Copilot", ".github/copilot-instructions.md, .github/prompts, .github/agents, .github/skills", function (s) { return "/" + s + ""; }, "In VS Code Copilot Chat type / and pick the prompt file. Instructions file is always on; custom agents are in the agent picker.", "copilot"],
+    ["Windsurf", ".windsurf/rules, .windsurf/workflows, .windsurf/skills", function (s) { return "/" + s + ""; }, "Type / in Cascade to run a workflow. Rules are always on.", "windsurf"],
+    ["Cline", ".clinerules, .clinerules/workflows", function (s) { return "/" + s + ".md"; }, "Constitution is always on; run a workflow with /name.md.", "cline"],
+    ["Roo Code", ".roo/rules, .roo/commands", function (s) { return "/" + s + ""; }, "Type / and pick the command (skills and roles).", "roo"],
+    ["Continue", ".continue/rules (invokable prompts)", function (s) { return "/" + s + ""; }, "Type / in Chat, Plan or Agent mode and pick the prompt.", "continue"],
+    ["Amazon Q Developer", ".amazonq/rules, .amazonq/cli-agents", function (s) { return "Read and follow .niyamsutra/src/skills/" + s + "/SKILL.md"; }, "Rules are always on. Roles are Q CLI agents: q chat --agent niyamsutra-qa. Skills are read from the file.", "amazonq"],
+    ["Augment", ".augment/rules, .augment/commands, .augment/skills", function (s) { return "/" + s + ""; }, "Type / and pick the command.", "augment"],
+    ["Trae", ".trae/rules", function (s) { return "Read and follow .niyamsutra/src/skills/" + s + "/SKILL.md"; }, "No file-based commands in Trae: rules are always on, name the skill file in your prompt.", "trae"],
+    ["JetBrains Junie", ".junie/guidelines.md, .junie/commands, .junie/skills", function (s) { return "/" + s + ""; }, "Guidelines are read automatically; type / for commands.", "junie"],
+    ["Zed", ".rules", function (s) { return "Read and follow .niyamsutra/src/skills/" + s + "/SKILL.md"; }, "The .rules file is added to the context automatically; name the skill file in your prompt.", "zed"],
+    ["Aider", "CONVENTIONS.md, .aider.conf.yml", function (s) { return "Read and follow .niyamsutra/src/skills/" + s + "/SKILL.md (add it with /read)"; }, "Start aider normally; .aider.conf.yml loads CONVENTIONS.md. Add a skill with /read .niyamsutra/src/skills/NAME/SKILL.md", "aider"],
+    ["Grok Build (xAI)", "AGENTS.md, .grok/skills", function (s) { return "/" + s + ""; }, "Skills in .grok/skills show up as slash commands; AGENTS.md is read from the folder up to the repo root. Run grok inspect to see what it found.", "grok"],
+    ["OpenCode", "AGENTS.md, .opencode/agents, .opencode/commands", function (s) { return "/" + s + ""; }, "Commands are slash commands; roles are subagents you can @mention.", "opencode"],
+    ["Gemini CLI", "GEMINI.md, .gemini/commands/*.toml", function (s) { return "/" + s + " <task>"; }, "Run /commands reload after changing files. {{args}} is the text after the command name.", "gemini"],
+    ["Goose", ".goosehints, .goose/recipes/*.yaml", function (s) { return "goose run --recipe .goose/recipes/" + s + ".yaml --params task=ABC-123"; }, "Recipes are YAML; .goosehints holds the always-on rules.", "goose"],
+    ["Kiro Crew", "AGENTS.md, .kiro/steering, .kiro/skills, .kiro/agents; Crew skills in ~/.kiro/crew/skills", function (s) { return "#" + s + ""; }, "Crew keeps its skills in your home folder: niyamsutra export --target=kirocrew --install --yes (your own terminal). Steering is added in the Crew dashboard.", "kirocrew"],
+    ["CrewAI (YAML)", "niyamsutra-crew/config/agents.yaml, tasks.yaml", function (s) { return "crew.kickoff(inputs={\"task\": \"ABC-123\"})  # task key: {S_}"; }, "Copy the two YAML files into src/<package>/config. Task and agent keys use underscores (niyamsutra_codegen).", "crewai"],
+    ["Factory Droid", "AGENTS.md, .factory/droids, .factory/commands", function (s) { return "/" + s + ""; }, "Custom droids are in .factory/droids; slash commands in .factory/commands.", "factory"],
+    ["Codex / Jules / Devin / other AGENTS.md tools", "AGENTS.md, .agents/skills", function (s) { return "Read and follow .niyamsutra/src/skills/" + s + "/SKILL.md"; }, "Any tool that reads AGENTS.md gets the rules (Codex also reads .agents/skills); name the skill in your prompt.", "agents"]
+  ];
+/*TOOLS:END*/
+  // [title, skill, text with {S} = how to call the skill]
+  var P = [
+    ['Start here: full workflow for one ticket', 'niyamsutra-workflow', '{S} for ticket ABC-123: <paste the ticket text>. Run the roles in order (BA, Architect, Developer, QA). Stop for my approval after the story and after the design.'],
+    ['Tell the kit about hosting, tools, documents (first day)', 'niyamsutra-setup', '{S}. Ask me where this code is hosted and which plan, where CI is defined, which platform controls are on, which IDEs/AI tools we use and whether documents are Markdown or Markdown + HTML. Then save my answers with niyamsutra setup. Do not guess.'],
+    ['Fill project context (first day)', 'niyamsutra-steering', '{S}. Run niyamsutra project-review first, then inspect this repository and fill .niyamsutra/src/constitution/00-project-context.md and the commands in .niyamsutra/niyamsutra.config.json. List anything you could not find out.'],
+    ['Load the rules before coding (1A)', 'niyamsutra-constitution', '{S}. I am about to change <area>. List which constitution rules apply, then wait for me.'],
+    ['Check my change against the constitution (1A)', 'niyamsutra-constitution', '{S}. Create the constitution-check artifact for ABC-123 with evidence for all 13 topics.'],
+    ['Write code with tests', 'niyamsutra-codegen', '{S} for task ABC-123-1: <describe>. Copy the style of the nearest existing code. Put tests in the same change. Run the gate.'],
+    ['Write tests', 'niyamsutra-testgen', '{S} for the files I changed and the acceptance criteria of ABC-123. Include negative and edge cases.'],
+    ['Fix a bug (root cause)', 'niyamsutra-debug', '{S}: <describe the bug and how to reproduce>. Reproduce it, write the failing test first, then fix the root cause.'],
+    ['Refactor safely', 'niyamsutra-refactor', '{S}: <what to clean up>. Behaviour must not change. Pin it with tests first.'],
+    ['Create a user story / task / defect', 'niyamsutra-work-artifact', '{S}: create a <story|task|defect|test-case> for ABC-123 titled "<title>" from the template, fill every section, then run artifact lint.'],
+    ['Estimate', 'niyamsutra-estimate', '{S} for ABC-130. Give task breakdown, ranges, assumptions, risks and confidence.'],
+    ['Make the PR ready', 'niyamsutra-pr-ready', '{S}. Run the gate, fix every FAIL at the cause (never bypass), fill the PR template, and tell me what is left.'],
+    ['Review this branch', 'niyamsutra-review', '{S} on this branch against its base. Record every finding in the review ledger with category and severity.'],
+    ['Close review findings', 'niyamsutra-review-disposition', '{S}. Go through all open findings: fix and resolve those you can with the fix commit. For the rest, propose reject (real reason) or defer (ticket) and tell me the exact commands to run; I run reject/defer myself.'],
+    ['Ask me for approval (HITL)', 'niyamsutra-hitl', '{S}. Give me a short brief to review: what changed, tests added, risks, what you did not verify, and the commands I should run to approve.'],
+    ['Write a document (it asks first)', 'niyamsutra-docgen', '{S}. I want a document. Ask me which type (Technical, Architecture, Functional, Flow, API, Data model, User guide, Runbook, Onboarding), which level (1 overview, 2 standard, 3 detailed), what it is about, and whether I also want HTML. Markdown is the default. Do not start before I answer.'],
+    ['Release notes', 'niyamsutra-release-notes', '{S} for the commits since the last tag. Include deployment steps and rollback.'],
+    ['Daily standup text', 'niyamsutra-work-artifact', '{S}: make a standup from git log since yesterday: yesterday, today, blockers.'],
+    ['Make the gate report', null, 'Run: node .niyamsutra/scripts/niyamsutra.mjs gate. Fix every FAIL at the cause. Then commit .niyamsutra/reports and run: node .niyamsutra/scripts/niyamsutra.mjs report --verify. Tell me the result.'],
+    ['Scan the project maturity', null, 'Run: node .niyamsutra/scripts/niyamsutra.mjs maturity --no-gh. Read .niyamsutra/reports/niyamsutra-maturity.json. Tell me the level reached, the top 5 actions in plain words, and what is already COMPLETED. Do not change anything yet.'],
+    ['Do the top maturity actions', null, 'Read .niyamsutra/reports/niyamsutra-maturity.json. Take the first 3 items in "next". For each one, use the matching niyamsutra skill, make the change, then run maturity again and show me what turned COMPLETED.'],
+    ['Think before building (new idea)', 'niyamsutra-office-hours', '{S}. My idea: <describe>. Ask me one question at a time. Do not write code. At the end write the design-doc artifact.'],
+    ['Write the spec', 'niyamsutra-spec', '{S} for <feature>. Read the code first, ask only what the code cannot tell you (with your default for each), then write the spec artifact with numbered acceptance criteria and a test plan.'],
+    ['All planning reviews in one go', 'niyamsutra-autoplan', '{S} on the approved spec. Ask me only the decisions that are really mine, with your recommendation. Log each answer with niyamsutra decision add.'],
+    ['Verify until green', 'niyamsutra-verify', '{S}. Run the project build, type check, lint and tests. Fix causes, never weaken a check. Stop after 3 failed attempts on the same failure.'],
+    ['QA the running app', 'niyamsutra-qa-explore', '{S} on <url or command> with the test account <name>. Use the browser or HTTP tool you have, say which. Reproduce each bug twice, write a failing test, fix, re-check. Fill the qa-report including Not tested.'],
+    ['Be careful near production', 'niyamsutra-guard', '{S}. Risk: <one line>. Turn on careful, freeze the folder <path>, show me the plan with the rollback BEFORE any command that changes data.'],
+    ['Ship the branch (stops before merge)', 'niyamsutra-ship', '{S}. Sync with the base, run the gate, write the release fragment, open the PR with the template filled. Do not merge or approve.'],
+    ['Save where I stopped', 'niyamsutra-context', '{S}. Save the context with a note a stranger can continue from: goal, decisions taken, next three steps, what is not verified.'],
+    ['Weekly retro', 'niyamsutra-retro', '{S}. Run the retro for the last 7 days, read it as questions not verdicts, and ask me the three closing questions.'],
+    ['Plan for GitHub Free (no branch protection)', null, 'Read .niyamsutra/reports/niyamsutra-maturity.json platform and the "free" texts. My repo is on GitHub Free (private). Give me a step-by-step plan using only free features: main-watch workflow, merge gatekeeper, Dependabot, OSV, Semgrep, gitleaks, CI minute limits.']
+  ];
+  var tabs = document.getElementById('tabs'), how = document.getElementById('how'), list = document.getElementById('plist'), cur = 0;
+  function esc(s) { return s.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function copy(text, btn) {
+    var done = function () { var o = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = o; }, 1200); };
+    try { navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); }); } catch (e) { fallback(text, done); }
+  }
+  function fallback(text, done) { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch (e) { /* user can select by hand */ } document.body.removeChild(t); }
+  function render() {
+    var t = TOOLS[cur];
+    Array.prototype.forEach.call(tabs.children, function (b, i) { b.setAttribute('aria-pressed', i === cur); });
+    how.innerHTML = '<b>' + esc(t[0]) + '</b><br>Rules and skills live in: <code>' + esc(t[1]) + '</code><br>' + esc(t[3]) + '<br><br><b>Install only this tool:</b> <code>node install.mjs PROJECT --tools=' + esc(t[4]) + '</code> (already installed? <code>node .niyamsutra/scripts/niyamsutra.mjs setup --tools=' + esc(t[4]) + ' --prune</code>)<br><b>Scan:</b> <code>node scan.mjs PROJECT</code> or, inside the project, <code>node .niyamsutra/scripts/niyamsutra.mjs maturity</code> (the report lists the exact commands for your tools)';
+    list.innerHTML = '';
+    P.forEach(function (p) {
+      var text = p[1] ? p[2].replace('{S}', t[2](p[1])) : p[2];
+      var d = document.createElement('div'); d.className = 'prompt';
+      var b = document.createElement('button'); b.className = 'copy'; b.textContent = 'Copy'; b.onclick = function () { copy(text, b); };
+      var h = document.createElement('h4'); h.textContent = p[0];
+      var pre = document.createElement('pre'); pre.textContent = text;
+      d.appendChild(b); d.appendChild(h); d.appendChild(pre); list.appendChild(d);
+    });
+  }
+  TOOLS.forEach(function (t, i) { var b = document.createElement('button'); b.textContent = t[0]; b.onclick = function () { cur = i; render(); }; tabs.appendChild(b); });
+  render();
+})();
+</script></body></html>

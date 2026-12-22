@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "project": {
+    "name": ""
+  },
+  "tools": [],
+  "guard": { "careful": true },
+  "platform": {
+    "kind": "",
+    "plan": "",
+    "ciLocation": "",
+    "declared": {}
+  },
+  "docs": {
+    "enforce": false
+  },
+  "tracker": {
+    "kind": "none",
+    "baseUrl": "",
+    "projectKey": "",
+    "ticketPattern": "[A-Z][A-Z0-9]+-[0-9]+",
+    "allowedHosts": []
+  },
+  "branches": {
+    "pattern": "^(feature|bugfix|hotfix|chore|docs|refactor|test|release)/[A-Z][A-Z0-9]+-[0-9]+-[a-z0-9][a-z0-9-]*$",
+    "protected": [
+      "main",
+      "master",
+      "develop"
+    ],
+    "exempt": [
+      "^dependabot/",
+      "^renovate/"
+    ]
+  },
+  "commits": {
+    "pattern": "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\\([a-z0-9._/-]+\\))?!?: .{3,100}$"
+  },
+  "pr": {
+    "base": "origin/main",
+    "maxChangedLines": 400,
+    "maxFiles": 25,
+    "ignore": [
+      "(^|/)(package-lock\\.json|yarn\\.lock|pnpm-lock\\.yaml|poetry\\.lock|go\\.sum|Cargo\\.lock|composer\\.lock|Gemfile\\.lock)$",
+      "\\.lock$",
+      "\\.snap$",
+      "\\.min\\.(js|css)$",
+      "^\\.niyamsutra/"
+    ]
+  },
+  "tests": {
+    "exempt": [
+      "^\\.niyamsutra/",
+      "^docs?/",
+      "\\.config\\.[a-z]+$",
+      "^\\.(github|vscode|githooks)/"
+    ]
+  },
+  "coverage": {
+    "threshold": 80,
+    "trustCommand": false
+  },
+  "commands": {
+    "build": "",
+    "test": "",
+    "coverage": "",
+    "lint": "",
+    "format": "",
+    "static": "",
+    "deps": "",
+    "sast": "",
+    "license": ""
+  },
+  "strict": false,
+  "hitl": {
+    "blockOnUnapprovedArtifacts": true,
+    "independentReviewer": false,
+    "approvalScope": "agent",
+    "requirePlatformReview": "agent",
+    "reviewers": [],
+    "controlApprovers": []
+  },
+  "quality": {
+    "hotfixWindowDays": 7,
+    "maxPer100": 10
+  },
+  "required": {
+    "skills": [
+      "niyamsutra-constitution",
+      "niyamsutra-steering",
+      "niyamsutra-codegen",
+      "niyamsutra-refactor",
+      "niyamsutra-debug",
+      "niyamsutra-testgen",
+      "niyamsutra-docgen",
+      "niyamsutra-review",
+      "niyamsutra-work-artifact",
+      "niyamsutra-estimate",
+      "niyamsutra-release-notes"
+    ]
+  },
+  "allowNoTests": false,
+  "artifacts": {
+    "required": false,
+    "requireConstitutionCheck": false
+  },
+  "profile": "standard",
+  "ledgers": {
+    "allowRewrite": false
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI/CD and releases | NiyamSutra AI</title>
+<meta name="description" content="--ci=central  or  --ci=none  skips writing workflows when your organisation manages them.">
+<meta name="author" content="Vatsal Shah">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/13-ci-cd-and-releases.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="CI/CD and releases | NiyamSutra AI">
+<meta property="og:description" content="--ci=central  or  --ci=none  skips writing workflows when your organisation manages them.">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/13-ci-cd-and-releases.html">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CI/CD and releases","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../index.html">NiyamSutra AI</a>
+<nav aria-label="Main"><ul>
+<li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
+<li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="../../samples/index.html">Proof</a></li>
+<li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<div class="layout"><aside class="toc"><details><summary>Chapters</summary><ol start="0"><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="05-technical-reference.html">Technical reference</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="07-cli-reference.html">Command reference</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="13-ci-cd-and-releases.html" aria-current="page">CI/CD and releases</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ol></details></aside><article><h1 id="ci-cd-and-releases">CI/CD and releases</h1>
+<h2 id="in-your-project">In your project</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Platform</th><th scope="col">Template</th><th scope="col">Where</th></tr></thead><tbody><tr><td>GitHub Actions</td><td><code>github-niyamsutra.yml</code>, <code>github-niyamsutra-main-watch.yml</code></td><td>Written to <code>.github/workflows/</code></td></tr><tr><td>GitLab CI</td><td><code>gitlab-ci.niyamsutra.yml</code></td><td><code>.niyamsutra/ci/</code></td></tr><tr><td>Azure Pipelines</td><td><code>azure-pipelines.niyamsutra.yml</code></td><td><code>.niyamsutra/ci/</code></td></tr></tbody></table></div>
+<p><code>--ci=central</code> or <code>--ci=none</code> skips writing workflows when your organisation manages them.</p>
+<h2 id="branch-protection">Branch protection</h2>
+<pre tabindex="0"><code>npx niyamsutra protect            # prints the command
+npx niyamsutra protect --apply    # applies it (needs gh and admin rights)</code></pre>
+<p>Where protection is not available (a private repository on GitHub Free) use <code>merge &lt;PR&gt; --yes</code>, which checks everything before merging.</p>
+<h2 id="release-flow-in-your-project">Release flow in your project</h2>
+<ol class="flow" aria-label="Flow diagram"><li>Fragment per branch</li><li>release plan</li><li>A person stamps the version</li><li>Tag</li></ol>
+<h2 id="upgrade-a-project">Upgrade a project</h2>
+<pre tabindex="0"><code>npx niyamsutra@latest upgrade --check
+npx niyamsutra@latest upgrade --yes</code></pre>
+<p>Your edits are kept. Migrations run in version order.</p>
+<h2 id="this-repository">This repository</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Workflow</th><th scope="col">Does</th></tr></thead><tbody><tr><td><code>ci.yml</code></td><td>Package test on Linux, Windows and macOS with Node 22, 24 and 26; full self-test on each system</td></tr><tr><td><code>codeql.yml</code></td><td>Static analysis</td></tr><tr><td><code>scorecard.yml</code></td><td>OpenSSF Scorecard</td></tr><tr><td><code>pages.yml</code></td><td>Publishes this documentation</td></tr><tr><td><code>release.yml</code></td><td>On a version tag: checks, packages, creates the GitHub release, publishes to npm when a token is configured</td></tr></tbody></table></div>
+<div class="pager"><a class="btn" href="12-skills-and-roles.html">Previous: Skills, roles and templates</a><a class="btn" href="14-testing-and-proof.html">Next: Testing and proof</a></div></article></div>
+</main>
+<footer><div class="wrap">
+<p>NiyamSutra AI 0.1.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
+<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
+</div></footer>
+</body>
+</html>

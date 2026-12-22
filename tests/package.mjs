@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
+// Tests the thing people actually get from npm: packs the package, installs the tarball into an empty folder,
+// then drives the installed `niyamsutra` command. Also checks what the tarball must and must not contain.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const VERSION = fs.readFileSync(path.join(KIT, 'payload/VERSION'), 'utf8').trim();
+const made = [];
+const tmp = (p) => {
+  const d = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), p)));
+  made.push(d);
+  return d;
+};
+let pass = 0, fail = 0;
+const ok = (cond, name, detail = '') => {
+  if (cond) { pass++; console.log('  ok   ' + name); }
+  else { fail++; console.log('  FAIL ' + name + (detail ? '\n       ' + String(detail).slice(-600) : '')); }
+};
+const sh = (cmd, args, cwd) => {
+  const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', shell: false });
+  return { code: r.status, out: (r.stdout || '') + (r.stderr || '') + (r.error ? r.error.message : '') };
+};
+// npm is a .cmd file on Windows; run its JavaScript entry with this Node instead of going through a shell.
+const npmCli = [
+  process.env.npm_execpath,
+  path.join(path.dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js'),
+  path.join(path.dirname(process.execPath), '../lib/node_modules/npm/bin/npm-cli.js'),
+].find((p) => p && fs.existsSync(p));
+const npm = (args, cwd) => sh(process.execPath, [npmCli, ...args], cwd);
+
+try {
+  ok(!!npmCli, 'npm found');
+  const pkg = JSON.parse(fs.readFileSync(path.join(KIT, 'package.json'), 'utf8'));
+  ok(pkg.version === VERSION, 'package.json version equals payload/VERSION', pkg.version + ' / ' + VERSION);
+  ok(!pkg.dependencies && !pkg.devDependencies && !pkg.optionalDependencies, 'no dependencies');
+
+  const out = tmp('niyam-pack-');
+  const packed = npm(['pack', '--pack-destination', out, '--json', '--ignore-scripts'], KIT);
+  ok(packed.code === 0, 'npm pack', packed.out);
+  const info = JSON.parse(packed.out.slice(packed.out.indexOf('[')))[0];
+  const files = info.files.map((f) => f.path);
+  ok(['bin/niyamsutra.mjs', 'install.mjs', 'scan.mjs', 'one-click.mjs', 'projects.mjs', 'payload/VERSION', 'LICENSE', 'NOTICE', 'README.md', 'PRIVACY.md', 'DISCLAIMER.md'].every((f) => files.includes(f)), 'tarball has the runtime and legal files');
+  const banned = files.filter((f) => /^(ready|tests|tools|documents|site|\.github)\/|HANDOFF|\.env|\.pem$|\.key$|node_modules/.test(f));
+  ok(banned.length === 0, 'tarball has nothing private or unneeded', banned.join(', '));
+
+  const app = tmp('niyam-app-');
+  fs.writeFileSync(path.join(app, 'package.json'), '{"name":"consumer","version":"1.0.0","private":true}\n');
+  const inst = npm(['install', path.join(out, info.filename), '--no-audit', '--no-fund', '--ignore-scripts'], app);
+  ok(inst.code === 0, 'tarball installs', inst.out);
+  const bin = path.join(app, 'node_modules/niyamsutra/bin/niyamsutra.mjs');
+  const cli = (args, cwd = app) => sh(process.execPath, [bin, ...args], cwd);
+
+  ok(cli(['--version']).out.trim() === VERSION, '--version prints ' + VERSION);
+  const help = cli(['help']);
+  ok(help.code === 0 && /init \[folder\]/.test(help.out), 'help');
+  ok(cli([]).code === 0, 'no arguments shows help');
+  const cmds = cli(['commands']);
+  ok(cmds.code === 0 && /gate \[--staged/.test(cmds.out), 'commands lists the full CLI');
+
+  const proj = tmp('niyam-proj-');
+  sh('git', ['init', '-q', '-b', 'main'], proj);
+  fs.writeFileSync(path.join(proj, 'package.json'), '{"name":"demo","version":"1.0.0"}\n');
+  const bare = cli(['gate'], proj);
+  ok(bare.code === 1 && /needs a project with the kit installed/.test(bare.out), 'a project command without an install explains itself', bare.out);
+  const noUp = cli(['upgrade'], proj);
+  ok(noUp.code === 1 && /no installed project/.test(noUp.out), 'upgrade without an install explains itself', noUp.out);
+
+  const scan = cli(['scan', proj, '--no-gh'], proj);
+  ok(scan.code === 0 && fs.existsSync(path.join(proj, '.niyamsutra/reports/niyamsutra-maturity.html')), 'scan works without an install', scan.out);
+
+  const init = cli(['init', proj, '--tools=claude,cursor'], proj);
+  ok(init.code === 0 && fs.existsSync(path.join(proj, '.niyamsutra/scripts/niyamsutra.mjs')), 'init installs into a project', init.out);
+  ok(fs.existsSync(path.join(proj, 'CLAUDE.md')) && fs.existsSync(path.join(proj, '.cursor')), 'init writes the files of the chosen tools');
+  ok(fs.readFileSync(path.join(proj, '.niyamsutra/VERSION'), 'utf8').trim() === VERSION, 'installed version matches');
+
+  const sub = path.join(proj, 'src');
+  fs.mkdirSync(sub, { recursive: true });
+  const ver = cli(['doctor'], sub);
+  ok(ver.code !== null && /Node >= 22/.test(ver.out), 'commands are forwarded from a sub-folder', ver.out);
+
+  const up = cli(['upgrade', proj, '--check'], app);
+  ok(up.code === 0 && new RegExp('available ' + VERSION.replace(/\./g, '\\.')).test(up.out), 'upgrade --check reads the package version', up.out);
+
+  ok(!JSON.parse(fs.readFileSync(path.join(proj, '.niyamsutra/niyamsutra.config.json'), 'utf8')).commands.deps, 'no lock file: npm audit is not configured');
+  for (const c of ['git push --force origin main', 'git push -f', 'git push origin +main']) ok(/force push/.test(cli(['guard', 'check', c], proj).out), 'guard asks before: ' + c);
+  ok(!/force push/.test(cli(['guard', 'check', 'git push origin main'], proj).out), 'guard allows a normal push');
+
+  const dry = cli(['one-click', proj, '--dry-run', '--yes'], app);
+  ok(dry.code === 0, 'one-click --dry-run', dry.out);
+} catch (e) {
+  ok(false, 'unexpected error', e.stack || e.message);
+} finally {
+  for (const d of made) fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
+console.log(`\npackage: ${pass} passed, ${fail} failed`);
+process.exitCode = fail ? 1 : 0;

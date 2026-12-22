@@ -1,0 +1,3 @@
+#!/bin/sh
+# Auto-regenerates tool files when .niyamsutra/src changed, then fast checks on staged changes (secrets, branch name).
+exec node "$(cd "$(dirname "$0")/.." && pwd)/.niyamsutra/scripts/niyamsutra.mjs" hook pre-commit

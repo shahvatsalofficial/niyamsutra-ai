@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration | NiyamSutra AI</title>
+<meta name="description" content="File:  .niyamsutra/niyamsutra.config.json . Change it in a pull request like any other code, or with  config get|set .">
+<meta name="author" content="Vatsal Shah">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/08-configuration.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="Configuration | NiyamSutra AI">
+<meta property="og:description" content="File:  .niyamsutra/niyamsutra.config.json . Change it in a pull request like any other code, or with  config get|set .">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/08-configuration.html">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Configuration","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../index.html">NiyamSutra AI</a>
+<nav aria-label="Main"><ul>
+<li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
+<li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="../../samples/index.html">Proof</a></li>
+<li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<div class="layout"><aside class="toc"><details><summary>Chapters</summary><ol start="0"><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="05-technical-reference.html">Technical reference</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="07-cli-reference.html">Command reference</a></li><li><a href="08-configuration.html" aria-current="page">Configuration</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ol></details></aside><article><h1 id="configuration">Configuration</h1>
+<p>File: <code>.niyamsutra/niyamsutra.config.json</code>. Change it in a pull request like any other code, or with <code>config get|set</code>.</p>
+<h2 id="keys">Keys</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Key</th><th scope="col">Meaning</th><th scope="col">Default</th></tr></thead><tbody><tr><td><code>tools</code></td><td>AI tools that get rule files</td><td>detected, else <code>agents</code></td></tr><tr><td><code>platform.*</code></td><td>Hosting, plan, CI location, declared controls (from <code>setup</code>)</td><td>empty</td></tr><tr><td><code>docs.format</code>, <code>docs.dir</code>, <code>docs.theme</code>, <code>docs.enforce</code></td><td>Document output and whether code needs doc changes</td><td><code>md</code>, off</td></tr><tr><td><code>tracker.kind</code>, <code>baseUrl</code>, <code>projectKey</code>, <code>ticketPattern</code>, <code>allowedHosts</code></td><td>Jira or Redmine</td><td>none</td></tr><tr><td><code>branches.pattern</code>, <code>protected</code>, <code>exempt</code></td><td>Branch naming</td><td><code>type/ABC-123-name</code></td></tr><tr><td><code>commits.pattern</code></td><td>Commit message rule</td><td>Conventional Commits</td></tr><tr><td><code>pr.base</code>, <code>maxChangedLines</code>, <code>maxFiles</code>, <code>ignore</code></td><td>Pull request limits</td><td><code>origin/main</code>, 400, 25</td></tr><tr><td><code>tests.exempt</code>, <code>allowNoTests</code></td><td>Paths that need no test</td><td></td></tr><tr><td><code>coverage.threshold</code>, <code>coverage.trustCommand</code></td><td>Coverage step</td><td>80</td></tr><tr><td><code>commands.build</code>, <code>test</code>, <code>coverage</code>, <code>lint</code>, <code>format</code>, <code>static</code>, <code>deps</code>, <code>sast</code>, <code>license</code></td><td>Your real commands</td><td>detected</td></tr><tr><td><code>profile</code>, <code>strict</code></td><td><code>standard</code> warns on gaps; <code>strict</code> fails them</td><td><code>standard</code></td></tr><tr><td><code>hitl.*</code></td><td>Approval scope, independent reviewer, platform review, reviewer lists</td><td>agent changes</td></tr><tr><td><code>artifacts.required</code>, <code>requireConstitutionCheck</code></td><td>Make artifacts mandatory</td><td>false</td></tr><tr><td><code>quality.hotfixWindowDays</code>, <code>maxPer100</code></td><td>Post-merge limits</td><td>7, 10</td></tr><tr><td><code>guard.careful</code></td><td>Ask before destructive commands</td><td>true</td></tr><tr><td><code>redact.enabled</code>, <code>block</code>, <code>ignore</code></td><td>Personal data and secret check</td><td>off</td></tr><tr><td><code>team.mode</code>, <code>minVersion</code></td><td>Require hooks in every clone</td><td>off</td></tr><tr><td><code>health.min</code>, <code>timeoutSec</code></td><td>Health score limit</td><td>0, 600</td></tr><tr><td><code>customTools</code></td><td>Define your own AI tool layout</td><td>none</td></tr><tr><td><code>ledgers.allowRewrite</code></td><td>Allow editing old ledger events</td><td>false</td></tr></tbody></table></div>
+<h2 id="profiles">Profiles</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Behaviour</th><th scope="col">standard</th><th scope="col">strict</th></tr></thead><tbody><tr><td>Missing gate command</td><td>warning</td><td>failure</td></tr><tr><td>Approval</td><td>agent changes</td><td>every branch</td></tr><tr><td>Work artifacts</td><td>warning</td><td>required</td></tr><tr><td>Second reviewer</td><td>optional</td><td>required when there is more than one contributor</td></tr><tr><td>Documents with code</td><td>warning</td><td>enforced</td></tr></tbody></table></div>
+<h2 id="examples">Examples</h2>
+<pre tabindex="0"><code>{
+  &quot;commands&quot;: { &quot;test&quot;: &quot;npm test&quot;, &quot;coverage&quot;: &quot;npm run coverage&quot;, &quot;lint&quot;: &quot;npm run lint&quot; },
+  &quot;pr&quot;: { &quot;maxChangedLines&quot;: 600 },
+  &quot;tracker&quot;: { &quot;kind&quot;: &quot;jira&quot;, &quot;baseUrl&quot;: &quot;https://you.atlassian.net&quot;, &quot;projectKey&quot;: &quot;ABC&quot; }
+}</code></pre>
+<p>A list runs several commands for one step, which suits monorepos:</p>
+<pre tabindex="0"><code>{ &quot;commands&quot;: { &quot;test&quot;: [&quot;npm --prefix web test&quot;, &quot;npm --prefix api test&quot;] } }</code></pre>
+<div class="pager"><a class="btn" href="07-cli-reference.html">Previous: Command reference</a><a class="btn" href="09-quality-gate-and-approvals.html">Next: Quality gate and approvals</a></div></article></div>
+</main>
+<footer><div class="wrap">
+<p>NiyamSutra AI 0.1.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
+<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
+</div></footer>
+</body>
+</html>

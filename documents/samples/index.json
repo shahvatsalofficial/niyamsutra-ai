@@ -1,0 +1,62 @@
+[
+  {
+    "file": "01-scan-before.txt",
+    "title": "Maturity scan of a project without the kit",
+    "command": "npx niyamsutra scan",
+    "exit": 0
+  },
+  {
+    "file": "02-init.txt",
+    "title": "Install into the project",
+    "command": "npx niyamsutra init . --tools=claude,cursor",
+    "exit": 0
+  },
+  {
+    "file": "03-gate-missing-test.txt",
+    "title": "Gate: code changed, no test",
+    "command": "npx niyamsutra gate",
+    "exit": 1
+  },
+  {
+    "file": "04-gate-with-test.txt",
+    "title": "Gate: test added",
+    "command": "npx niyamsutra gate",
+    "exit": 0
+  },
+  {
+    "file": "05-gate-secret.txt",
+    "title": "Gate: a credential in the change is blocked",
+    "command": "npx niyamsutra gate --staged",
+    "exit": 1
+  },
+  {
+    "file": "06-approve-by-ai-refused.txt",
+    "title": "An AI agent cannot approve its own work",
+    "command": "npx niyamsutra approve code --reviewer \"AI Assistant\"",
+    "exit": 1
+  },
+  {
+    "file": "07-guard.txt",
+    "title": "Guard stops a destructive command",
+    "command": "npx niyamsutra guard check \"git push --force\"",
+    "exit": 0
+  },
+  {
+    "file": "08-doctor.txt",
+    "title": "Doctor: is the setup healthy",
+    "command": "npx niyamsutra doctor",
+    "exit": 0
+  },
+  {
+    "file": "09-scan-after.txt",
+    "title": "Maturity scan after install",
+    "command": "npx niyamsutra maturity --no-gh",
+    "exit": 0
+  },
+  {
+    "file": "10-tools.txt",
+    "title": "Which AI tools are served",
+    "command": "npx niyamsutra tools",
+    "exit": 0
+  }
+]

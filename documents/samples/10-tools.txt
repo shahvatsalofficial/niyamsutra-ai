@@ -1,0 +1,35 @@
+$ npx niyamsutra tools
+Tools (23 built in); selected: claude, cursor
+
+id          tool                                tier          selected  files
+claude      Claude Code                         enforced      yes       71/71
+cursor      Cursor                              generated     yes       211/211
+kiro        Kiro                                generated     -         
+antigravity Antigravity (Gemini)                generated     -         
+copilot     GitHub Copilot                      generated     -         
+windsurf    Windsurf                            generated     -         
+agents      AGENTS.md (Codex, Jules, Devin, others)generated     -         
+cline       Cline                               generated     -         
+roo         Roo Code                            generated     -         
+continue    Continue                            generated     -         
+amazonq     Amazon Q                            generated     -         
+augment     Augment                             generated     -         
+trae        Trae                                rules-only    -         
+junie       JetBrains Junie                     generated     -         
+zed         Zed                                 rules-only    -         
+aider       Aider                               rules-only    -         
+grok        Grok Build (xAI)                    experimental  -         
+opencode    OpenCode                            experimental  -         
+gemini      Gemini CLI                          experimental  -         
+goose       Goose                               experimental  -         
+kirocrew    Kiro Crew                           experimental  -         
+crewai      CrewAI (YAML)                       experimental  -         
+factory     Factory Droid                       experimental  -         
+
+enforced: hooks stop the action on the machine (plus rules, skills, agents)
+generated: rules/skills/commands written in the vendor documented layout; advisory in the tool, enforced by git hooks + CI
+experimental: layout follows vendor documentation found by search; not opened in the real tool by us
+rules-only: the tool has no file-based skills/agents/commands: rules + an index only
+Change the selection: node .niyamsutra/scripts/niyamsutra.mjs setup --tools=claude,cursor [--prune]
+
+[exit code 0]

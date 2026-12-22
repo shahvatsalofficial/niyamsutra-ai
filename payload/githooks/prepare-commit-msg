@@ -1,0 +1,3 @@
+#!/bin/sh
+# Adds "AI-Assisted: yes" when the commit is made from an AI agent shell (CLAUDECODE, NIYAMSUTRA_AI=1, ...), so 3B can see it.
+exec node "$(cd "$(dirname "$0")/.." && pwd)/.niyamsutra/scripts/niyamsutra.mjs" hook prepare-commit-msg "$1" "$2"

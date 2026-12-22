@@ -1,0 +1,4 @@
+$ npx niyamsutra guard check "git push --force"
+ASK: force push can overwrite work on the remote
+
+[exit code 0]

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
+# GitLab: include from .gitlab-ci.yml ->  include: { local: .niyamsutra/ci/gitlab-ci.niyamsutra.yml }
+# Differences from the GitHub template (be aware): this image only has Node - use an image with YOUR toolchain or install it in the script;
+# no GitHub-review check (use GitLab merge request approvals + "pipelines must succeed"); no main-watch workflow.
+stages: [niyamsutra]
+variables:
+  GIT_DEPTH: "0"
+
+niyamsutra-gate:
+  stage: niyamsutra
+  image: node:22
+  script:
+    - '[ -f package-lock.json ] && npm ci || { [ -f package.json ] && npm install || true; }'
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "merge_request_event" ]; then
+        node .niyamsutra/scripts/niyamsutra.mjs gen --check
+        git fetch --no-tags origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" || true
+        git checkout "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" -- .niyamsutra/scripts .niyamsutra/niyamsutra.config.json || echo "base has no NiyamSutra files yet: using the MR's own scripts"
+        node .niyamsutra/scripts/niyamsutra.mjs report --verify
+      fi
+    - NIYAMSUTRA_BASE_SCRIPTS="$([ "$CI_PIPELINE_SOURCE" = "merge_request_event" ] && echo 1)" node .niyamsutra/scripts/niyamsutra.mjs gate --ci
+  after_script:
+    - node .niyamsutra/scripts/niyamsutra.mjs report
+  artifacts: { when: always, paths: [.niyamsutra/reports/] }
+  rules: [{ if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH' }]
+
+niyamsutra-secrets:
+  stage: niyamsutra
+  image: { name: zricethezav/gitleaks:v8.18.4, entrypoint: [""] }
+  script: [gitleaks detect --source . --redact --no-banner]
+
+niyamsutra-sast:
+  stage: niyamsutra
+  image: semgrep/semgrep
+  script: [semgrep scan --config auto --error]

@@ -1,0 +1,42 @@
+# AI tools and compatibility
+
+Generated from the kit's tool table (version 0.1.0). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
+
+## Support levels
+
+| Level | Meaning |
+|---|---|
+| enforced | hooks stop the action on the machine (plus rules, skills, agents) |
+| generated | rules/skills/commands written in the vendor documented layout; advisory in the tool, enforced by git hooks + CI |
+| experimental | layout follows vendor documentation found by search; not opened in the real tool by us |
+| rules-only | the tool has no file-based skills/agents/commands: rules + an index only |
+
+## Tools
+
+| Tool | Install flag | Level | Files written | Start a skill |
+|---|---|---|---|---|
+| Claude Code | `--tools=claude` | enforced | CLAUDE.md, .claude/skills, .claude/agents | `/niyamsutra-workflow` |
+| Cursor | `--tools=cursor` | generated | .cursor/rules, .cursor/commands, .cursor/skills, .cursor/agents | `/niyamsutra-workflow` |
+| Kiro | `--tools=kiro` | generated | .kiro/steering, .kiro/skills, .kiro/agents | `#niyamsutra-workflow` |
+| Antigravity / Gemini CLI | `--tools=antigravity` | generated | GEMINI.md, .agents/rules, .agents/skills, .agents/workflows | `/niyamsutra-workflow` |
+| GitHub Copilot | `--tools=copilot` | generated | .github/copilot-instructions.md, .github/prompts, .github/agents, .github/skills | `/niyamsutra-workflow` |
+| Windsurf | `--tools=windsurf` | generated | .windsurf/rules, .windsurf/workflows, .windsurf/skills | `/niyamsutra-workflow` |
+| Cline | `--tools=cline` | generated | .clinerules, .clinerules/workflows | `/niyamsutra-workflow.md` |
+| Roo Code | `--tools=roo` | generated | .roo/rules, .roo/commands | `/niyamsutra-workflow` |
+| Continue | `--tools=continue` | generated | .continue/rules (invokable prompts) | `/niyamsutra-workflow` |
+| Amazon Q Developer | `--tools=amazonq` | generated | .amazonq/rules, .amazonq/cli-agents | `Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md` |
+| Augment | `--tools=augment` | generated | .augment/rules, .augment/commands, .augment/skills | `/niyamsutra-workflow` |
+| Trae | `--tools=trae` | rules-only | .trae/rules | `Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md` |
+| JetBrains Junie | `--tools=junie` | generated | .junie/guidelines.md, .junie/commands, .junie/skills | `/niyamsutra-workflow` |
+| Zed | `--tools=zed` | rules-only | .rules | `Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md` |
+| Aider | `--tools=aider` | rules-only | CONVENTIONS.md, .aider.conf.yml | `Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md (add it with /read)` |
+| Grok Build (xAI) | `--tools=grok` | experimental | AGENTS.md, .grok/skills | `/niyamsutra-workflow` |
+| OpenCode | `--tools=opencode` | experimental | AGENTS.md, .opencode/agents, .opencode/commands | `/niyamsutra-workflow` |
+| Gemini CLI | `--tools=gemini` | experimental | GEMINI.md, .gemini/commands/*.toml | `/niyamsutra-workflow &lt;task&gt;` |
+| Goose | `--tools=goose` | experimental | .goosehints, .goose/recipes/*.yaml | `goose run --recipe .goose/recipes/niyamsutra-workflow.yaml --params task=ABC-123` |
+| Kiro Crew | `--tools=kirocrew` | experimental | AGENTS.md, .kiro/steering, .kiro/skills, .kiro/agents; Crew skills in ~/.kiro/crew/skills | `#niyamsutra-workflow` |
+| CrewAI (YAML) | `--tools=crewai` | experimental | niyamsutra-crew/config/agents.yaml, tasks.yaml | `crew.kickoff(inputs={"task": "ABC-123"})  # task key: niyamsutra_workflow` |
+| Factory Droid | `--tools=factory` | experimental | AGENTS.md, .factory/droids, .factory/commands | `/niyamsutra-workflow` |
+| Codex / Jules / Devin / other AGENTS.md tools | `--tools=agents` | generated | AGENTS.md, .agents/skills | `Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md` |
+
+Product names belong to their owners. No affiliation or endorsement is implied. Vendors change their file formats; if a command does not appear, ask the tool to read `.niyamsutra/src/skills/<name>/SKILL.md`.

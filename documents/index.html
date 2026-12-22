@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NiyamSutra AI: agentic SDLC governance for AI coding agents</title>
+<meta name="description" content="One rulebook for Claude Code, Cursor, Copilot, Codex and more: shared rules and skills, a CI quality gate, human approvals and evidence. Free, zero dependencies.">
+<meta name="author" content="Vatsal Shah">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="NiyamSutra AI: agentic SDLC governance for AI coding agents">
+<meta property="og:description" content="One rulebook for Claude Code, Cursor, Copilot, Codex and more: shared rules and skills, a CI quality gate, human approvals and evidence. Free, zero dependencies.">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"NiyamSutra AI","alternateName":"niyamsutra","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"0.1.0","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/","downloadUrl":"https://www.npmjs.com/package/niyamsutra","codeRepository":"https://github.com/shahvatsalofficial/niyamsutra-ai","license":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Vatsal Shah","url":"https://shahvatsal.com"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is NiyamSutra AI?","acceptedAnswer":{"@type":"Answer","text":"A free, open-source agentic SDLC governance kit. It gives AI coding tools one set of rules and skills, checks changes with one gate on laptops and in CI, records named human approvals and writes evidence reports."}},{"@type":"Question","name":"Which AI coding tools does it work with?","acceptedAnswer":{"@type":"Answer","text":"23 built in, including Claude Code, Cursor, GitHub Copilot, Codex and other AGENTS.md tools, Gemini CLI, Kiro, Windsurf, Cline and Aider. Support levels differ; some layouts are experimental."}},{"@type":"Question","name":"Does it send my code anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. There is no telemetry, account or server. Data leaves your machine only through commands you run with an explicit yes."}},{"@type":"Question","name":"What does it need?","acceptedAnswer":{"@type":"Answer","text":"Node.js 22 or newer and git. It has no npm dependencies."}},{"@type":"Question","name":"Does it certify that my software is secure?","acceptedAnswer":{"@type":"Answer","text":"No. It is not a certification or a security audit. It enforces the checks you configure and records who accepted the result."}}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="index.html">NiyamSutra AI</a>
+<nav aria-label="Main"><ul>
+<li><a href="niyamsutra/html/00-start-here.html">Docs</a></li>
+<li><a href="niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="samples/index.html">Proof</a></li>
+<li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<section class="hero">
+<div>
+<h1>One rulebook for every AI coding agent</h1>
+<p class="lead">NiyamSutra AI is an open-source agentic SDLC kit. Your tools follow the same rules, one gate checks the result, and a named person approves it.</p>
+<div class="cta"><a class="btn primary" href="niyamsutra/html/02-quick-start.html">Start in five minutes</a><a class="btn" href="https://github.com/shahvatsalofficial/niyamsutra-ai">View on GitHub</a></div>
+<pre tabindex="0"><code>npx niyamsutra scan</code></pre>
+</div>
+<pre class="term" tabindex="0" aria-label="Real gate output"><code>$ npx niyamsutra gate
+<span class="p">[PASS]</span> 1A Branch naming - ok
+<span class="p">[PASS]</span> 1A Commit message convention - 1 commit(s) ok
+<span class="p">[PASS]</span> 2B Secret &amp; credential scan - no secrets in added lines
+<span class="f">[FAIL]</span> 2A Tests ship with implementation - 1 source file(s) changed wit...
+<span class="p">[PASS]</span> 2C AI review findings dispositioned - no open findings
+<span class="p">[PASS]</span> 2B Automated tests - ok
+GATE FAILED: 1 check(s). No bypass: fix them.</code></pre>
+</section>
+
+<h2 id="problem">AI writes faster than teams can check</h2>
+<p>Each tool reads its own rule file. Tests get skipped, secrets slip in, review comments are ignored and nobody can say who accepted the change. A rules file only asks. NiyamSutra also checks.</p>
+<ul class="rows">
+<li><strong>Same rules everywhere</strong><span>One source of rules, 64 skills and 6 roles, written into the format each tool reads.</span></li>
+<li><strong>One gate, two places</strong><span>Tests with code, secrets, size, review findings and your own build and lint commands, on the laptop and again in CI.</span></li>
+<li><strong>People decide</strong><span>Approval and rejection commands refuse to run for an AI agent. An approval expires when the code changes.</span></li>
+<li><strong>Evidence you can show</strong><span>A report per branch and append-only ledgers of findings and approvals.</span></li>
+<li><strong>Find out where you stand</strong><span>A read-only maturity scan, three levels, concrete next steps. No install needed.</span></li>
+</ul>
+
+<h2 id="how">Three levels, adopted at your pace</h2>
+<ol class="flow" aria-label="Adoption levels"><li><strong>Standardise.</strong> Same rules, prompts and templates.</li><li><strong>Enforce.</strong> Tests with code, CI gate, dispositioned findings.</li><li><strong>Agent-led with approval.</strong> Agents produce, a named person accepts.</li></ol>
+
+<h2 id="tools">Works with the tools you already use</h2>
+<ul class="chips"><li>Claude Code</li><li>Cursor</li><li>Kiro</li><li>Antigravity / Gemini CLI</li><li>GitHub Copilot</li><li>Windsurf</li><li>Cline</li><li>Roo Code</li><li>Continue</li><li>Amazon Q Developer</li><li>Augment</li><li>Trae</li><li>JetBrains Junie</li><li>Zed</li><li>Aider</li><li>Grok Build (xAI)</li><li>OpenCode</li><li>Gemini CLI</li><li>Goose</li><li>Kiro Crew</li><li>CrewAI (YAML)</li><li>Factory Droid</li><li>Codex / Jules / Devin / other AGENTS.md tools</li></ul>
+<p><a href="niyamsutra/html/11-ai-tools.html">See what each tool supports</a>, including which layouts are still experimental.</p>
+
+<h2 id="proof">Check it yourself</h2>
+<p>Read the <a href="samples/index.html">real command output</a>, the <a href="niyamsutra/html/14-testing-and-proof.html">test results</a>, the <a href="guides/audit-report.html">AI-assisted review report</a> with what is still open, and the <a href="niyamsutra/html/16-limits-and-glossary.html">limits</a>.</p>
+
+<h2 id="faq">Questions</h2>
+<details class="faq-item" id="what-is-niyamsutra-ai"><summary>What is NiyamSutra AI?</summary><p>A free, open-source agentic SDLC governance kit. It gives AI coding tools one set of rules and skills, checks changes with one gate on laptops and in CI, records named human approvals and writes evidence reports.</p></details>
+<details class="faq-item" id="which-ai-coding-tools-does-it-work-with"><summary>Which AI coding tools does it work with?</summary><p>23 built in, including Claude Code, Cursor, GitHub Copilot, Codex and other AGENTS.md tools, Gemini CLI, Kiro, Windsurf, Cline and Aider. Support levels differ; some layouts are experimental.</p></details>
+<details class="faq-item" id="does-it-send-my-code-anywhere"><summary>Does it send my code anywhere?</summary><p>No. There is no telemetry, account or server. Data leaves your machine only through commands you run with an explicit yes.</p></details>
+<details class="faq-item" id="what-does-it-need"><summary>What does it need?</summary><p>Node.js 22 or newer and git. It has no npm dependencies.</p></details>
+<details class="faq-item" id="does-it-certify-that-my-software-is-secure"><summary>Does it certify that my software is secure?</summary><p>No. It is not a certification or a security audit. It enforces the checks you configure and records who accepted the result.</p></details>
+</main>
+<footer><div class="wrap">
+<p>NiyamSutra AI 0.1.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
+<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="llms.txt">llms.txt</a></p>
+</div></footer>
+</body>
+</html>

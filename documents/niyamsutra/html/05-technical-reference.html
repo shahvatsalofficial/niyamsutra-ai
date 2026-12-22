@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical reference | NiyamSutra AI</title>
+<meta name="description" content="Each ledger event is one JSON file, so two branches rarely conflict.">
+<meta name="author" content="Vatsal Shah">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/05-technical-reference.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="Technical reference | NiyamSutra AI">
+<meta property="og:description" content="Each ledger event is one JSON file, so two branches rarely conflict.">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/05-technical-reference.html">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Technical reference","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../../index.html">NiyamSutra AI</a>
+<nav aria-label="Main"><ul>
+<li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
+<li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="../../samples/index.html">Proof</a></li>
+<li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<div class="layout"><aside class="toc"><details><summary>Chapters</summary><ol start="0"><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="05-technical-reference.html" aria-current="page">Technical reference</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="07-cli-reference.html">Command reference</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ol></details></aside><article><h1 id="technical-reference">Technical reference</h1>
+<h2 id="stack">Stack</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Item</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Language</td><td>JavaScript, ES modules (<code>.mjs</code>)</td></tr><tr><td>Runtime</td><td>Node.js 22 or newer</td></tr><tr><td>Dependencies</td><td>None. Node standard library only</td></tr><tr><td>Other programs used</td><td><code>git</code> (required); <code>gh</code>, <code>glab</code>, Chrome or Edge, Docker, scanners (optional)</td></tr><tr><td>Storage</td><td>Plain files inside the project and <code>.git</code></td></tr></tbody></table></div>
+<h2 id="repository-layout">Repository layout</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Path</th><th scope="col">What it holds</th></tr></thead><tbody><tr><td><code>bin/niyamsutra.mjs</code></td><td>The npm entry point</td></tr><tr><td><code>install.mjs</code>, <code>scan.mjs</code>, <code>one-click.mjs</code>, <code>projects.mjs</code></td><td>Run without an installed project</td></tr><tr><td><code>payload/scripts/</code></td><td>The commands, installed as <code>.niyamsutra/scripts/</code></td></tr><tr><td><code>payload/src/</code></td><td>Source of rules, skills, roles and templates</td></tr><tr><td><code>payload/ci/</code></td><td>CI templates for GitHub, GitLab and Azure, and a pull request template</td></tr><tr><td><code>payload/githooks/</code></td><td><code>pre-commit</code>, <code>commit-msg</code>, <code>prepare-commit-msg</code>, <code>pre-push</code></td></tr><tr><td><code>payload/docs/</code></td><td>Generated guides that ship with the kit</td></tr><tr><td><code>tools/</code></td><td>Builders for guides, documents, samples and the site</td></tr><tr><td><code>tests/</code></td><td>Self-tests</td></tr></tbody></table></div>
+<h2 id="what-gets-installed">What gets installed</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Path in your project</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>.niyamsutra/scripts/</code></td><td>Commands</td></tr><tr><td><code>.niyamsutra/src/</code></td><td>Your editable rules and skills</td></tr><tr><td><code>.niyamsutra/niyamsutra.config.json</code></td><td>Settings</td></tr><tr><td><code>.niyamsutra/reports/</code></td><td>Gate and maturity reports</td></tr><tr><td><code>.niyamsutra/data/events/</code></td><td>Append-only ledgers</td></tr><tr><td><code>.niyamsutra/artifacts/</code></td><td>Stories, tasks, test cases and other work items</td></tr><tr><td><code>.niyamsutra/.kit-manifest.json</code></td><td>What the installer wrote, used for safe upgrades</td></tr><tr><td><code>.githooks/</code></td><td>Local hooks (<code>core.hooksPath</code>)</td></tr><tr><td>Tool files</td><td>For example <code>CLAUDE.md</code>, <code>.cursor/</code>, <code>AGENTS.md</code></td></tr></tbody></table></div>
+<h2 id="data-model">Data model</h2>
+<p>Each ledger event is one JSON file, so two branches rarely conflict.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Ledger</th><th scope="col">Event records</th></tr></thead><tbody><tr><td>Review findings</td><td>Category, severity, file, summary, status, reason or ticket</td></tr><tr><td>Approvals</td><td>Who, what, which change, when</td></tr><tr><td>Quality events</td><td>Reverts and hotfixes traced to agent commits</td></tr><tr><td>Decisions</td><td>Title, reason, tags, what it replaces</td></tr><tr><td>Learnings</td><td>Patterns, pitfalls, preferences</td></tr><tr><td>Merge queue</td><td>Pull requests waiting to merge</td></tr></tbody></table></div>
+<p>Per-clone state that must never be committed (freeze, saved context, egress receipts, search index, browser profile) lives in <code>.git/niyamsutra/</code>.</p>
+<h2 id="environment-variables">Environment variables</h2>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Name</th><th scope="col">Effect</th></tr></thead><tbody><tr><td><code>NIYAMSUTRA_AI</code></td><td>Marks the shell as an AI agent; human-only commands refuse</td></tr><tr><td><code>NIYAMSUTRA_BASE</code></td><td>Base branch for the diff</td></tr><tr><td><code>NIYAMSUTRA_BROWSER</code></td><td>Path to the browser for <code>browse</code></td></tr><tr><td><code>NIYAMSUTRA_KIT</code></td><td>Kit folder for <code>upgrade</code></td></tr><tr><td><code>NIYAMSUTRA_TRACKER_TOKEN</code></td><td>Tracker token for <code>artifact push</code>. Never put it in a file</td></tr><tr><td><code>NIYAMSUTRA_DEBUG</code></td><td>Show stack traces</td></tr></tbody></table></div>
+<h2 id="exit-codes">Exit codes</h2>
+<p><code>0</code> success. <code>1</code> a check failed or the command refused. In the Claude Code hook, <code>2</code> blocks the tool call.</p>
+<h2 id="build-the-generated-files">Build the generated files</h2>
+<pre tabindex="0"><code>npm run build                    # guides and ready/ folders
+node tools/build-samples.mjs     # proof samples, from real runs
+node tools/build-site.mjs        # documentation site</code></pre>
+<div class="pager"><a class="btn" href="04-functional-specification.html">Previous: Functional specification</a><a class="btn" href="06-architecture.html">Next: Architecture</a></div></article></div>
+</main>
+<footer><div class="wrap">
+<p>NiyamSutra AI 0.1.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
+<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
+</div></footer>
+</body>
+</html>

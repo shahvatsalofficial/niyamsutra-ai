@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof: real command output | NiyamSutra AI</title>
+<meta name="description" content="Real output of NiyamSutra AI commands on a demo project: scan, install, gate failures, secret blocking and refusal of AI self-approval.">
+<meta name="author" content="Vatsal Shah">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/samples/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="Proof: real command output | NiyamSutra AI">
+<meta property="og:description" content="Real output of NiyamSutra AI commands on a demo project: scan, install, gate failures, secret blocking and refusal of AI self-approval.">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/samples/">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="../index.html">NiyamSutra AI</a>
+<nav aria-label="Main"><ul>
+<li><a href="../niyamsutra/html/00-start-here.html">Docs</a></li>
+<li><a href="../niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="../samples/index.html">Proof</a></li>
+<li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
+</ul></nav>
+</div></header>
+<main id="main" class="wrap">
+<h1>Proof, not promises</h1><p class="lead">Captured from real runs on a small demo project by <code>tools/build-samples.mjs</code>. Exit code 1 means a check stopped something.</p>
+<p class="cta"><a class="btn" href="sample-maturity-report.html">Sample maturity report</a><a class="btn" href="sample-gate-report.html">Sample gate report</a></p>
+<details class="faq-item" id="01-scan-before-txt"><summary>Maturity scan of a project without the kit (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra scan
+NiyamSutra maturity: Level 0 reached | L1 5%  L2 11%  L3 0% | platform No remote yet unknown
+NOTE: kit not installed in this project. Install it (install.cmd / install.sh / ready/) to fix the 1A-1C items.
+Do next:
+  1. [1C] Work artifacts created from templates and valid (missing) -&gt; For the next ticket: &quot;Use niyamsutra-work-artifact&quot; (story, tasks, test cases). For old work, back-fill only the open tickets.
+  2. [1B] Required prompt/skill library (0) (missing) -&gt; Re-run the installer to restore skills.
+  3. [1A] Constitution covers all 13 topics (missing) -&gt; Install the kit (ready/ or install.mjs) and keep all 13 topics.
+  4. [1A] Agent authorship is disclosed automatically (prepare-commit-msg hook) (missing) -&gt; Re-run the installer; set NIYAMSUTRA_AI=1 in the terminal profile of AI tools that do not add a Co-Authored-By trailer.
+  5. [1A] Line endings pinned (.gitattributes) so Windows clones do not drift (missing) -&gt; Re-run the installer (adds the block) or add: .niyamsutra/** text eol=lf and .githooks/* text eol=lf
+  6. [1C] Artifact templates available (31) (missing) -&gt; Re-run the installer.
+  7. [1B] AI tools: rule files only for the tools you use (missing) -&gt; Say which IDEs/AI tools the team uses: node .niyamsutra/scripts/niyamsutra.mjs setup --tools=claude,cursor [--prune]. Only those get rule files.
+  8. [1B] Six agent roles defined (missing) -&gt; Restore .niyamsutra/src/agents/.
+Tools not chosen: node .niyamsutra/scripts/niyamsutra.mjs setup --tools=claude,cursor --prune (then the report shows the exact commands for your tools)
+Report: demo-shop\.niyamsutra\reports\niyamsutra-maturity.html
+
+[exit code 0]
+</code></pre></details>
+<details class="faq-item" id="02-init-txt"><summary>Install into the project (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra init . --tools=claude,cursor
+NiyamSutra docs: folder map updated, 282 tool file(s) regenerated.
+
+NiyamSutra kit 0.1.0 installed in demo-shop
+  files added: 197, refreshed: 0, kept (you edited): 0   git hooks: active (core.hooksPath=.githooks)
+  tools: claude, cursor
+  stack detected: - Node.js / JavaScript-TypeScript (npm)
+Next:
+  1. Check commands in .niyamsutra/niyamsutra.config.json (auto-detected = a first guess) and .niyamsutra/src/constitution/00-project-context.md
+  2. node .niyamsutra/scripts/niyamsutra.mjs setup   (where the code is hosted: GitHub Free/Enterprise, GitLab...; which IDEs; documents) then project-review
+  3. node .niyamsutra/scripts/niyamsutra.mjs gate   (then commit .niyamsutra/reports - a fresh report is required to push)
+  4. Read .niyamsutra/docs/getting-started.html
+  5. Start a ticket in your tool(s): Claude Code /niyamsutra-workflow ABC-123 | Cursor /niyamsutra-workflow ABC-123
+
+[exit code 0]
+</code></pre></details>
+<details class="faq-item" id="03-gate-missing-test-txt"><summary>Gate: code changed, no test (exit 1)</summary><pre tabindex="0"><code>$ npx niyamsutra gate
+NiyamSutra gate | branch: feature/SHOP-1-discount | scope: main...HEAD | files: 1
+  running test: node --test
+[PASS] 1A Branch naming - ok
+[PASS] 1A Commit message convention - 1 commit(s) ok
+[PASS] 1A Rule/skill files in sync for the tools you use - in sync
+[PASS] 2C Evidence ledgers only grow (nothing deleted or edited) - append-only
+[PASS] 2B Pull request size limit - 1 changed lines / 1 files (max 100000 / 1000)
+[PASS] 2B Secret &amp; credential scan - no secrets in added lines
+[FAIL] 2A Tests ship with implementation - 1 source file(s) changed with NO test file in the same PR: src/discount.js
+[WARN] 1A Docs updated with code - no README/docs/CHANGELOG/API-doc change with this code (docs.enforce:true makes this fail)
+[PASS] 2C AI review findings dispositioned - no open findings
+[SKIP] 3B Agent-authored code approved by human - no agent-authored commits (detected by Co-Authored-By / AI-Assisted trailers)
+[WARN] 1C Work artifacts from templates - no artifacts for SHOP-1. Run: niyamsutra artifact new --type story --ticket SHOP-1 --title &quot;...&quot; (artifacts.required:true makes this fail)
+[WARN] 2B Build / compile - not configured (set commands.build in .niyamsutra/niyamsutra.config.json)
+[PASS] 2B Automated tests - ok
+[WARN] 2B Coverage threshold - not configured (set commands.coverage in .niyamsutra/niyamsutra.config.json)
+[WARN] 2B Lint - not configured (set commands.lint in .niyamsutra/niyamsutra.config.json)
+[WARN] 2B Formatting - not configured (set commands.format in .niyamsutra/niyamsutra.config.json)
+[WARN] 2B Static analysis - not configured (set commands.static in .niyamsutra/niyamsutra.config.json)
+[SKIP] 2B Dependency &amp; vulnerability scan - runs as its own CI job
+[SKIP] 2B SAST security scan - runs as its own CI job
+[WARN] 2B License compliance - not configured (set commands.license in .niyamsutra/niyamsutra.config.json)
+
+GATE FAILED: 1 check(s). No bypass: fix them.
+Report written: .niyamsutra/reports/branches/feature-SHOP-1-discount-627038/niyamsutra-report.html (commit it: it is required before push; latest copy: .niyamsutra/reports/niyamsutra-report.html)
+  1A WARN Constitution adherence
+  1B PASS Standard prompt library usage
+  1C WARN Standardized AI-generated work artifacts
+  2A FAIL Test-with-implementation discipline
+  2B WARN CI gate compliance
+  2C PASS AI-assisted review disposition
+  3A WARN Agent-generated artifacts with HITL
+  3B PASS Agent-generated code with HITL
+  3C PASS Agent output quality
+
+[exit code 1]
+</code></pre></details>
+<details class="faq-item" id="04-gate-with-test-txt"><summary>Gate: test added (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra gate
+NiyamSutra gate | branch: feature/SHOP-1-discount | scope: main...HEAD | files: 4
+  running test: node --test
+[PASS] 1A Branch naming - ok
+[PASS] 1A Commit message convention - 2 commit(s) ok
+[PASS] 1A Rule/skill files in sync for the tools you use - in sync
+[PASS] 2C Evidence ledgers only grow (nothing deleted or edited) - append-only
+[PASS] 2B Pull request size limit - 6 changed lines / 2 files (max 100000 / 1000)
+[PASS] 2B Secret &amp; credential scan - no secrets in added lines
+[PASS] 2A Tests ship with implementation - 1 source / 1 test file(s)
+[WARN] 1A Docs updated with code - no README/docs/CHANGELOG/API-doc change with this code (docs.enforce:true makes this fail)
+[PASS] 2C AI review findings dispositioned - no open findings
+[SKIP] 3B Agent-authored code approved by human - no agent-authored commits (detected by Co-Authored-By / AI-Assisted trailers)
+[WARN] 1C Work artifacts from templates - no artifacts for SHOP-1. Run: niyamsutra artifact new --type story --ticket SHOP-1 --title &quot;...&quot; (artifacts.required:true makes this fail)
+[WARN] 2B Build / compile - not configured (set commands.build in .niyamsutra/niyamsutra.config.json)
+[PASS] 2B Automated tests - ok
+[WARN] 2B Coverage threshold - not configured (set commands.coverage in .niyamsutra/niyamsutra.config.json)
+[WARN] 2B Lint - not configured (set commands.lint in .niyamsutra/niyamsutra.config.json)
+[WARN] 2B Formatting - not configured (set commands.format in .niyamsutra/niyamsutra.config.json)
+[WARN] 2B Static analysis - not configured (set commands.static in .niyamsutra/niyamsutra.config.json)
+[SKIP] 2B Dependency &amp; vulnerability scan - runs as its own CI job
+[SKIP] 2B SAST security scan - runs as its own CI job
+[WARN] 2B License compliance - not configured (set commands.license in .niyamsutra/niyamsutra.config.json)
+
+GATE PASSED
+Report written: .niyamsutra/reports/branches/feature-SHOP-1-discount-627038/niyamsutra-report.html (commit it: it is required before push; latest copy: .niyamsutra/reports/niyamsutra-report.html)
+  1A WARN Constitution adherence
+  1B PASS Standard prompt library usage
+  1C WARN Standardized AI-generated work artifacts
+  2A WARN Test-with-implementation discipline
+  2B WARN CI gate compliance
+  2C PASS AI-assisted review disposition
+  3A WARN Agent-generated artifacts with HITL
+  3B PASS Agent-generated code with HITL
+  3C PASS Agent output quality
+
+[exit code 0]
+</code></pre></details>
+<details class="faq-item" id="05-gate-secret-txt"><summary>Gate: a credential in the change is blocked (exit 1)</summary><pre tabindex="0"><code>$ npx niyamsutra gate --staged
+NiyamSutra gate | branch: feature/SHOP-1-discount | scope: staged changes | files: 3 | fast
+[PASS] 1A Branch naming - ok
+[PASS] 2B Pull request size limit - 1 changed lines / 1 files (max 100000 / 1000)
+[FAIL] 2B Secret &amp; credential scan - src/config.js:1 GitHub token
+[SKIP] 3B Agent-authored code approved by human - no branch range
+
+GATE FAILED: 1 check(s). No bypass: fix them.
+
+[exit code 1]
+</code></pre></details>
+<details class="faq-item" id="06-approve-by-ai-refused-txt"><summary>An AI agent cannot approve its own work (exit 1)</summary><pre tabindex="0"><code>$ npx niyamsutra approve code --reviewer &quot;AI Assistant&quot;
+NiyamSutra: approve records a HUMAN decision and cannot run in an AI agent shell (one of CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, NIYAMSUTRA_AI, CURSOR_AGENT, GEMINI_CLI, KIRO_AGENT, CODEX_AGENT is set). Open your own terminal and run it there.
+
+[exit code 1]
+</code></pre></details>
+<details class="faq-item" id="07-guard-txt"><summary>Guard stops a destructive command (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra guard check &quot;git push --force&quot;
+ASK: force push can overwrite work on the remote
+
+[exit code 0]
+</code></pre></details>
+<details class="faq-item" id="08-doctor-txt"><summary>Doctor: is the setup healthy (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra doctor
+[OK] niyamsutra.config.json is valid JSON
+[OK] Node &gt;= 22 - v24.15.0
+[OK] Git repository
+[OK] Git hooks active (pre-push found) - demo-shop\.githooks\pre-push
+[OK] Skill size budget (descriptions &lt;= 260 chars, ceilings only shrink)
+[OK] Generated tool files in sync
+[WARN] Project context filled in
+[WARN] Gate commands configured - build, coverage, lint, format, static, deps, sast, license empty
+[INFO] tool: gitleaks - optional locally, CI installs it (see tools/install-scanners)
+[INFO] tool: semgrep - optional locally, CI installs it (see tools/install-scanners)
+[INFO] tool: osv-scanner - optional locally, CI installs it (see tools/install-scanners)
+[OK] tool: gh
+[INFO] Tracker configured - none
+[INFO] NIYAMSUTRA_TRACKER_TOKEN env set - only needed for artifact push --yes
+[WARN] CODEOWNERS has real owners - required reviewers need it
+
+[exit code 0]
+</code></pre></details>
+<details class="faq-item" id="09-scan-after-txt"><summary>Maturity scan after install (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra maturity --no-gh
+NiyamSutra maturity: Level 0 reached | L1 62%  L2 63%  L3 75% | platform No remote yet unknown
+  COMPLETED: 1A.constitution, 1A.sync, 1A.hooks, 1A.pr-template, 1B.skills, 1B.roles, 1B.tools, 1C.templates, 2A.ratio, 2B.ci, 2B.secrets, 2B.sast, 2B.deps, 2B.license, 2B.gate, 2B.cost, 1A.gitattributes, 1A.agent-trailer, 2B.base-scripts, 3B.platform-review, 3B.guard, 3C.tracking
+  UPDATED: 1A.codeowners, 1C.tracker, 2A.tests, 2A.coverage, 2B.report, 2B.pr-size
+Do next:
+  1. [1C] Work artifacts created from templates and valid (missing) -&gt; For the next ticket: &quot;Use niyamsutra-work-artifact&quot; (story, tasks, test cases). For old work, back-fill only the open tickets.
+  2. [1C] Project tracker configured (Jira/Redmine) (missing) -&gt; Set tracker.kind/baseUrl/projectKey in config. Token via env NIYAMSUTRA_TRACKER_TOKEN (never in git).
+  3. [1A] README + contributor docs (missing) -&gt; Write README (what, setup, run, test) and CONTRIBUTING.md (use niyamsutra-docgen).
+  4. [1A] Linter/formatter config committed (machine-enforced style) (missing) -&gt; Add the standard linter + formatter of your stack and put their commands in config.commands.lint/format. Rules that a tool enforces are the only ones that are really followed.
+  5. [1A] Project review done (how this project documents things, conventions, look and feel) (missing) -&gt; Run: node .niyamsutra/scripts/niyamsutra.mjs project-review (read-only; writes .niyamsutra/reports/project-review.md and one auto block).
+  6. [1A] Project context filled in (stack, commands, glossary) (missing) -&gt; Run: node .niyamsutra/scripts/niyamsutra.mjs project-review, then the skill niyamsutra-steering (confirm the result with a person).
+  7. [1A] Documentation landscape (what kinds of documents exist in this project) (partial) -&gt; Generate the missing kinds only when you need them: ask the skill niyamsutra-docgen (Technical, Architecture, Functional, Flow, API...). Documents kept in a wiki/Confluence: declare with maturity mark.
+  8. [1A] CODEOWNERS with real owners (partial) -&gt; Create .github/CODEOWNERS: `* @your-lead @your-team`.
+Run &quot;niyamsutra-work-artifact&quot; in your tools: Claude Code /niyamsutra-work-artifact | Cursor /niyamsutra-work-artifact
+Report: demo-shop\.niyamsutra\reports\niyamsutra-maturity.html
+
+[exit code 0]
+</code></pre></details>
+<details class="faq-item" id="10-tools-txt"><summary>Which AI tools are served (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra tools
+Tools (23 built in); selected: claude, cursor
+
+id          tool                                tier          selected  files
+claude      Claude Code                         enforced      yes       71/71
+cursor      Cursor                              generated     yes       211/211
+kiro        Kiro                                generated     -         
+antigravity Antigravity (Gemini)                generated     -         
+copilot     GitHub Copilot                      generated     -         
+windsurf    Windsurf                            generated     -         
+agents      AGENTS.md (Codex, Jules, Devin, others)generated     -         
+cline       Cline                               generated     -         
+roo         Roo Code                            generated     -         
+continue    Continue                            generated     -         
+amazonq     Amazon Q                            generated     -         
+augment     Augment                             generated     -         
+trae        Trae                                rules-only    -         
+junie       JetBrains Junie                     generated     -         
+zed         Zed                                 rules-only    -         
+aider       Aider                               rules-only    -         
+grok        Grok Build (xAI)                    experimental  -         
+opencode    OpenCode                            experimental  -         
+gemini      Gemini CLI                          experimental  -         
+goose       Goose                               experimental  -         
+kirocrew    Kiro Crew                           experimental  -         
+crewai      CrewAI (YAML)                       experimental  -         
+factory     Factory Droid                       experimental  -         
+
+enforced: hooks stop the action on the machine (plus rules, skills, agents)
+generated: rules/skills/commands written in the vendor documented layout; advisory in the tool, enforced by git hooks + CI
+experimental: layout follows vendor documentation found by search; not opened in the real tool by us
+rules-only: the tool has no file-based skills/agents/commands: rules + an index only
+Change the selection: node .niyamsutra/scripts/niyamsutra.mjs setup --tools=claude,cursor [--prune]
+
+[exit code 0]
+</code></pre></details>
+</main>
+<footer><div class="wrap">
+<p>NiyamSutra AI 0.1.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
+<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../llms.txt">llms.txt</a></p>
+</div></footer>
+</body>
+</html>

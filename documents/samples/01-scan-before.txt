@@ -1,0 +1,16 @@
+$ npx niyamsutra scan
+NiyamSutra maturity: Level 0 reached | L1 5%  L2 11%  L3 0% | platform No remote yet unknown
+NOTE: kit not installed in this project. Install it (install.cmd / install.sh / ready/) to fix the 1A-1C items.
+Do next:
+  1. [1C] Work artifacts created from templates and valid (missing) -> For the next ticket: "Use niyamsutra-work-artifact" (story, tasks, test cases). For old work, back-fill only the open tickets.
+  2. [1B] Required prompt/skill library (0) (missing) -> Re-run the installer to restore skills.
+  3. [1A] Constitution covers all 13 topics (missing) -> Install the kit (ready/ or install.mjs) and keep all 13 topics.
+  4. [1A] Agent authorship is disclosed automatically (prepare-commit-msg hook) (missing) -> Re-run the installer; set NIYAMSUTRA_AI=1 in the terminal profile of AI tools that do not add a Co-Authored-By trailer.
+  5. [1A] Line endings pinned (.gitattributes) so Windows clones do not drift (missing) -> Re-run the installer (adds the block) or add: .niyamsutra/** text eol=lf and .githooks/* text eol=lf
+  6. [1C] Artifact templates available (31) (missing) -> Re-run the installer.
+  7. [1B] AI tools: rule files only for the tools you use (missing) -> Say which IDEs/AI tools the team uses: node .niyamsutra/scripts/niyamsutra.mjs setup --tools=claude,cursor [--prune]. Only those get rule files.
+  8. [1B] Six agent roles defined (missing) -> Restore .niyamsutra/src/agents/.
+Tools not chosen: node .niyamsutra/scripts/niyamsutra.mjs setup --tools=claude,cursor --prune (then the report shows the exact commands for your tools)
+Report: demo-shop\.niyamsutra\reports\niyamsutra-maturity.html
+
+[exit code 0]

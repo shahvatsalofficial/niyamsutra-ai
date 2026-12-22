@@ -1,0 +1,4 @@
+$ npx niyamsutra approve code --reviewer "AI Assistant"
+NiyamSutra: approve records a HUMAN decision and cannot run in an AI agent shell (one of CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, NIYAMSUTRA_AI, CURSOR_AGENT, GEMINI_CLI, KIRO_AGENT, CODEX_AGENT is set). Open your own terminal and run it there.
+
+[exit code 1]

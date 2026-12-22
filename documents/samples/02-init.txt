@@ -1,0 +1,15 @@
+$ npx niyamsutra init . --tools=claude,cursor
+NiyamSutra docs: folder map updated, 282 tool file(s) regenerated.
+
+NiyamSutra kit 0.1.0 installed in demo-shop
+  files added: 197, refreshed: 0, kept (you edited): 0   git hooks: active (core.hooksPath=.githooks)
+  tools: claude, cursor
+  stack detected: - Node.js / JavaScript-TypeScript (npm)
+Next:
+  1. Check commands in .niyamsutra/niyamsutra.config.json (auto-detected = a first guess) and .niyamsutra/src/constitution/00-project-context.md
+  2. node .niyamsutra/scripts/niyamsutra.mjs setup   (where the code is hosted: GitHub Free/Enterprise, GitLab...; which IDEs; documents) then project-review
+  3. node .niyamsutra/scripts/niyamsutra.mjs gate   (then commit .niyamsutra/reports - a fresh report is required to push)
+  4. Read .niyamsutra/docs/getting-started.html
+  5. Start a ticket in your tool(s): Claude Code /niyamsutra-workflow ABC-123 | Cursor /niyamsutra-workflow ABC-123
+
+[exit code 0]

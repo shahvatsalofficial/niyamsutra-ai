@@ -1,0 +1,37 @@
+$ npx niyamsutra gate
+NiyamSutra gate | branch: feature/SHOP-1-discount | scope: main...HEAD | files: 1
+  running test: node --test
+[PASS] 1A Branch naming - ok
+[PASS] 1A Commit message convention - 1 commit(s) ok
+[PASS] 1A Rule/skill files in sync for the tools you use - in sync
+[PASS] 2C Evidence ledgers only grow (nothing deleted or edited) - append-only
+[PASS] 2B Pull request size limit - 1 changed lines / 1 files (max 100000 / 1000)
+[PASS] 2B Secret & credential scan - no secrets in added lines
+[FAIL] 2A Tests ship with implementation - 1 source file(s) changed with NO test file in the same PR: src/discount.js
+[WARN] 1A Docs updated with code - no README/docs/CHANGELOG/API-doc change with this code (docs.enforce:true makes this fail)
+[PASS] 2C AI review findings dispositioned - no open findings
+[SKIP] 3B Agent-authored code approved by human - no agent-authored commits (detected by Co-Authored-By / AI-Assisted trailers)
+[WARN] 1C Work artifacts from templates - no artifacts for SHOP-1. Run: niyamsutra artifact new --type story --ticket SHOP-1 --title "..." (artifacts.required:true makes this fail)
+[WARN] 2B Build / compile - not configured (set commands.build in .niyamsutra/niyamsutra.config.json)
+[PASS] 2B Automated tests - ok
+[WARN] 2B Coverage threshold - not configured (set commands.coverage in .niyamsutra/niyamsutra.config.json)
+[WARN] 2B Lint - not configured (set commands.lint in .niyamsutra/niyamsutra.config.json)
+[WARN] 2B Formatting - not configured (set commands.format in .niyamsutra/niyamsutra.config.json)
+[WARN] 2B Static analysis - not configured (set commands.static in .niyamsutra/niyamsutra.config.json)
+[SKIP] 2B Dependency & vulnerability scan - runs as its own CI job
+[SKIP] 2B SAST security scan - runs as its own CI job
+[WARN] 2B License compliance - not configured (set commands.license in .niyamsutra/niyamsutra.config.json)
+
+GATE FAILED: 1 check(s). No bypass: fix them.
+Report written: .niyamsutra/reports/branches/feature-SHOP-1-discount-627038/niyamsutra-report.html (commit it: it is required before push; latest copy: .niyamsutra/reports/niyamsutra-report.html)
+  1A WARN Constitution adherence
+  1B PASS Standard prompt library usage
+  1C WARN Standardized AI-generated work artifacts
+  2A FAIL Test-with-implementation discipline
+  2B WARN CI gate compliance
+  2C PASS AI-assisted review disposition
+  3A WARN Agent-generated artifacts with HITL
+  3B PASS Agent-generated code with HITL
+  3C PASS Agent output quality
+
+[exit code 1]

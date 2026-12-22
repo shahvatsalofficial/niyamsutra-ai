@@ -1,0 +1,24 @@
+# Changelog
+
+All notable changes to NiyamSutra AI. Format: Keep a Changelog. Versioning: SemVer.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-22
+
+First public release.
+
+### Added
+- 64 skills, 6 agent roles, 31 templates and a constitution, generated for the AI tools you use (23 supported, plus `AGENTS.md` and custom tools).
+- One gate for laptop and CI: tests with code, review dispositions, named-human approvals, secret scan, per-branch report.
+- Maturity scan (levels 1A to 3C) that needs no install.
+- Installers for Windows, macOS and Linux, a one-click setup and the `niyamsutra` command line (`npx niyamsutra`).
+- A real-browser helper for QA (installed Chrome or Edge), security report, document generator, release and upgrade tools.
+- No npm dependencies, no telemetry, no update check.
+
+### Requirements
+- Node.js 22 or newer, and git.
+
+### Known limits
+- Reviews of the kit were AI-assisted, not a third-party audit. See the audit report for findings that are mitigated rather than closed.
+- Builds with internal version numbers 1.x existed before this release and were never published. To move such a project to 0.1.0 use `upgrade --force`.

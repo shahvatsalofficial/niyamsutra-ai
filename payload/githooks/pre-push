@@ -1,0 +1,4 @@
+#!/bin/sh
+# Docs auto-update -> full gate -> the HTML/JSON report must be committed and fresh, or the push is blocked.
+# (branch deletes and tag pushes are skipped). CI repeats this and cannot be skipped.
+exec node "$(cd "$(dirname "$0")/.." && pwd)/.niyamsutra/scripts/niyamsutra.mjs" hook pre-push

@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
+name: Feature request
+description: A skill, command or check the kit should have
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to get done, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like the kit to do?
+  - type: dropdown
+    id: kind
+    attributes:
+      label: It is closest to
+      options: [A new skill, A new command, A new gate check, A new AI tool or file layout, Documentation, Something else]
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Kit principles (they keep it safe and small)
+      options:
+        - label: It works with Node only (no new dependencies)
+        - label: It does not send anything off the machine without a yes and a receipt
+        - label: Human decisions (approve, unfreeze, release stamp ...) stay with a person

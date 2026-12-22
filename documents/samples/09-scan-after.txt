@@ -1,0 +1,17 @@
+$ npx niyamsutra maturity --no-gh
+NiyamSutra maturity: Level 0 reached | L1 62%  L2 63%  L3 75% | platform No remote yet unknown
+  COMPLETED: 1A.constitution, 1A.sync, 1A.hooks, 1A.pr-template, 1B.skills, 1B.roles, 1B.tools, 1C.templates, 2A.ratio, 2B.ci, 2B.secrets, 2B.sast, 2B.deps, 2B.license, 2B.gate, 2B.cost, 1A.gitattributes, 1A.agent-trailer, 2B.base-scripts, 3B.platform-review, 3B.guard, 3C.tracking
+  UPDATED: 1A.codeowners, 1C.tracker, 2A.tests, 2A.coverage, 2B.report, 2B.pr-size
+Do next:
+  1. [1C] Work artifacts created from templates and valid (missing) -> For the next ticket: "Use niyamsutra-work-artifact" (story, tasks, test cases). For old work, back-fill only the open tickets.
+  2. [1C] Project tracker configured (Jira/Redmine) (missing) -> Set tracker.kind/baseUrl/projectKey in config. Token via env NIYAMSUTRA_TRACKER_TOKEN (never in git).
+  3. [1A] README + contributor docs (missing) -> Write README (what, setup, run, test) and CONTRIBUTING.md (use niyamsutra-docgen).
+  4. [1A] Linter/formatter config committed (machine-enforced style) (missing) -> Add the standard linter + formatter of your stack and put their commands in config.commands.lint/format. Rules that a tool enforces are the only ones that are really followed.
+  5. [1A] Project review done (how this project documents things, conventions, look and feel) (missing) -> Run: node .niyamsutra/scripts/niyamsutra.mjs project-review (read-only; writes .niyamsutra/reports/project-review.md and one auto block).
+  6. [1A] Project context filled in (stack, commands, glossary) (missing) -> Run: node .niyamsutra/scripts/niyamsutra.mjs project-review, then the skill niyamsutra-steering (confirm the result with a person).
+  7. [1A] Documentation landscape (what kinds of documents exist in this project) (partial) -> Generate the missing kinds only when you need them: ask the skill niyamsutra-docgen (Technical, Architecture, Functional, Flow, API...). Documents kept in a wiki/Confluence: declare with maturity mark.
+  8. [1A] CODEOWNERS with real owners (partial) -> Create .github/CODEOWNERS: `* @your-lead @your-team`.
+Run "niyamsutra-work-artifact" in your tools: Claude Code /niyamsutra-work-artifact | Cursor /niyamsutra-work-artifact
+Report: demo-shop\.niyamsutra\reports\niyamsutra-maturity.html
+
+[exit code 0]

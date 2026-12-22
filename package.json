@@ -1,0 +1,67 @@
+{
+  "name": "niyamsutra",
+  "version": "0.1.0",
+  "description": "Agentic SDLC governance kit for AI coding tools (Claude Code, Cursor, Copilot, Codex, Gemini CLI, Kiro and more): shared rules and skills, CI quality gate, human-approval records, evidence reports. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "niyamsutra": "bin/niyamsutra.mjs"
+  },
+  "files": [
+    "bin/",
+    "payload/",
+    "migrations/",
+    "install.mjs",
+    "one-click.mjs",
+    "scan.mjs",
+    "projects.mjs",
+    "VERSION",
+    "CHANGELOG.md",
+    "NOTICE",
+    "DISCLAIMER.md",
+    "PRIVACY.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node tests/selftest.mjs",
+    "test:package": "node tests/package.mjs",
+    "test:quick": "node tests/selftest19.mjs",
+    "build": "node tools/build-all.mjs",
+    "prepublishOnly": "node tests/package.mjs"
+  },
+  "keywords": [
+    "agentic-sdlc",
+    "ai-coding-agents",
+    "ai-governance",
+    "agents-md",
+    "claude-code",
+    "cursor",
+    "cursor-rules",
+    "github-copilot",
+    "codex",
+    "gemini-cli",
+    "kiro",
+    "agent-skills",
+    "spec-driven-development",
+    "quality-gate",
+    "human-in-the-loop",
+    "code-review",
+    "devsecops",
+    "sdlc",
+    "cli"
+  ],
+  "author": "Vatsal Shah <vatsaltechnosoft@gmail.com> (https://shahvatsal.com)",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shahvatsalofficial/niyamsutra-ai.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shahvatsalofficial/niyamsutra-ai/issues"
+  },
+  "homepage": "https://shahvatsalofficial.github.io/niyamsutra-ai/",
+  "publishConfig": {
+    "access": "public"
+  }
+}
