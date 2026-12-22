@@ -847,6 +847,14 @@ for (const d of cleanup) fs.rmSync(d, { recursive: true, force: true });
   if (m) { pass += +m[1]; fail += +m[2]; } else { fail++; console.log('FAIL selftest19 did not finish\n' + (r.stderr || '')); }
 }
 
+// ---- smaller commands, branch by branch ----
+{
+  const r = spawnSync(process.execPath, [path.join(KIT, 'tests/selftest20.mjs')], { encoding: 'utf8', env, timeout: 40 * 60000 });
+  const m = (r.stdout || '').match(/(\d+) passed, (\d+) failed/);
+  for (const l of (r.stdout || '').split('\n')) if (l.startsWith('FAIL')) console.log(l);
+  if (m) { pass += +m[1]; fail += +m[2]; } else { fail++; console.log('FAIL selftest20 did not finish\n' + (r.stderr || '')); }
+}
+
 console.log(`\n${pass} passed, ${fail} failed  (temp repo: ${tmp})`);
 if (!fail) fs.rmSync(tmp, { recursive: true, force: true });
 process.exit(fail ? 1 : 0);

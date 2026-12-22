@@ -296,7 +296,7 @@ function proj(tools = 'claude', extra = []) {
   fs.writeFileSync(path.join(kit, 'payload/VERSION'), '9.9.9\n');
   fs.mkdirSync(path.join(kit, 'migrations'));
   fs.writeFileSync(path.join(kit, 'migrations/9.9.9.mjs'), 'import fs from "node:fs"; import path from "node:path"; export async function migrate({ root, from, to, log }) { fs.writeFileSync(path.join(root, "migrated.txt"), from + "->" + to); log("wrote marker"); }\n');
-  fs.writeFileSync(path.join(kit, 'migrations/1.0.1.mjs'), 'export async function migrate() { throw new Error("must not run: older than installed"); }\n');
+  fs.writeFileSync(path.join(kit, 'migrations/0.0.1.mjs'), 'export async function migrate() { throw new Error("must not run: older than installed"); }\n');
   const p = proj('claude');
   const chk = p.A('upgrade', '--kit', kit, '--check');
   ok(chk.code === 0 && /available 9\.9\.9; migrations to run: 9\.9\.9/.test(chk.out) && !p.has('migrated.txt'), 'upgrade --check lists the migrations and changes nothing', chk.out);

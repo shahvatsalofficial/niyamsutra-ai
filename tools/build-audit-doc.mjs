@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION = fs.readFileSync(path.join(KIT, 'payload/VERSION'), 'utf8').trim();
-const TESTS = 780; // kept in sync by tests/selftest.mjs summary line; update when tests change
+const TESTS = 853; // kept in sync by tests/selftest.mjs summary line; update when tests change
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const inl = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 

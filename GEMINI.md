@@ -38,7 +38,7 @@ node tests/selftest19.mjs      # the newest commands, about 4 minutes
 node tests/selftest.mjs        # everything, 60 to 80 minutes; do not edit files while it runs
 ```
 
-Last full result: 780 passed, 0 failed (Windows 11, Node 24). Browser tests need Chrome, Edge, Brave or Chromium (`NIYAMSUTRA_BROWSER` sets the path); without one they count as one skipped pass.
+Last full result: 853 passed, 0 failed (Windows 11, Node 24); 97.15% statements, 80.43% branches. Browser tests need Chrome, Edge, Brave or Chromium (`NIYAMSUTRA_BROWSER` sets the path); without one they count as one skipped pass.
 
 ## Pitfalls learned
 

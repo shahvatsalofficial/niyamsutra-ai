@@ -41,7 +41,6 @@ jobs:
 
   selftest:
     name: full self-test (${{ matrix.os }})
-    needs: package
     strategy:
       fail-fast: false
       matrix:

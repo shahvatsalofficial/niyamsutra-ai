@@ -1,7 +1,7 @@
 # Security policy
 
 ## Report a vulnerability
-Please report privately: on the repository page open **Security** then **Report a vulnerability** (GitHub private vulnerability reporting). Do not open a public issue and do not post details anywhere public until a fix is released. Include the kit version (`node .niyamsutra/scripts/niyamsutra.mjs version`), your system, the exact steps and what an attacker gains.
+Please report privately: on the repository page open **Security** then **Report a vulnerability** (GitHub private vulnerability reporting: https://github.com/shahvatsalofficial/niyamsutra-ai/security/advisories/new). Do not open a public issue and do not post details anywhere public until a fix is released. Include the kit version (`node .niyamsutra/scripts/niyamsutra.mjs version`), your system, the exact steps and what an attacker gains.
 
 You will get an answer as soon as a maintainer can read it. This is a small project: there is no paid response-time promise.
 

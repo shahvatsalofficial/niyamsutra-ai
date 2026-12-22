@@ -17,7 +17,20 @@ They create real temporary git repositories, install the kit, commit, push to a 
 
 ## Results for version 0.1.0
 
-RESULTS_PENDING
+Measured on Windows 11 with Node 24.15, on 22 December 2026.
+
+| Measure | Result |
+|---|---|
+| End-to-end self-test | 853 passed, 0 failed |
+| Package test (pack, install the tarball, drive the command line) | 25 passed, 0 failed |
+| Statement coverage | 97.15% (6634 of 6828) |
+| Branch coverage | 80.43% (5283 of 6568) |
+| Function coverage | 97.03% (556 of 573) |
+| Runtime dependencies | none |
+
+The self-test was run file by file after one outdated test was corrected, and the counts were added up. Coverage is V8 coverage of `payload/scripts`, `install.mjs`, `scan.mjs`, `projects.mjs` and `one-click.mjs`, merged from the processes the tests start. It does not include `bin/` (driven by the package test) or the build tools in `tools/`.
+
+CI results for other systems and Node versions are on the [Actions page](https://github.com/shahvatsalofficial/niyamsutra-ai/actions).
 
 ## Proof samples
 
@@ -27,4 +40,4 @@ RESULTS_PENDING
 
 - Real vendor tools opening the experimental file layouts.
 - A live GitHub Enterprise or GitLab instance.
-- Hands-on use on macOS. CI runs the tests there.
+- Hands-on use on macOS. Only CI covers it; check the latest run for its result.
