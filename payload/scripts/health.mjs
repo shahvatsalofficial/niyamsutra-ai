@@ -45,7 +45,7 @@ export async function run(a) {
   console.log(md + '\nsaved: .niyamsutra/reports/health.md');
   const maxDrop = +a['max-drop'] || +cfg.health?.maxDrop || 0;
   if (maxDrop && prev && prev.score - score > maxDrop) { console.log(`score fell ${Math.round((prev.score - score) * 10) / 10} since the last run (limit ${maxDrop})`); process.exitCode = 1; }
-  const slow = [...rows].filter((r) => r.sec).sort((p, q) => q.sec - p.sec)[0]; if (slow) console.log(`slowest check: ${slow.k}, ${slow.sec} s`);
+  const slow = [...rows].filter((r) => String(r.sec ?? '') !== '').sort((p, q) => q.sec - p.sec)[0]; if (slow) console.log(`slowest check: ${slow.k}, ${slow.sec} s`);
   const min = +cfg.health?.min || 0;
   if (score < min) { console.log(`score ${score} is below health.min ${min}`); process.exitCode = 1; }
   if (rows.some((r) => r.state === 'FAIL')) { console.log('At least one check FAILED: exit code 1.'); process.exitCode = 1; }
