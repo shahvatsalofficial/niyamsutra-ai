@@ -34,7 +34,8 @@ export function parseFindings(out) { // the first well-formed JSON array of obje
   return null;
 }
 export async function run(a) {
-  const who = a.with && a.with !== true ? String(a.with) : die('--with claude|codex|gemini is required');
+  const who = a.with && a.with !== true ? String(a.with) : '';
+  if (!who) die('--with claude|codex|gemini is required');
   const cfg = config();
   const cmd = cfg.review?.external?.[who] || DEFAULT[who];
   if (!Array.isArray(cmd) || !cmd.length || !cmd.every((x) => typeof x === 'string')) die(`no command for "${who}". Set review.external.${who} to a list like ["program","arg"] in the config.`);

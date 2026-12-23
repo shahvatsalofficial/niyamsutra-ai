@@ -6,6 +6,8 @@ import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import os from 'node:os';
 import path from 'node:path';
+// text between tags, without the tags
+const noTags = (h) => h.split('<').map((part, i) => (i ? part.slice(part.indexOf('>') + 1) : part)).join('');
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 // Tests decide for themselves when they run as an AI agent; the shell that started them must not.
@@ -152,7 +154,7 @@ const mk = (installArgs = [], pre = () => {}) => {
   const t = p.A('doc', 'types');
   ok(['technical', 'architecture', 'functional', 'flow'].every((x) => new RegExp(x).test(t.out)), 'doc types lists Technical, Architecture, Functional, Flow');
   const n1 = p.A('doc', 'new', '--type', 'architecture', '--level', '1', '--title', 'Checkout');
-  const n3 = p.A('doc', 'new', '--type', 'architecture', '--level', '3', '--title', 'Checkout detailed', '--out', 'docs/checkout3.md');
+  p.A('doc', 'new', '--type', 'architecture', '--level', '3', '--title', 'Checkout detailed', '--out', 'docs/checkout3.md');
   const s1 = p.R('docs/checkout-architecture.md'), s3 = p.R('docs/checkout3.md');
   ok(n1.code === 0 && /^## /m.test(s1) && s3.length > s1.length && (s3.match(/^## /gm) || []).length > (s1.match(/^## /gm) || []).length, 'level 1 is shorter than level 3 (same type)', n1.out);
   ok(/```mermaid/.test(s3) && /format: md\n/.test(s1), 'architecture has a Mermaid diagram skeleton; default format is Markdown only');
@@ -305,7 +307,7 @@ const mk = (installArgs = [], pre = () => {}) => {
   const a = mk('cursor,kiro');
   ok(a.i.code === 0 && a.m.code === 0 && /Run the skills in YOUR tools \(Cursor, Kiro\)/.test(a.html) && /\/niyamsutra-docgen/.test(a.html) && /#niyamsutra-docgen/.test(a.html), 'maturity report lists the skill commands for the selected tools', a.m.out);
   ok(!/<b>Windsurf:<\/b>/.test(a.html) && !/<b>Cline:<\/b>/.test(a.html) && /Run it in your tools/.test(a.html), 'report shows ONLY the selected tools (not all 16) and a hint on the next actions');
-  ok(/node install\.mjs &lt;folder&gt; --all/.test(a.html.replace(/<[^>]+>/g, '')) || /install\.mjs <folder> --all/.test(a.html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>')), 'report has the install (one / many projects) and scan commands');
+  ok(/node install\.mjs &lt;folder&gt; --all/.test(noTags(a.html)) || /install\.mjs <folder> --all/.test(noTags(a.html)), 'report has the install (one / many projects) and scan commands');
   ok(Array.isArray(a.json.tools) && a.json.tools.join() === 'cursor,kiro', 'maturity json records the selected tools');
   ok(/Run "niyamsutra-[a-z-]+" in your tools: Cursor \/niyamsutra|In your tools|Run "niyamsutra/.test(a.m.out), 'console output also names the command per selected tool', a.m.out.slice(-600));
   const b = mk('');

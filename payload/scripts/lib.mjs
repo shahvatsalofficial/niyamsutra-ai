@@ -13,6 +13,13 @@ export const DATA = path.join(ASD, 'data');
 export const ARTIFACTS = path.join(ASD, 'artifacts');
 
 export const read = (p, d = '') => { try { return fs.readFileSync(p, 'utf8'); } catch { return d; } };
+// Size check and read on one open file, so the file cannot be swapped between the two. null = missing, not a file, or too big.
+export function readCapped(p, max, enc = 'utf8') {
+  let fd;
+  try { fd = fs.openSync(p, 'r'); const s = fs.fstatSync(fd); return s.isFile() && s.size <= max ? fs.readFileSync(fd, enc) : null; }
+  catch { return null; }
+  finally { if (fd !== undefined) fs.closeSync(fd); }
+}
 export const write = (p, s) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
 export const readJson = (p, d) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return d; } };
 export const writeJson = (p, o) => write(p, JSON.stringify(o, null, 2) + '\n');
@@ -157,7 +164,7 @@ const norm = (s) => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').re
 export const isAiName = (n) => {
   if (typeof n !== 'string') return true;
   const s = norm(n);
-  return s.length < 3 || /^(ai|bot|agent|assistant|llm|user|admin)$/i.test(s) || /\[bot\]|[-_ ]bot$/i.test(s)
+  return s.length < 3 || /^(ai|bot|agent|assistant|llm|user|admin)$/i.test(s) || /\[bot\]/i.test(s) || /[-_ ]bot$/i.test(s)
     || /\b(claude|cursor|kiro|gemini|copilot|codex|antigravity|gpt|chatgpt|openai|anthropic|windsurf|devin|llm)\b/i.test(s);
 };
 export function assertHuman(n) {

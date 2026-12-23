@@ -41,20 +41,9 @@ Commands that send data record a receipt in a hash-chained log: `egress list`, `
 - CI runs the tests, CodeQL and OpenSSF Scorecard.
 - Report a vulnerability privately through GitHub security advisories. See `SECURITY.md`.
 
-## Static analysis findings at 0.1.0
+## Static analysis
 
-CodeQL runs on every push and reports alerts that are still open. They were read by an AI assistant, not by a security specialist:
-
-| Alert group | Why it is judged not exploitable here |
-|---|---|
-| File system race | A local command line tool reading files of the same user who runs it; no privilege boundary |
-| Missing regular expression anchor | The patterns classify text for reports or reserved names; none grants access to a host or path |
-| Clear-text logging | Error messages and the reviewer name the person typed |
-| File data sent over HTTP, HTTP data written to file | The documented tracker push, pull request review read and local browser protocol |
-| Incomplete sanitisation, code construction | Values are limited by the pattern that captured them, or passed with JSON.stringify |
-| Unused variables | Tidiness, to be cleaned up |
-
-If you find one that is exploitable, report it privately.
+CodeQL runs on every push and pull request. On 23 December 2026 it reported no open alerts for this code. An automated scan finds known patterns only; it is not a security review by a person.
 
 ## Not claimed
 

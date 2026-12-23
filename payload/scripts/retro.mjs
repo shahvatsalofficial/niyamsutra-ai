@@ -3,7 +3,6 @@
 // retro [--days 7 | --since YYYY-MM-DD] [--out file.md]
 // A team retrospective from facts only: commits, who, how much AI helped, tests next to code, fixes vs features, reverts, streak, escapes.
 // Writes .niyamsutra/reports/retro-<date>.md and prints it. Nothing leaves the machine.
-import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, ASD, git, today, readLedger, write, die, safeOut } from './lib.mjs';
 

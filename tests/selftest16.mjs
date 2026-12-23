@@ -439,7 +439,7 @@ function proj(tools = 'claude', extra = []) {
 {
   const rd = (p) => fs.readFileSync(path.join(KIT, p), 'utf8');
   const ver = rd('payload/VERSION').trim();
-  ok(/^\d+\.\d+\.\d+$/.test(ver) && rd('VERSION').trim() === ver && new RegExp('^## \\[' + ver.replace(/\./g, '\\.') + '\\]', 'm').test(rd('payload/CHANGELOG.md')) && new RegExp('^## \\[' + ver.replace(/\./g, '\\.') + '\\]', 'm').test(rd('CHANGELOG.md')), 'the version is in VERSION and in both changelogs');
+  ok(/^\d+\.\d+\.\d+$/.test(ver) && rd('VERSION').trim() === ver && new RegExp('^## \\[' + ver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\]', 'm').test(rd('payload/CHANGELOG.md')) && new RegExp('^## \\[' + ver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\]', 'm').test(rd('CHANGELOG.md')), 'the version is in VERSION and in both changelogs');
   for (const p of ['payload/docs/complete-guide.md', 'COMPLETE-GUIDE.md']) {
     const t = rd(p);
     const heads = ['20. Safety', '21. Memory', '22. What leaves the machine', '23. Release, upgrade', '24. Skill catalog (', '25. Using NiyamSutra with other tools', '29. Glossary'];
@@ -447,13 +447,13 @@ function proj(tools = 'claude', extra = []) {
     const miss = groups.skills().filter((x) => !t.includes('`' + x.name + '`')).map((x) => x.name);
     ok(miss.length === 0, p + ' lists every skill in the catalog', miss.join());
     const cmds = ['guard', 'decision', 'learn', 'context', 'egress', 'redact', 'release', 'upgrade', 'config', 'team', 'tools', 'retro', 'health', 'canary', 'second-opinion', 'gen --budget'];
-    const cm = cmds.filter((c) => !new RegExp('`' + c.replace(/-/g, '-') + '[ `\\[|/]').test(t));
+    const cm = cmds.filter((c) => !new RegExp('`' + c + '[ `\\[|/]').test(t));
     ok(cm.length === 0, p + ' documents every new command', cm.join());
     ok(!/gstack/i.test(t) && /Still honest: 11 findings remain mitigated, not closed\./.test(t) && /not a third-party audit/.test(t), p + ' carries the honest-status sentence and names no competitor');
   }
   const gs = rd('payload/docs/getting-started.html');
   ok(/id="new16"/.test(gs) && ['niyamsutra-office-hours', 'niyamsutra-autoplan', 'niyamsutra-verify', 'niyamsutra-qa-explore', 'niyamsutra-guard', 'niyamsutra-ship', 'niyamsutra-context', 'niyamsutra-retro'].every((n) => gs.includes(n)), 'Getting Started has the 1.6 section and prompts for the new skills');
-  ok(/id="newin16"/.test(rd('payload/docs/user-guide.html')) && /\d+ skills/.test(rd('README.md')) && /\d+ templates/.test(rd('README.md')) && new RegExp('Version ' + ver.replace(/\./g, '\\.')).test(rd('README.md')), 'User Guide and README are on the current version');
+  ok(/id="newin16"/.test(rd('payload/docs/user-guide.html')) && /\d+ skills/.test(rd('README.md')) && /\d+ templates/.test(rd('README.md')) && new RegExp('Version ' + ver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(rd('README.md')), 'User Guide and README are on the current version');
   for (const p of ['GETTING-STARTED.html', 'NiyamSutra-Developer-Guide.html', 'COMPLETE-GUIDE.html']) ok(/factory/.test(rd(p)) && /--tools=factory/.test(rd(p)), 'root guide ' + p + ' is rebuilt with all 23 tools');
 }
 

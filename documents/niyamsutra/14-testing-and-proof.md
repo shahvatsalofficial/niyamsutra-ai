@@ -30,6 +30,8 @@ Measured on Windows 11 with Node 24.15, on 22 December 2026.
 
 The self-test was run file by file after one outdated test was corrected, and the counts were added up. Coverage is V8 coverage of `payload/scripts`, `install.mjs`, `scan.mjs`, `projects.mjs` and `one-click.mjs`, merged from the processes the tests start. It does not include `bin/` (driven by the package test) or the build tools in `tools/`.
 
+After the hardening change of 23 December 2026 the whole self-test was run again on the same machine: 853 passed, 0 failed, package test 25 passed, 0 failed. Coverage was not measured again.
+
 ### In CI
 
 | Runner | Full self-test on Node 24 |

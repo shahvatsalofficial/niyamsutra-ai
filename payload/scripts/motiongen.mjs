@@ -4,7 +4,7 @@
 // Every preset animates only transform and opacity, uses the project's three durations and two easings (tokens), and ships its
 // prefers-reduced-motion rule. Nothing endless except the loading presets, which stop when the visitor asks for reduced motion.
 import path from 'node:path';
-import { ROOT, write, die, safeOut, rel } from './lib.mjs';
+import { write, die, safeOut, rel } from './lib.mjs';
 
 const TOKENS = (d) => ({ fast: Math.round(d * 0.6), base: d, slow: Math.round(d * 1.6), easeOut: 'cubic-bezier(0.16, 1, 0.3, 1)', easeIn: 'cubic-bezier(0.7, 0, 0.84, 0)' });
 const PRESETS = {

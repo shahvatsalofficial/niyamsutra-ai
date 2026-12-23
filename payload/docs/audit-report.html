@@ -399,6 +399,12 @@ nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}nav a{color:var(--acc
 <li>A real-browser helper for QA (installed Chrome or Edge), security report, document generator, release and upgrade tools.</li>
 <li>No npm dependencies, no telemetry, no update check.</li>
 </ul>
+<h4>Hardening before the npm release</h4>
+<ul>
+<li>File size checks and reads use one open file, so a file cannot be swapped in between.</li>
+<li>The repository host is read from the parsed remote address, not from a substring.</li>
+<li>Text placed into browser scripts is escaped beyond JSON quoting.</li>
+</ul>
 <h4>Requirements</h4>
 <ul>
 <li>Node.js 22 or newer, and git.</li>

@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, config, git, read, die, rel } from './lib.mjs';
+import { ROOT, config, git, read, die, rel, readCapped } from './lib.mjs';
 
 const tracked = () => git(['ls-files']).split('\n').filter(Boolean);
 const hexNorm = (h) => { h = h.toLowerCase().replace('#', ''); return h.length === 3 ? h.split('').map((c) => c + c).join('') : h.length === 8 ? h.slice(0, 6) : h; };
@@ -20,10 +20,10 @@ export function design(a) {
   if (!dm) die('no DESIGN.md. Create it with the skill niyamsutra-design-system, then run this again.');
   const tokens = new Set([...read(dm).matchAll(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})\b/gi)].map((m) => hexNorm(m[1])));
   if (!tokens.size) die('DESIGN.md has no colour values (#rrggbb). Add the colour tokens first.');
-  const files = tracked().filter((f) => /\.(css|scss|sass|less|vue|svelte|jsx|tsx|html|js|ts)$/i.test(f) && !/(^|\/)(node_modules|dist|build|vendor|\.niyamsutra|coverage)\/|\.min\.|DESIGN\.md$/i.test(f));
+  const files = tracked().filter((f) => /\.(css|scss|sass|less|vue|svelte|jsx|tsx|html|js|ts)$/i.test(f) && !/(^|\/)(node_modules|dist|build|vendor|\.niyamsutra|coverage)\//i.test(f) && !/\.min\./i.test(f) && !/DESIGN\.md$/i.test(f));
   const off = {}; let uses = 0;
   for (const f of files) {
-    let t; try { const abs = path.join(ROOT, f); if (fs.statSync(abs).size > 1024 * 1024) continue; t = fs.readFileSync(abs, 'utf8'); } catch { continue; }
+    const t = readCapped(path.join(ROOT, f), 1024 * 1024); if (t === null) continue;
     t.split(/\r?\n/).forEach((l, i) => { for (const m of l.matchAll(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})\b(?![\w-])/gi)) { if (/^\s*(\/\/|\*|#)\s/.test(l) && !/[;:{]/.test(l)) continue; uses++; const k = hexNorm(m[1]); if (!tokens.has(k) && !['ffffff', '000000'].includes(k)) (off[k] ||= []).push(`${f}:${i + 1}`); } });
   }
   const keys = Object.keys(off).sort((x, y) => off[y].length - off[x].length);

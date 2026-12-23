@@ -6,8 +6,9 @@ import path from 'node:path';
 
 export async function migrate({ root, log }) {
   const f = path.join(root, '.niyamsutra', 'niyamsutra.config.json');
-  if (!fs.existsSync(f)) return;
-  const j = JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''));
+  let raw;
+  try { raw = fs.readFileSync(f, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return; throw e; }
+  const j = JSON.parse(raw.replace(/^\uFEFF/, ''));
   if (!j.guard || typeof j.guard !== 'object') {
     j.guard = { careful: true };
     fs.writeFileSync(f, JSON.stringify(j, null, 2) + '\n');

@@ -9,7 +9,7 @@
 // anything that looks like a secret is refused on write. context is per clone (.git/niyamsutra/context, never committed).
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, ASD, DATA, readLedger, putRecord, newId, me, die, git, humanOnly, config, read, write, safeOut } from './lib.mjs';
+import { DATA, readLedger, putRecord, newId, me, die, git, humanOnly, read, write, safeOut } from './lib.mjs';
 import { stateDir } from './guard.mjs';
 import { SECRETS } from './gate.mjs';
 import { scanText } from './redact.mjs';

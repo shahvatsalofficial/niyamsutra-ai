@@ -48,7 +48,7 @@ const SEP_WORDS = new Set(['then', 'do', 'else', 'elif', 'fi', 'done', '{', '}']
 export function lex(input) {
   const s = unheredoc(String(input || '')).replace(/\r/g, '');
   const segs = [];
-  let words = [], cur = '', inWord = false, q = null, quotedWord = false, rawStart = 0, quoted = [];
+  let words = [], cur = '', inWord = false, q = null, quotedWord = false, rawStart = 0;
   const endWord = () => { if (inWord) { words.push({ text: cur, quoted: quotedWord }); } cur = ''; inWord = false; quotedWord = false; };
   const endSeg = (i) => { endWord(); if (words.length) segs.push({ words, raw: s.slice(rawStart, i) }); words = []; rawStart = i + 1; };
   for (let i = 0; i < s.length; i++) {
@@ -229,7 +229,7 @@ export function decide(cmd) {
   if (c && c.level === 'deny') return c;
   const f = bashWritesOutside(cmd);
   if (f) return { level: 'deny', why: f };
-  let careful = true;
+  let careful;
   try { careful = config().guard?.careful !== false; } catch { careful = true; }
   return c && c.level === 'ask' && careful ? c : null;
 }

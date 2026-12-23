@@ -8,7 +8,7 @@
 //   rules-only    the tool has no file-based skills/agents/commands: rules + an index only
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, config, git } from './lib.mjs';
+import { ROOT, config } from './lib.mjs';
 import { ALL, TOOL_LABEL, build } from './gen.mjs';
 import { TIER, TIER_TEXT } from './toolcalls.mjs';
 

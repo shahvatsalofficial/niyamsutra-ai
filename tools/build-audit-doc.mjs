@@ -335,7 +335,6 @@ const F4 = [
   ['R4-026', 'Info', 'platform probe', 'Any host with "github" is treated as GitHub; public repos labelled plan free; a pull_request ruleset counts as required reviews without checking the approval count.', 'ACCEPTED', 'Documented as detection limits; declared answers can correct them.', 'docs'],
   ['R4-027', 'Info', 'tests', 'Some new tests were vacuous (|| true, tautologies); no tests for several risk cases.', 'FIXED', 'Vacuous tests replaced; regression tests for R4-002/003/004/005/006/009/010/011/012/013/015/017/018/019/021/023 added.', 'tests/selftest14.mjs'],
 ];
-const mit4 = 0;
 // ---- round 5 (separate-session AI review of the 1.5.0 additions only: agentic platforms, customTools, export, one-click setup)
 const F5 = [
   ['R5-001', 'High', 'customTools path guard', 'The guard was bypassed by ./.git/hooks/x, .niyamsutra/./scripts, a trailing dot or space (Windows), and never covered .niyamsutra/src or .claude/settings.json: a committed config edit could make gen write hooks or overwrite the kit source.', 'FIXED', 'Paths are checked segment by segment (no empty, ., .., trailing dot/space, : ~ * ? " < > |); .git, .githooks, .github, .niyamsutra, node_modules, .claude/settings*, package.json, .gitignore, CODEOWNERS ... are denied; every generated file must still resolve inside the project after symlinks.', 'R5-001 (16 tests)'],

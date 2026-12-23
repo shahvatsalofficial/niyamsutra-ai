@@ -316,7 +316,6 @@ urls.unshift(page({
 <p class="lead">NiyamSutra AI is an open-source agentic SDLC kit. Your tools follow the same rules, one gate checks the result, and a named person approves it.</p>
 <div class="cta"><a class="btn primary" href="niyamsutra/html/02-quick-start.html">Start in five minutes</a><a class="btn" href="${REPO}">View on GitHub</a></div>
 <pre tabindex="0"><code>npx niyamsutra scan</code></pre>
-<p>npm package not published yet. Until then run <code>npx github:shahvatsalofficial/niyamsutra-ai scan</code></p>
 </div>
 <pre class="term" tabindex="0" aria-label="Real gate output"><code>${terminal}</code></pre>
 </section>
@@ -350,7 +349,7 @@ const about = `# NiyamSutra AI
 
 > Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for ${TOOL_ORDER.length} tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan. Node.js 22+, git, zero npm dependencies, no telemetry. Version ${VERSION}. Created by Vatsal Shah.
 
-Install: \`npx niyamsutra init\`. Scan without installing: \`npx niyamsutra scan\`. npm package niyamsutra is not published yet; until then use npx github:shahvatsalofficial/niyamsutra-ai. Source: ${REPO}
+Install: \`npx niyamsutra init\`. Scan without installing: \`npx niyamsutra scan\`. Source: ${REPO}
 It is not a certification, not a sandbox and not a third-party security audit.
 `;
 wr(path.join(DOCS, 'llms.txt'), `${about}

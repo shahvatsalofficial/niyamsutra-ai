@@ -340,7 +340,7 @@ const cleanup = [];
   ok(r.code === 1 && /not approved/.test(r.out), 'AUD-013 a draft artifact cannot be pushed', r.out);
   ok(p.A('approve', 'artifact', '--file', f, '--reviewer', 'Asha Patel').code === 0, 'approve artifact');
   r = p.A('artifact', 'push', f);
-  ok(r.code === 0 && /DRY RUN/.test(r.out) && /x\.atlassian\.net/.test(r.out), 'AUD-013 approved artifact dry-run names the host that gets the token', r.out);
+  ok(r.code === 0 && /DRY RUN/.test(r.out) && /goes to x\.atlassian\.net\)/.test(r.out), 'AUD-013 approved artifact dry-run names the host that gets the token', r.out);
   p.F(f, rd(p.d, f).replace(/^tracker_ref:.*$/m, 'tracker_ref: ABC-99'));
   ok(p.A('artifact', 'push', f).code === 1, 'AUD-013 an already-logged artifact is not pushed twice');
   p.F('.niyamsutra/artifacts/ABC-9/x.md', '---\ntype: story\n---\n');
@@ -419,7 +419,7 @@ const cleanup = [];
   run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--quiet']);
   ok(JSON.parse(fs.readFileSync(cf, 'utf8')).hitl?.requirePlatformReview === 'agent', 'AUD-020 new config keys are added on upgrade');
   const kv = fs.readFileSync(path.join(KIT, 'payload/VERSION'), 'utf8').trim();
-  ok(fs.readFileSync(path.join(d, '.niyamsutra/VERSION'), 'utf8').trim() === kv && new RegExp('NiyamSutra kit ' + kv.replace(/\./g, '\\.')).test(run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), 'version'], d).out), 'kit version file and `version` command');
+  ok(fs.readFileSync(path.join(d, '.niyamsutra/VERSION'), 'utf8').trim() === kv && new RegExp('NiyamSutra kit ' + kv.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), 'version'], d).out), 'kit version file and `version` command');
   for (const s2 of ['niyamsutra-migration', 'niyamsutra-iac', 'niyamsutra-integration']) ok(fs.existsSync(path.join(d, '.claude/skills', s2, 'SKILL.md')), 'skill generated: ' + s2);
 }
 // AUD-021 maturity output does not break report --verify; AUD-030 fake "Merge" subject; feedback

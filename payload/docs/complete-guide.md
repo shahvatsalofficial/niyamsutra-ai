@@ -427,7 +427,7 @@ One program does the whole first day for you and shows what it will do before it
 
 | System | How to start it |
 |---|---|
-| Windows | Double-click `NiyamSutra-Setup.cmd` in the kit folder, or **drag your project folder onto it**. PowerShell: `.\NiyamSutra-Setup.ps1 C:\work\my-shop`. |
+| Windows | Double-click `NiyamSutra-Setup.cmd` in the kit folder, or **drag your project folder onto it**. PowerShell: `.\\NiyamSutra-Setup.ps1 C:\\work\\my-shop`. |
 | macOS | Double-click `NiyamSutra-Setup.command` (first time: right-click > Open; if it will not run: `chmod +x NiyamSutra-Setup.command`). Or `./NiyamSutra-Setup.command ~/work/my-shop`. |
 | Linux / Git Bash / CI | `./niyamsutra-setup.sh /path/to/project --yes` |
 | Any system | `node one-click.mjs [project-or-folder] [--yes] [--tools=a,b] [--dry-run] [--no-open] [--depth N]` |
