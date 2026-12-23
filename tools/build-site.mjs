@@ -324,7 +324,7 @@ urls.unshift(page({
   title: 'NiyamSutra AI: agentic SDLC governance for AI coding agents',
   description: 'One rulebook for Claude Code, Cursor, Copilot, Codex and more: shared rules and skills, a CI quality gate, human approvals and evidence. Free, zero dependencies.',
   ld: { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'SoftwareApplication', name: 'NiyamSutra AI', alternateName: 'niyamsutra', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux', softwareVersion: VERSION, url: SITE, downloadUrl: 'https://www.npmjs.com/package/niyamsutra', codeRepository: REPO, license: 'https://www.apache.org/licenses/LICENSE-2.0', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' } },
+    { '@type': 'SoftwareApplication', name: 'NiyamSutra AI', alternateName: 'niyamsutra', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, Linux', softwareVersion: VERSION, url: SITE, downloadUrl: 'https://www.npmjs.com/package/niyamsutra', codeRepository: REPO, license: 'https://www.apache.org/licenses/LICENSE-2.0', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' } },
     { '@type': 'FAQPage', mainEntity: questions.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] },
   body: `<section class="hero">

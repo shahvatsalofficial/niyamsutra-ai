@@ -1,6 +1,6 @@
 # NiyamSutra AI
 
-> Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for 23 tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan. Node.js 22+, git, zero npm dependencies, no telemetry. Version 0.1.0. Created by Vatsal Shah.
+> Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for 23 tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan. Node.js 22+, git, zero npm dependencies, no telemetry. Version 0.2.0. Created by Vatsal Shah.
 
 Install: `npx niyamsutra init`. Scan without installing: `npx niyamsutra scan`. Source: https://github.com/shahvatsalofficial/niyamsutra-ai
 It is not a certification, not a sandbox and not a third-party security audit.
@@ -608,7 +608,7 @@ Your edits are kept. Migrations run in version order.
 
 | Workflow | Does |
 |---|---|
-| `ci.yml` | Package test on Linux, Windows and macOS with Node 22, 24 and 26; full self-test on each system |
+| `ci.yml` | Package test on Linux and Windows with Node 22, 24 and 26; full self-test on each system |
 | `codeql.yml` | Static analysis |
 | `scorecard.yml` | OpenSSF Scorecard |
 | `pages.yml` | Publishes this documentation |
@@ -822,7 +822,7 @@ node tools/build-site.mjs        # documentation site
 
 # AI tools and compatibility
 
-Generated from the kit's tool table (version 0.1.0). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
+Generated from the kit's tool table (version 0.2.0). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
 
 ## Support levels
 
@@ -867,7 +867,7 @@ Product names belong to their owners. No affiliation or endorsement is implied. 
 
 # Skills, roles and templates
 
-Generated from the source (version 0.1.0): 64 skills, 6 roles, 31 templates.
+Generated from the source (version 0.2.0): 64 skills, 6 roles, 31 templates.
 
 ## Roles
 
@@ -1017,7 +1017,7 @@ Generated from the source (version 0.1.0): 64 skills, 6 roles, 31 templates.
 
 # Command reference
 
-Generated from the command-line help of version 0.1.0. Do not edit by hand.
+Generated from the command-line help of version 0.2.0. Do not edit by hand.
 
 ## From npm, in any folder
 
@@ -1185,7 +1185,7 @@ After the hardening change of 23 December 2026 the whole self-test was run again
 | macOS (Apple silicon) | 853 passed, 0 failed |
 | Windows Server | 853 passed, 0 failed |
 
-The package test also runs on Node 22, 24 and 26. Hosted macOS runners are sometimes unavailable and a job is then cancelled before it starts; see the [Actions page](https://github.com/shahvatsalofficial/niyamsutra-ai/actions) for the latest result of every combination.
+The package test also runs on Node 22, 24 and 26. macOS was part of the 0.1.0 run; from 0.2.0 it is not tested.
 
 ## Proof samples
 
@@ -1195,7 +1195,7 @@ The package test also runs on Node 22, 24 and 26. Hosted macOS runners are somet
 
 - Real vendor tools opening the experimental file layouts.
 - A live GitHub Enterprise or GitLab instance.
-- Hands-on use on macOS. The automated tests pass there, but nobody has used it by hand on a Mac.
+- macOS, from 0.2.0 on.
 
 ---
 
@@ -1250,7 +1250,7 @@ It can try. Layers that run on its machine can be skipped. CI with branch protec
 
 ### Does it work on macOS?
 
-The code is portable and CI runs the tests on macOS. The author develops on Windows and has not used it by hand on a Mac. Please report problems.
+It is not tested on macOS. The code is portable Node.js, so it may work. Please report problems.
 
 ### Can I use it in a company?
 
@@ -1266,7 +1266,7 @@ The licence allows commercial use. Read `DISCLAIMER.md` and have your own people
 - Several tool layouts are marked experimental: they follow vendor documentation and were not opened in the real tool.
 - The scan cannot judge the quality of tests, documents or reviews.
 - GitLab, Azure and Bitbucket detection is weaker than GitHub detection.
-- The browser engine was used by hand on Windows with Chrome and Edge. macOS and Linux are covered only by CI.
+- The browser engine was used by hand on Windows with Chrome and Edge. Linux is covered only by CI. macOS is not tested.
 - Word output was read back by a program, not opened in Microsoft Word.
 - The merge queue was tested with a fake `gh`.
 - `brain` finds by words, not by meaning embeddings.

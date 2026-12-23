@@ -1,6 +1,6 @@
 # Skills, roles and templates
 
-Generated from the source (version 0.1.0): 64 skills, 6 roles, 31 templates.
+Generated from the source (version 0.2.0): 64 skills, 6 roles, 31 templates.
 
 ## Roles
 

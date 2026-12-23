@@ -4,9 +4,12 @@ All notable changes to NiyamSutra AI. Format: Keep a Changelog. Versioning: SemV
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
 ### Changed
 
 - Skills renamed to say what they do: `office-hours` to `idea-check`, `autoplan` to `plan-all`, `plan-product-review` to `critique-product`, `plan-eng-review` to `critique-engineering`, `plan-design-review` to `critique-design`, `plan-devex-review` to `critique-devex`, `plan-tune` to `question-tuning`, `devex-review` to `newcomer-test`, `design-html` to `design-to-page`, `document-release` to `release-docs`, `land-and-deploy` to `merge-deploy`, `setup-deploy` to `deploy-config`, `careful` to `ask-first`, `freeze` to `edit-scope`. Type the new name; CLI commands are unchanged.
+- macOS is no longer part of CI and is not tested.
 
 ## [0.1.0] - 2026-12-22
 

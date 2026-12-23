@@ -6,7 +6,6 @@
 // Skipped on purpose: node_modules, vendor, dist, build, coverage, tests/fixtures, lock files, images/svg/pdf/zip, files over 512 KB, and the kit's own folders.
 // A guardrail, not airtight: patterns miss things and sometimes flag test data. Put known-fake data under tests/fixtures or add a regex to
 // config redact.ignore (paths). Findings show the first characters only, never the whole value.
-import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, config, git, die, readCapped } from './lib.mjs';
 import { SECRETS } from './gate.mjs';

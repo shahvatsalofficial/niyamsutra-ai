@@ -49,12 +49,12 @@ npx niyamsutra protect --apply    # applies it (needs gh and admin rights)</code
 npx niyamsutra@latest upgrade --yes</code></pre>
 <p>Your edits are kept. Migrations run in version order.</p>
 <h2 id="this-repository">This repository</h2>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Workflow</th><th scope="col">Does</th></tr></thead><tbody><tr><td><code>ci.yml</code></td><td>Package test on Linux, Windows and macOS with Node 22, 24 and 26; full self-test on each system</td></tr><tr><td><code>codeql.yml</code></td><td>Static analysis</td></tr><tr><td><code>scorecard.yml</code></td><td>OpenSSF Scorecard</td></tr><tr><td><code>pages.yml</code></td><td>Publishes this documentation</td></tr><tr><td><code>release.yml</code></td><td>On a merge to <code>main</code> with a new version: full self-test, publishes to npm with provenance (trusted publishing, no token), then tags and creates the GitHub release</td></tr></tbody></table></div>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Workflow</th><th scope="col">Does</th></tr></thead><tbody><tr><td><code>ci.yml</code></td><td>Package test on Linux and Windows with Node 22, 24 and 26; full self-test on each system</td></tr><tr><td><code>codeql.yml</code></td><td>Static analysis</td></tr><tr><td><code>scorecard.yml</code></td><td>OpenSSF Scorecard</td></tr><tr><td><code>pages.yml</code></td><td>Publishes this documentation</td></tr><tr><td><code>release.yml</code></td><td>On a merge to <code>main</code> with a new version: full self-test, publishes to npm with provenance (trusted publishing, no token), then tags and creates the GitHub release</td></tr></tbody></table></div>
 <p>To release: raise the version in <code>package.json</code>, <code>payload/VERSION</code> and <code>VERSION</code>, add the changelog entry, run <code>npm run build</code>, merge.</p>
 <div class="pager"><a class="btn" href="08-configuration.html">Previous: Configuration</a><a class="btn" href="04-functional-specification.html">Next: Functional specification</a></div></article></div>
 </main>
 <footer><div class="wrap">
-<p>NiyamSutra AI 0.1.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
+<p>NiyamSutra AI 0.2.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
 <p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 <p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
 </div></footer>

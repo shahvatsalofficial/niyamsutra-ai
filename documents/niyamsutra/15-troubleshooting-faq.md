@@ -49,7 +49,7 @@ It can try. Layers that run on its machine can be skipped. CI with branch protec
 
 ### Does it work on macOS?
 
-The code is portable and CI runs the tests on macOS. The author develops on Windows and has not used it by hand on a Mac. Please report problems.
+It is not tested on macOS. The code is portable Node.js, so it may work. Please report problems.
 
 ### Can I use it in a company?
 
