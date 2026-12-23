@@ -1,8 +1,8 @@
 ---
-name: niyamsutra-setup-deploy
+name: niyamsutra-deploy-config
 description: One-time setup of how this project is released - platform, exact deploy command, health URL, rollback, who approves. Writes the deploy-plan artifact and the deploy settings.
 ---
-# Setup deploy
+# Deploy configuration
 
 1. Find out, from the repo first (CI files, Dockerfile, Terraform, `vercel.json`, `fly.toml`, Procfile, k8s manifests, scripts) and then from the person: where it runs, how a release is made, how to check it is healthy, how to roll back, who approves, who is on call.
 2. Never put credentials in files. Name the secret (for example `FLY_API_TOKEN`) and where it is stored.

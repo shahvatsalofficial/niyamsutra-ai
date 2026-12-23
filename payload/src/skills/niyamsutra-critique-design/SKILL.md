@@ -1,5 +1,5 @@
 ---
-name: niyamsutra-plan-design-review
+name: niyamsutra-critique-design
 description: Review the design of a plan before it is built - flows, states, empty and error screens, accessibility, consistency. Scores each dimension 0-10 and says what a 10 looks like. Writes a plan-review artifact.
 ---
 # Plan review: design

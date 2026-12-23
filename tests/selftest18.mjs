@@ -58,7 +58,7 @@ function unzip(buf) {
   const gx = groups.ungrouped();
   ok(gx.missing.length === 0 && gx.unknown.length === 0 && gx.duplicate.length === 0, 'every skill is in the catalog exactly once', JSON.stringify(gx));
   const sk = fs.readdirSync(path.join(KIT, 'payload/src/skills'));
-  ok(sk.length >= 64 && sk.includes('niyamsutra-design-motion') && sk.includes('niyamsutra-plan-tune'), 'new skills exist (design-motion, plan-tune): ' + sk.length);
+  ok(sk.length >= 64 && sk.includes('niyamsutra-design-motion') && sk.includes('niyamsutra-question-tuning'), 'new skills exist (design-motion, question-tuning): ' + sk.length);
 }
 
 // ---- Word export ----

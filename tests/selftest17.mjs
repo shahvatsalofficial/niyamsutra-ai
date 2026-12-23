@@ -46,7 +46,7 @@ function proj(tools = 'claude') {
   const sk = groups.skills();
   ok(sk.length >= 62, 'at least 62 skills (48 before 1.7.0): ' + sk.length);
   ok(sk.every((s) => s.desc.length > 20 && s.desc.length <= 260), 'every description is 20-260 characters', sk.filter((s) => s.desc.length > 260).map((s) => s.name).join());
-  const need = ['browse', 'design-system', 'design-variants', 'design-html', 'design-review', 'devex-review', 'mobile-qa', 'security-audit', 'review-autofix', 'document-release', 'eval-plan', 'brain', 'merge-train', 'upgrade'];
+  const need = ['browse', 'design-system', 'design-variants', 'design-to-page', 'design-review', 'newcomer-test', 'mobile-qa', 'security-audit', 'review-autofix', 'release-docs', 'eval-plan', 'brain', 'merge-train', 'upgrade'];
   ok(need.every((n) => sk.some((s) => s.short === n)), 'the 14 new skills exist', need.filter((n) => !sk.some((s) => s.short === n)).join());
   const p = proj('claude,cursor');
   ok(p.has('.claude/skills/niyamsutra-browse/SKILL.md') && p.has('.cursor/commands/niyamsutra-security-audit.md') && p.A('gen', '--check').code === 0, 'new skills reach the selected tools and gen is in sync', p.i.out);

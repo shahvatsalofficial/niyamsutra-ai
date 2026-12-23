@@ -1,5 +1,5 @@
 ---
-name: niyamsutra-document-release
+name: niyamsutra-release-docs
 description: Before a release, check that the docs match what the code now does - README, guides, API docs, config reference, examples, changelog fragment - and fix or list every mismatch. Use during ship.
 ---
 # Document the release

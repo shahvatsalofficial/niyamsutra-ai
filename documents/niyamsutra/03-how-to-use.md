@@ -17,7 +17,7 @@
 | Step | In your AI tool | In a terminal |
 |---|---|---|
 | Create artifacts | skill `niyamsutra-work-artifact` | `artifact new --type story --ticket ABC-123 --title "..."` |
-| Think first | `niyamsutra-spec`, `niyamsutra-autoplan` | `decision add --title "..." --why "..."` |
+| Think first | `niyamsutra-spec`, `niyamsutra-plan-all` | `decision add --title "..." --why "..."` |
 | Build | `niyamsutra-codegen`, `niyamsutra-testgen`, `niyamsutra-debug` | |
 | Review | `niyamsutra-review` | `review list`, `review resolve <id>` |
 | Check | `niyamsutra-verify` | `gate`, `health`, `security` |

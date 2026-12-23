@@ -1,5 +1,5 @@
 ---
-name: niyamsutra-plan-eng-review
+name: niyamsutra-critique-engineering
 description: Review a plan like an engineering manager - architecture, data flow, failure modes, security, tests, rollout. Writes a plan-review artifact. Use before coding any non-trivial change.
 ---
 # Plan review: engineering

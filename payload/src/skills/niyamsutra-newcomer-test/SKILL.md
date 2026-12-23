@@ -1,5 +1,5 @@
 ---
-name: niyamsutra-devex-review
+name: niyamsutra-newcomer-test
 description: Review a developer product (API, CLI, SDK, library) by actually using it from zero - time to first success, every error you hit, docs that lied. Measures and reports; fixes docs and messages only when asked.
 ---
 # Developer experience review (live)
