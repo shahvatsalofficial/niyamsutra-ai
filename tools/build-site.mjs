@@ -22,6 +22,7 @@ const wr = (file, text) => {
 const VERSION = rd(KIT, 'payload/VERSION').trim();
 const { TOOL_CALLS, TOOL_ORDER, TIER, TIER_TEXT } = await import(pathToFileURL(path.join(KIT, 'payload/scripts/toolcalls.mjs')).href);
 const CSS = rd(KIT, 'tools/site/style.css');
+await import('./build-diagrams.mjs');
 
 // ---------------------------------------------------------------- generated chapters
 const cell = (s) => String(s).replace(/\|/g, '/').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -93,7 +94,7 @@ ${templates.map((t) => `- ${t}`).join('\n')}
 // ---------------------------------------------------------------- Markdown to HTML (the subset the chapters use)
 const esc = (s) => String(s).replace(/&(?!(amp|lt|gt|quot);)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const link = (href) => href.replace(/^\.\.\/samples\/README\.md$/, '../../samples/index.html').replace(/^([0-9]{2}[a-z0-9-]*)\.md(#.*)?$/, '$1.html$2');
+const link = (href) => href.replace(/^\.\.\/img\//, '../../img/').replace(/^\.\.\/samples\/README\.md$/, '../../samples/index.html').replace(/^([0-9]{2}[a-z0-9-]*)\.md(#.*)?$/, '$1.html$2');
 function inline(text) {
   const codes = [];
   let t = String(text).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
@@ -138,6 +139,11 @@ function toHtml(md, faq = []) {
       const body = [];
       for (i++; i < lines.length && !lines[i].startsWith('```'); i++) body.push(lines[i]);
       out.push(lang === 'mermaid' ? diagram(body) : `<pre tabindex="0"><code>${esc(body.join('\n').replace(/&/g, '&amp;'))}</code></pre>`);
+      continue;
+    }
+    const pic = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(l);
+    if (pic) {
+      out.push(`<figure tabindex="0"><a href="${link(pic[2])}"><img src="${link(pic[2])}" alt="${esc(pic[1])}" loading="lazy"></a><figcaption>${esc(pic[1])}</figcaption></figure>`);
       continue;
     }
     const h = /^(#{1,4}) (.*)$/.exec(l);
@@ -213,6 +219,7 @@ function page({ file, title, description, body, ld }) {
 <meta property="og:image" content="${SITE}og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${up}style.css">
+<script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
 <body>
@@ -222,10 +229,12 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <nav aria-label="Main"><ul>
 <li><a href="${up}niyamsutra/html/00-start-here.html">Docs</a></li>
 <li><a href="${up}niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="${up}niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="${up}samples/index.html">Proof</a></li>
 <li><a href="${REPO}">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
 </ul></nav>
+<button class="theme" type="button" onclick="const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}">Light / dark</button>
 </div></header>
 <main id="main" class="wrap">
 ${body}
@@ -249,14 +258,19 @@ wr(path.join(DOCS, '.nojekyll'), '');
 const chapters = fs.readdirSync(MD).filter((f) => /^\d\d-.*\.md$/.test(f)).sort().map((f) => {
   const md = rd(MD, f);
   const title = /^# (.*)$/m.exec(md)[1];
-  const first = md.split('\n\n').map((p) => p.trim()).find((p) => p && !/^(#|\||```|-|>)/.test(p)) || title;
+  const first = md.split('\n\n').map((p) => p.trim()).find((p) => p && !/^(#|\||```|-|>|!)/.test(p)) || title;
   return { name: f.replace(/\.md$/, ''), title, md, description: first.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*\n]/g, ' ').slice(0, 155).trim() };
 });
+const GROUPS = [['Start', ['00', '01', '02', '17']], ['Use it', ['03', '09', '08', '13']], ['How it works', ['04', '06', '05', '11', '12', '07']], ['Trust and help', ['10', '14', '15', '16']]];
+const order = GROUPS.flatMap(([, ids]) => ids);
+const missing = chapters.filter((c) => !order.includes(c.name.slice(0, 2)));
+if (missing.length) throw new Error('chapter not in a sidebar group: ' + missing.map((c) => c.name));
+chapters.sort((a, b) => order.indexOf(a.name.slice(0, 2)) - order.indexOf(b.name.slice(0, 2)));
 const urls = [];
 chapters.forEach((c, i) => {
   const faq = [];
   const html = toHtml(c.md, faq);
-  const nav = chapters.map((x) => `<li><a href="${x.name}.html"${x === c ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('');
+  const nav = GROUPS.map(([g, ids]) => `<p>${g}</p><ul>${chapters.filter((x) => ids.includes(x.name.slice(0, 2))).map((x) => `<li><a href="${x.name}.html"${x === c ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('')}</ul>`).join('');
   const prev = chapters[i - 1];
   const next = chapters[i + 1];
   urls.push(page({
@@ -266,7 +280,7 @@ chapters.forEach((c, i) => {
     ld: faq.length
       ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a.join(' ') } })) }
       : { '@context': 'https://schema.org', '@type': 'TechArticle', headline: c.title, author: { '@type': 'Person', name: 'Vatsal Shah' }, isPartOf: { '@type': 'WebSite', name: 'NiyamSutra AI', url: SITE } },
-    body: `<div class="layout"><aside class="toc"><details><summary>Chapters</summary><ol start="0">${nav}</ol></details></aside><article>${html}
+    body: `<div class="layout"><aside class="toc"><details><summary>Chapters</summary>${nav}</details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article>${html}
 <div class="pager">${prev ? `<a class="btn" href="${prev.name}.html">Previous: ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a class="btn" href="${next.name}.html">Next: ${esc(next.title)}</a>` : ''}</div></article></div>`,
   }));
 });
@@ -282,14 +296,17 @@ urls.push(page({
 ${samples.map((s) => `<details class="faq-item" id="${slug(s.file)}"><summary>${esc(s.title)} (exit ${s.exit})</summary><pre tabindex="0"><code>${esc(rd(DOCS, 'samples', s.file).replace(/&/g, '&amp;'))}</code></pre></details>`).join('\n')}`,
 }));
 
-// shipped guides, with a phone layout added to the published copies
+// shipped guides, with a phone layout added to the published copies; published pages are light by default
+const light = (html) => html.replace(/@media\s*\(prefers-color-scheme:\s*dark\)/g, '@media not all');
+for (const f of ['samples/sample-gate-report.html', 'samples/sample-maturity-report.html']) if (fs.existsSync(path.join(DOCS, f))) wr(path.join(DOCS, f), light(rd(DOCS, f)));
 const PHONE = '@media (max-width:44rem){body{overflow-wrap:anywhere}main,body>div{max-width:100%}table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-wrap:normal}pre{overflow-x:auto;max-width:100%}img,svg{max-width:100%;height:auto}nav a,summary{display:inline-block;min-height:44px;padding:.65rem 0}}';
 for (const f of fs.readdirSync(path.join(KIT, 'payload/docs')).filter((x) => x.endsWith('.html'))) {
-  wr(path.join(DOCS, 'guides', f), rd(KIT, 'payload/docs', f).replace('</head>', `<style>${PHONE}</style>\n</head>`));
+  wr(path.join(DOCS, 'guides', f), light(rd(KIT, 'payload/docs', f)).replace('</head>', `<style>${PHONE}</style>\n</head>`));
   urls.push(SITE + 'guides/' + f);
 }
 
 // landing page
+const figure = (name, alt) => `<figure tabindex="0"><a href="img/${name}.svg"><img src="img/${name}.svg" alt="${esc(alt)}" loading="lazy"></a></figure>`;
 // The landing page terminal shows lines of ONE captured run, never a mix of runs.
 const gate = fs.existsSync(path.join(DOCS, 'samples/03-gate-missing-test.txt')) ? rd(DOCS, 'samples/03-gate-missing-test.txt') : '';
 const terminal = ['$ npx niyamsutra gate', ...gate.split('\n').filter((l) => /^\[(PASS|FAIL)\] (1A Branch|1A Commit|2C AI|2B Secret|2B Automated|2A)|^GATE /.test(l))]
@@ -330,8 +347,22 @@ urls.unshift(page({
 <li><strong>Find out where you stand</strong><span>A read-only maturity scan, three levels, concrete next steps. No install needed.</span></li>
 </ul>
 
+<h2 id="journey">What happens to one change</h2>
+<p>You keep working the way you do today. The checkpoints sit between your AI tool and your main branch.</p>
+${figure('journey', 'The journey of one change from request to merge')}
+
+<h2 id="source">Write a rule once</h2>
+${figure('one-source', 'One source of rules becomes files for every tool')}
+
+<h2 id="stories">Sound familiar?</h2>
+<ul class="rows">
+${[['friday-evening-no-test', 'Friday evening, no test', 'The gate fails in seconds, not in production on Monday.'], ['a-token-slips-into-a-file', 'A token slips into a file', 'The secret scan names the file and line.'], ['the-agent-tries-to-approve-its-own-work', 'The agent approves itself', 'Refused. Only a person can approve.'], ['one-small-change-after-approval', 'One line changes after approval', 'The approval goes stale.']].map(([id, t, d]) => `<li><strong><a href="niyamsutra/html/17-scenarios.html#${id}">${t}</a></strong><span>${d}</span></li>`).join('\n')}
+</ul>
+
 <h2 id="how">Three levels, adopted at your pace</h2>
-<ol class="flow" aria-label="Adoption levels"><li><strong>Standardise.</strong> Same rules, prompts and templates.</li><li><strong>Enforce.</strong> Tests with code, CI gate, dispositioned findings.</li><li><strong>Agent-led with approval.</strong> Agents produce, a named person accepts.</li></ol>
+${figure('levels', 'Three maturity levels climbing like stairs')}
+<h3>Before and right after install, on the demo project</h3>
+${figure('maturity', 'Maturity before and after install')}
 
 <h2 id="tools">Works with the tools you already use</h2>
 <ul class="chips">${TOOL_ORDER.map((t) => `<li>${esc(TOOL_CALLS[t].label)}</li>`).join('')}</ul>

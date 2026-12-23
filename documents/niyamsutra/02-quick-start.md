@@ -1,5 +1,15 @@
 # Quick start
 
+## The path
+
+| Step | Command | Time | Changes your project? |
+|---|---|---|---|
+| 1. Look | `npx niyamsutra scan` | about a minute | Only writes a report |
+| 2. Install | `npx niyamsutra init` | a minute or two | Adds the kit folder, hooks, rule files |
+| 3. Fit it to you | `setup`, `project-review` | a few minutes | Edits configuration |
+| 4. Work | your AI tool | your ticket | Your code |
+| 5. Check and ship | `gate`, `approve`, `git push` | seconds, plus your tests | Adds a report |
+
 ## Before you begin
 
 | Need | Check |
@@ -64,6 +74,8 @@ git push
 ```
 
 The pre-push hook refuses a push without a fresh, passing report.
+
+**You know it works when** the gate prints `GATE PASSED` and the push goes through. If it prints `FAIL`, the line says what to fix; see [real-world scenarios](17-scenarios.md).
 
 ## Without npm
 
