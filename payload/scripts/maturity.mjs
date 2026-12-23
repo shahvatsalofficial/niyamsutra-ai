@@ -25,7 +25,9 @@ const ENFORCED = 0.8; // a level counts as reached at 80% of its weighted checks
 function platform(noGh) {
   const raw = git(['remote', 'get-url', 'origin']);
   const url = raw.replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/]*@/i, (m, p) => p); // never print embedded credentials
-  const host = /github\.com/.test(url) ? 'github' : /gitlab/.test(url) ? 'gitlab' : /dev\.azure|visualstudio/.test(url) ? 'azure' : /bitbucket/.test(url) ? 'bitbucket' : url ? 'other' : 'none';
+  const hostname = ((url.match(/^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:[^@/]*@)?([^/:]+)/i) || [])[1] || '').toLowerCase();
+  const on = (domain) => hostname === domain || hostname.endsWith('.' + domain);
+  const host = on('github.com') ? 'github' : hostname.includes('gitlab') ? 'gitlab' : on('dev.azure.com') || on('visualstudio.com') ? 'azure' : on('bitbucket.org') || hostname.includes('bitbucket') ? 'bitbucket' : url ? 'other' : 'none';
   const p = { host, url, private: null, protection: 'unknown', plan: host };
   const m = url.match(/github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?\/?$/);
   if (host === 'github' && m && !noGh) {
@@ -108,7 +110,6 @@ function checks(F, P, cfg) {
   add('1A.docs-landscape', '1A', 'Documentation landscape (what kinds of documents exist in this project)', () => {
     const r = review();
     const found = r.docs.filter((d) => d.found);
-    const core = ['README', 'Contributing guide'].filter((x) => r.docs.find((d) => d.label === x)?.found).length;
     const miss = r.docs.filter((d) => !d.found).map((d) => d.label);
     const e = `${found.length}/${r.docs.length} kinds found (${r.docFormat}${r.docTools.length ? '; ' + r.docTools.map((t) => t.label).join(', ') : ''}). Not found: ${miss.join(', ') || 'none'}`;
     return miss.length ? (found.length >= 8 ? done(e) : part(e)) : done(e); // suggestions, never an error

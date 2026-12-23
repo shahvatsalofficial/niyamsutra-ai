@@ -12,8 +12,6 @@
 
 Version 0.1.0 · [Website and docs](https://shahvatsalofficial.github.io/niyamsutra-ai/) · [Quick start](documents/niyamsutra/02-quick-start.md) · [Proof](documents/samples/README.md)
 
-> The npm package is not published yet. Until it is, use `npx github:shahvatsalofficial/niyamsutra-ai` wherever you see `npx niyamsutra`.
-
 ```bash
 npx niyamsutra scan                          # how mature is this project today? nothing is installed
 npx niyamsutra init --tools=claude,cursor    # add the rules, hooks and CI
@@ -73,6 +71,17 @@ flowchart LR
 | 3 Agent-led | 3A, 3B Human approval | Named, stale-aware approvals |
 | | 3C Quality | Reverts and hotfixes of agent work |
 
+## Proof
+
+| Check | Result for 0.1.0 |
+|---|---|
+| End-to-end self-test (real git repositories, hooks, gate, approvals) | 853 passed, 0 failed on Ubuntu, macOS and Windows |
+| Package test (pack, install the tarball, run the command) | 25 passed, 0 failed on Node 22, 24 and 26 |
+| Coverage, measured 22 December 2026 on Windows | statements 97.15%, branches 80.43% |
+| Runtime and development dependencies | 0 |
+
+Details and how to repeat it: [Testing and proof](documents/niyamsutra/14-testing-and-proof.md). Real output: [samples](documents/samples/README.md). These are the project's own tests, not a third-party audit.
+
 ## Supported tools
 
 Claude Code, Cursor, GitHub Copilot, Codex and other `AGENTS.md` tools, Antigravity, Gemini CLI, Kiro, Kiro Crew, Windsurf, Cline, Roo Code, Continue, Amazon Q, Augment, JetBrains Junie, Trae, Zed, Aider, Grok Build, OpenCode, Goose, CrewAI, Factory Droid, and your own through `customTools`.
@@ -89,6 +98,18 @@ Support levels differ. Only Claude Code has in-tool blocking hooks; several layo
 | Architects | [Architecture](documents/niyamsutra/06-architecture.md), [Technical reference](documents/niyamsutra/05-technical-reference.md) |
 | Security | [Security and privacy](documents/niyamsutra/10-security-and-privacy.md), [Gate and approvals](documents/niyamsutra/09-quality-gate-and-approvals.md) |
 | Everything | [Start here](documents/niyamsutra/00-start-here.md), [Complete guide](COMPLETE-GUIDE.md) |
+
+## FAQ
+
+**What is agentic SDLC governance?** Rules and checks for software that AI agents help to write: what the agent must follow, what must pass before merge, who approved it and what evidence is kept.
+
+**How do I give Claude Code, Cursor and Copilot the same rules?** Run `npx niyamsutra init --tools=claude,cursor,copilot`. One source is written into the format each tool reads.
+
+**Can an AI agent approve its own pull request?** The approval commands refuse to run in a detected agent shell. Detection is not identity, so also require reviews on your platform.
+
+**Does it send my code anywhere?** No telemetry, account or server. Data leaves your machine only through commands you run with an explicit yes.
+
+**Is it free?** Yes. Apache-2.0.
 
 ## Honest limits
 

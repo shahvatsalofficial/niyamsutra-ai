@@ -84,7 +84,7 @@ try {
   ok(ver.code !== null && /Node >= 22/.test(ver.out), 'commands are forwarded from a sub-folder', ver.out);
 
   const up = cli(['upgrade', proj, '--check'], app);
-  ok(up.code === 0 && new RegExp('available ' + VERSION.replace(/\./g, '\\.')).test(up.out), 'upgrade --check reads the package version', up.out);
+  ok(up.code === 0 && new RegExp('available ' + VERSION.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(up.out), 'upgrade --check reads the package version', up.out);
 
   ok(!JSON.parse(fs.readFileSync(path.join(proj, '.niyamsutra/niyamsutra.config.json'), 'utf8')).commands.deps, 'no lock file: npm audit is not configured');
   for (const c of ['git push --force origin main', 'git push -f', 'git push origin +main']) ok(/force push/.test(cli(['guard', 'check', c], proj).out), 'guard asks before: ' + c);

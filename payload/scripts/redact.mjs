@@ -8,7 +8,7 @@
 // config redact.ignore (paths). Findings show the first characters only, never the whole value.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, config, git, die } from './lib.mjs';
+import { ROOT, config, git, die, readCapped } from './lib.mjs';
 import { SECRETS } from './gate.mjs';
 
 const luhn = (d) => { let s = 0, alt = false; for (let i = d.length - 1; i >= 0; i--) { let n = +d[i]; if (alt) { n *= 2; if (n > 9) n -= 9; } s += n; alt = !alt; } return s % 10 === 0; };
@@ -56,7 +56,8 @@ export function check(a = { _: [] }) {
   const findings = [];
   for (const f of targets(a)) {
     const abs = path.resolve(ROOT, f);
-    let buf; try { if (!fs.statSync(abs).isFile() || fs.statSync(abs).size > 512 * 1024) continue; buf = fs.readFileSync(abs); } catch { continue; }
+    const buf = readCapped(abs, 512 * 1024, null);
+    if (buf === null) continue;
     if (buf.includes(0)) continue;
     findings.push(...scanText(buf.toString('utf8'), f));
   }

@@ -8,13 +8,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ROOT, SRC, ASD, git, read, die, rel } from './lib.mjs';
+import { ROOT, SRC, ASD, git, read, die, rel, readCapped } from './lib.mjs';
 
 const CODE = /\.(js|jsx|mjs|cjs|ts|tsx|py|go|java|cs|rb|php|rs|kt|swift|c|cc|cpp|h)$/i;
 const GENERATED = /(^|\/)(node_modules|vendor|dist|build|coverage|\.next|\.git|\.niyamsutra\/(scripts|src|docs|ci|data|reports)|ready)\/|\.min\.|\.d\.ts$|package-lock|\.lock$/i;
 const TESTISH = /(^|\/)(tests?|__tests__|spec|specs|e2e)\/|\.(test|spec)\.[a-z]+$|_test\.(go|py)$|Test\.(java|cs)$|(^|\/)test_[^/]*\.py$/i;
 const files = (re) => git(['ls-files']).split('\n').filter((f) => f && re.test(f) && !GENERATED.test(f));
-const text = (f) => { try { const abs = path.join(ROOT, f); return fs.statSync(abs).size > 1024 * 1024 ? '' : fs.readFileSync(abs, 'utf8'); } catch { return ''; } };
+const text = (f) => readCapped(path.join(ROOT, f), 1024 * 1024) ?? '';
 
 function deslop(a) {
   const src = files(CODE).filter((f) => !TESTISH.test(f)).slice(0, 4000), body = {};
@@ -36,7 +36,7 @@ function deslop(a) {
   // 3. unused exports (JS / TS): a name that no other file mentions
   const js = src.filter((f) => /\.(js|jsx|mjs|cjs|ts|tsx)$/i.test(f)), unused = [];
   const all = js.map((f) => [f, body[f]]);
-  for (const [f, t] of all) for (const m of t.matchAll(/export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/g)) { const n = m[1]; const re = new RegExp('\\b' + n.replace(/\$/g, '\\$') + '\\b'); if (!all.some(([g, u]) => g !== f && re.test(u)) && !TESTISH.test(f)) unused.push(`${f} exports ${n}`); }
+  for (const [f, t] of all) for (const m of t.matchAll(/export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/g)) { const n = m[1]; const re = new RegExp('\\b' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'); if (!all.some(([g, u]) => g !== f && re.test(u)) && !TESTISH.test(f)) unused.push(`${f} exports ${n}`); }
   // 4. oversized files
   const big = src.filter((f) => body[f].split('\n').length > 800).map((f) => `${f} (${body[f].split('\n').length} lines)`);
   const recs = [

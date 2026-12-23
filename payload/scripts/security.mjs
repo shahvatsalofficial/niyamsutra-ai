@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, ASD, config, git, write, today, die, safeOut } from './lib.mjs';
+import { ROOT, ASD, config, git, write, today, die, safeOut, readCapped } from './lib.mjs';
 import { scanText } from './redact.mjs';
 import { egress } from './egress.mjs';
 import { RISKY_PLUS, ciAndDocker, supplyChain, history, threatModel, trend, mapArea, coverage } from './securityplus.mjs';
@@ -69,7 +69,8 @@ export async function run(a) {
   const sec = [], pii = [], risky = {};
   for (const f of tracked) {
     if (SKIP.test(f)) continue;
-    let t; try { const abs = path.join(ROOT, f); if (fs.statSync(abs).size > 512 * 1024) continue; t = fs.readFileSync(abs, 'utf8'); } catch { continue; }
+    const t = readCapped(path.join(ROOT, f), 512 * 1024);
+    if (t === null) continue;
     if (t.includes('\u0000')) continue;
     for (const h of scanText(t, f)) (/^Secret:/.test(h.kind) ? sec : /^Email|^Phone/.test(h.kind) ? [] : pii).push(`${f}:${h.line} ${h.kind}`);
     const lines = t.split(/\r?\n/);

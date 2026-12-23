@@ -16,6 +16,11 @@ First public release.
 - A real-browser helper for QA (installed Chrome or Edge), security report, document generator, release and upgrade tools.
 - No npm dependencies, no telemetry, no update check.
 
+### Hardening before the npm release
+- File size checks and reads use one open file, so a file cannot be swapped in between.
+- The repository host is read from the parsed remote address, not from a substring.
+- Text placed into browser scripts is escaped beyond JSON quoting.
+
 ### Requirements
 - Node.js 22 or newer, and git.
 

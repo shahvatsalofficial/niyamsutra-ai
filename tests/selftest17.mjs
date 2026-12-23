@@ -96,7 +96,6 @@ function proj(tools = 'claude') {
   const srv = http.createServer((rq, rs) => { if (mode === 'good') { rs.setHeader('content-security-policy', "default-src 'self'"); rs.setHeader('x-content-type-options', 'nosniff'); rs.setHeader('referrer-policy', 'no-referrer'); rs.setHeader('permissions-policy', 'camera=()'); rs.setHeader('x-frame-options', 'DENY'); rs.setHeader('set-cookie', 's=1; HttpOnly; SameSite=Lax'); } else { rs.setHeader('server', 'Apache/2.4.1'); rs.setHeader('set-cookie', 'sid=1'); } rs.end('ok'); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${srv.address().port}/`;
-  const arun = (...x) => new Promise((res) => { const c = spawnSync(process.execPath, [path.join(q.d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], { cwd: q.d, env, encoding: 'utf8' }); res({ code: c.status, out: (c.stdout || '') + (c.stderr || '') }); });
   // spawnSync blocks the event loop and would starve the server: run the client in a child process instead
   const child = (...x) => new Promise((res) => { import('node:child_process').then(({ spawn }) => { const c = spawn(process.execPath, [path.join(q.d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], { cwd: q.d, env }); let o = ''; c.stdout.on('data', (d) => (o += d)); c.stderr.on('data', (d) => (o += d)); c.on('close', (code) => res({ code, out: o })); }); });
   const w = await child('security', '--fast', '--url', url);

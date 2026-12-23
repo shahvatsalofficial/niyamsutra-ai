@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // 3C: did agent-authored work hold up after merge? Auto-detected from git + manual events.
-import { config, commits, isAi, readLedger, putRecord, newId, die, git } from './lib.mjs';
+import { config, commits, isAi, readLedger, putRecord, newId, die } from './lib.mjs';
 
 export const MANUAL = ['qa_escape', 'uat_prod_escape', 'rework_ticket', 'regression_failure', 'security_post_merge', 'client_reported', 'reverted_merge', 'hotfix_after_merge'];
 export const LABEL = { reverted_merge: 'Reverted merges', hotfix_after_merge: 'Hotfixes right after merge', qa_escape: 'Defects escaping to QA', uat_prod_escape: 'Defects escaping to UAT/production', rework_ticket: 'Rework tickets', regression_failure: 'Regression failures', security_post_merge: 'Security findings post-merge', client_reported: 'Client-reported issues' };

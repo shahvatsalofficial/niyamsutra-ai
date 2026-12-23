@@ -5,9 +5,8 @@
 //   setup [--platform=github|gitlab|azure|bitbucket|other|none] [--plan=free|team|enterprise-cloud|enterprise-server|premium|ultimate|self-managed|...]
 //         [--ci=repo|central|none] [--declare=branchProtection,secretScanning,...] [--deny=...] [--tools=cursor,claude,...] [--docs=md|md+html] [--docs-dir=docs] [--prune]
 import readline from 'node:readline/promises';
-import fs from 'node:fs';
 import path from 'node:path';
-import { ASD, ROOT, config, writeJson, read, die, humanOnly } from './lib.mjs';
+import { ASD, config, writeJson, die, humanOnly } from './lib.mjs';
 import { ALL, generate, prune, detectTools, TOOL_LABEL } from './gen.mjs';
 import { PLATFORMS, FACTS, probe } from './platform.mjs';
 

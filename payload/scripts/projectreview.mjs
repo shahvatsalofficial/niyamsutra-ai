@@ -35,9 +35,7 @@ export function review() {
   const kitOwn = (f) => /^\.github\/workflows\/niyamsutra/.test(f) || /^\.github\/dependabot\.ya?ml$/.test(f) || (f === '.github/pull_request_template.md' && (() => { try { const m = JSON.parse(read(path.join(ASD, '.kit-manifest.json'))); return m.files?.['@' + f] === crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex'); } catch { return false; } })());
   all = all.filter((f) => !kitOwn(f));
   const files = all.filter((f) => !f.endsWith('/'));
-  const has = (re) => all.filter((f) => re.test(f));
   const lower = (a) => a.map((x) => x.toLowerCase());
-  const L = lower(all);
   const find = (re) => all.filter((f) => re.test(f.toLowerCase()));
   const readme = files.find((f) => /^readme(\.\w+)?$/i.test(f));
   const readmeText = readme ? read(path.join(ROOT, readme)) : '';

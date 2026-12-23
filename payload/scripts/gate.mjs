@@ -51,7 +51,6 @@ const KEYS = [
   ['sast', 'SAST security scan'], ['license', 'License compliance'],
 ];
 const rx = (a) => (a || []).map((s) => new RegExp(s));
-const norm = (s) => (s ? s.replace(/\r\n/g, '\n') : s);
 
 function baseRef(cfg) {
   const e = process.env;

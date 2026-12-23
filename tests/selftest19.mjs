@@ -5,8 +5,6 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import zlib from 'node:zlib';
 import { spawnSync, spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // Tests decide for themselves when they run as an AI agent; the shell that started them must not.
@@ -20,7 +18,6 @@ let pass = 0, fail = 0;
 const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${name}${c ? '' : '\n' + String(extra).slice(0, 900)}`); };
 const cleanup = [];
 const tmp = (p) => { const d = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), p))); cleanup.push(d); return d; };
-const AGENT = { CLAUDECODE: '1' };
 
 function proj() {
   const d = tmp('niyamsutra19-');
@@ -35,7 +32,6 @@ function proj() {
   return { d, g, A, AE, has: (p) => fs.existsSync(path.join(d, p)), rd: (p) => fs.readFileSync(path.join(d, p), 'utf8'), wr: (p, t) => { fs.mkdirSync(path.dirname(path.join(d, p)), { recursive: true }); fs.writeFileSync(path.join(d, p), t); } };
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // a tiny site in a child process (spawnSync would starve an in-process server)
 async function site(routes) {
   const code = `const r=${JSON.stringify(routes)};const s=require('http').createServer((q,x)=>{const v=r[q.url.split('?')[0]];if(v===undefined){x.statusCode=404;return x.end('no')}x.setHeader('content-type','text/html');x.end(v)}).listen(0,'127.0.0.1',()=>console.log(s.address().port))`;

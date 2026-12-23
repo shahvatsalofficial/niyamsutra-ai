@@ -3,7 +3,7 @@
 // Detects the project's own look (logo, colours, name) so generated documents use it. Falls back to a neutral default.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, read, readJson } from './lib.mjs';
+import { ROOT, read, readJson, readCapped } from './lib.mjs';
 
 export const DEFAULT_BRAND = { name: '', logo: null, logoData: '', colors: { primary: '#2457d6', accent: '#0a7d3b', bg: '#ffffff', fg: '#15171a' }, sources: ['default palette (no project theme found)'], themed: false };
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
@@ -40,7 +40,8 @@ export function detectBrand(root = ROOT) {
     const f = logos[0];
     b.logo = rel(f);
     b.sources.push('logo ' + b.logo);
-    try { if (fs.statSync(f).size <= 300000) b.logoData = `data:${/svg/i.test(f) ? 'image/svg+xml' : /png/i.test(f) ? 'image/png' : /webp/i.test(f) ? 'image/webp' : 'image/jpeg'};base64,${fs.readFileSync(f).toString('base64')}`; } catch { /* leave empty */ }
+    const img = readCapped(f, 300000, null);
+    if (img) b.logoData = `data:${/svg/i.test(f) ? 'image/svg+xml' : /png/i.test(f) ? 'image/png' : /webp/i.test(f) ? 'image/webp' : 'image/jpeg'};base64,${img.toString('base64')}`;
   }
 
   // tailwind.config.*: colors { primary: '#..' } or { primary: { DEFAULT: '#..', 500: '#..' } }

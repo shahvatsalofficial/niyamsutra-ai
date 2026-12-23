@@ -6,7 +6,7 @@
 // Exit 1 when a criterion has no test. This is a link check (the name is there), not proof that the test is good.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, ARTIFACTS, read, parseFM, walk, git, die, rel } from './lib.mjs';
+import { ROOT, ARTIFACTS, read, parseFM, walk, git, die, rel, readCapped } from './lib.mjs';
 
 const TESTISH = /(^|\/)(tests?|__tests__|spec|specs|e2e|cypress|playwright)\/|\.(test|spec)\.[a-z]+$|_test\.(go|py)$|Test\.(java|cs)$|^test_.*\.py$/i;
 
@@ -35,7 +35,8 @@ export async function run(a) {
   const files = git(['ls-files']).split('\n').filter((f) => f && TESTISH.test(f) && (!base || f.startsWith(base)));
   const hits = Object.fromEntries(crit.map((c) => [c.id, []]));
   for (const f of files) {
-    let t; try { const abs = path.join(ROOT, f); if (fs.statSync(abs).size > 1024 * 1024) continue; t = fs.readFileSync(abs, 'utf8'); } catch { continue; }
+    const t = readCapped(path.join(ROOT, f), 1024 * 1024);
+    if (t === null) continue;
     if (sid && !t.includes(sid)) continue;
     const ls = t.split(/\r?\n/);
     for (const c of crit) { const re = new RegExp('\\b' + c.id + '(?!\\d)'); const i = ls.findIndex((l) => re.test(l)); if (i >= 0) hits[c.id].push(`${f}:${i + 1}`); }

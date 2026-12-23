@@ -6,11 +6,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ROOT, ASD, write } from './lib.mjs';
+import { ROOT, ASD, write, readCapped } from './lib.mjs';
 import { scanText } from './redact.mjs';
 import { stateDir } from './guard.mjs';
 
-const rd = (f) => { try { const abs = path.join(ROOT, f); return fs.statSync(abs).size > 2 * 1024 * 1024 ? '' : fs.readFileSync(abs, 'utf8'); } catch { return ''; } };
+const rd = (f) => readCapped(path.join(ROOT, f), 2 * 1024 * 1024) ?? '';
 
 // extra code patterns (the first column is the finding name, the map below links it to OWASP)
 export const RISKY_PLUS = [
