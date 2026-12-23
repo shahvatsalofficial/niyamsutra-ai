@@ -45,4 +45,6 @@ Your edits are kept. Migrations run in version order.
 | `codeql.yml` | Static analysis |
 | `scorecard.yml` | OpenSSF Scorecard |
 | `pages.yml` | Publishes this documentation |
-| `release.yml` | On a version tag: checks, packages, creates the GitHub release, publishes to npm when a token is configured |
+| `release.yml` | On a merge to `main` with a new version: full self-test, publishes to npm with provenance (trusted publishing, no token), then tags and creates the GitHub release |
+
+To release: raise the version in `package.json`, `payload/VERSION` and `VERSION`, add the changelog entry, run `npm run build`, merge.
