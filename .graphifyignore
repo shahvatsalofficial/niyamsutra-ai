@@ -1,0 +1,5 @@
+ready/
+node_modules/
+documents/**/*.html
+documents/llms-full.txt
+*.html

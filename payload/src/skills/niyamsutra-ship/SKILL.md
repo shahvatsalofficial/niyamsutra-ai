@@ -13,4 +13,4 @@ Run only when the person asks to ship. Stop at the first problem.
 4. Check docs match behaviour: README, API docs, config reference, changelog fragment.
 5. `niyamsutra report` and commit `.niyamsutra/reports` (the push guard needs a fresh report).
 6. Push the branch and open the PR with the template filled: what/why, ticket, tests, AI involvement, findings table, what you did NOT verify.
-7. STOP. Do not merge, do not approve, do not deploy. Tell the person which human steps remain: review, `niyamsutra approve`, merge (`niyamsutra-land-and-deploy`).
+7. STOP. Do not merge, do not approve, do not deploy. Tell the person which human steps remain: review, `niyamsutra approve`, merge (`niyamsutra-merge-deploy`).

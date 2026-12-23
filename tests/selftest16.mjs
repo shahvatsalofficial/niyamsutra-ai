@@ -46,12 +46,12 @@ function proj(tools = 'claude', extra = []) {
   ok(sk.every((s) => s.desc.length > 20 && s.desc.length <= 260), 'every skill description is 20-260 characters', sk.filter((s) => s.desc.length > 260).map((s) => s.name).join());
   const roles = fs.readdirSync(path.join(KIT, 'payload/src/agents')).map((f) => f.replace(/\.md$/, ''));
   ok(!sk.some((s) => roles.includes(s.name)), 'no skill shares a name with a role (their files would overwrite each other)');
-  ok(['niyamsutra-ship', 'niyamsutra-land-and-deploy', 'niyamsutra-modernize'].every((n) => sk.find((s) => s.name === n)?.manual), 'ship, land-and-deploy and modernize are manual-only skills');
+  ok(['niyamsutra-ship', 'niyamsutra-merge-deploy', 'niyamsutra-modernize'].every((n) => sk.find((s) => s.name === n)?.manual), 'ship, merge-deploy and modernize are manual-only skills');
   ok(gen.ALL.length === 23 && gen.ALL.includes('factory'), '23 tools are built in (Factory Droid added)');
   const p = proj('claude,factory,cursor');
   ok(p.i.code === 0 && p.has('.factory/droids/niyamsutra-qa.md') && p.has('.factory/commands/niyamsutra-codegen.md') && p.A('gen', '--check').code === 0, 'Factory Droid files are generated and in sync', p.i.out);
   ok(/disable-model-invocation: true/.test(p.rd('.claude/skills/niyamsutra-ship/SKILL.md')) && !/disable-model-invocation/.test(p.rd('.claude/skills/niyamsutra-codegen/SKILL.md')), 'manual-only skills carry disable-model-invocation in Claude Code only where marked');
-  ok(p.has('.claude/skills/niyamsutra-guard/SKILL.md') && p.has('.cursor/commands/niyamsutra-autoplan.md') && p.has('.claude/skills/niyamsutra-qa-explore/SKILL.md') && p.has('.claude/agents/niyamsutra-qa.md'), 'new skills reach every selected tool; the QA role and the QA skill coexist');
+  ok(p.has('.claude/skills/niyamsutra-guard/SKILL.md') && p.has('.cursor/commands/niyamsutra-plan-all.md') && p.has('.claude/skills/niyamsutra-qa-explore/SKILL.md') && p.has('.claude/agents/niyamsutra-qa.md'), 'new skills reach every selected tool; the QA role and the QA skill coexist');
   // collision guard
   const q = proj('claude');
   fs.mkdirSync(path.join(q.d, '.niyamsutra/src/skills/niyamsutra-qa'), { recursive: true }); q.wr('.niyamsutra/src/skills/niyamsutra-qa/SKILL.md', '---\nname: niyamsutra-qa\ndescription: clashes with the role of the same name\n---\nx\n');
@@ -369,7 +369,7 @@ function proj(tools = 'claude', extra = []) {
   ok(hb.code === 0 && /"permissionDecision":"ask"/.test(hb.so) && hd.code === 2, 'R6-006 a broken config still asks for destructive commands and still denies the never-allowed ones', hb.out);
   // config policy
   ok(p.AE(AGENT, 'config', 'set', 'guard', '{"careful":false}').code === 1 && p.AE(AGENT, 'config', 'set', 'commands.test', 'true').code === 1 && p.AE(AGENT, 'config', 'set', 'redact.enabled', 'false').code === 1 && p.AE(AGENT, 'config', 'set', 'review', '{"external":{"x":["sh"]}}').code === 1 && p.AE(AGENT, 'config', 'set', 'pr.maxFiles', '999').code === 1, 'R6-003 an agent cannot change guard, commands, redact, review, pr (parent keys included)');
-  ok(p.AE(AGENT, 'config', 'set', 'deploy.healthUrl', 'https://example.com/health').code === 0 && p.A('config', 'get', 'deploy.healthUrl').so.trim() === 'https://example.com/health', 'R6-003 an agent may set deploy, docs and project settings (the setup-deploy skill needs it)');
+  ok(p.AE(AGENT, 'config', 'set', 'deploy.healthUrl', 'https://example.com/health').code === 0 && p.A('config', 'get', 'deploy.healthUrl').so.trim() === 'https://example.com/health', 'R6-003 an agent may set deploy, docs and project settings (the deploy-config skill needs it)');
   ok(p.A('config', 'set', 'tools.x', '1').code === 1, 'R6-021 config set inside a list is refused (no silent success)');
   // --out safety
   ok(p.A('learn', 'export', '--out', '.githooks/pre-push').code === 1 && p.A('retro', '--out', '.claude/settings.json').code === 1 && p.A('retro', '--out', '../outside.md').code === 1 && p.A('learn', 'export', '--out', 'docs/learnings.md').code === 0, 'R6-005 --out may not overwrite hooks, Claude settings, kit files or leave the project');
@@ -452,7 +452,7 @@ function proj(tools = 'claude', extra = []) {
     ok(!/gstack/i.test(t) && /Still honest: 11 findings remain mitigated, not closed\./.test(t) && /not a third-party audit/.test(t), p + ' carries the honest-status sentence and names no competitor');
   }
   const gs = rd('payload/docs/getting-started.html');
-  ok(/id="new16"/.test(gs) && ['niyamsutra-office-hours', 'niyamsutra-autoplan', 'niyamsutra-verify', 'niyamsutra-qa-explore', 'niyamsutra-guard', 'niyamsutra-ship', 'niyamsutra-context', 'niyamsutra-retro'].every((n) => gs.includes(n)), 'Getting Started has the 1.6 section and prompts for the new skills');
+  ok(/id="new16"/.test(gs) && ['niyamsutra-idea-check', 'niyamsutra-plan-all', 'niyamsutra-verify', 'niyamsutra-qa-explore', 'niyamsutra-guard', 'niyamsutra-ship', 'niyamsutra-context', 'niyamsutra-retro'].every((n) => gs.includes(n)), 'Getting Started has the 1.6 section and prompts for the new skills');
   ok(/id="newin16"/.test(rd('payload/docs/user-guide.html')) && /\d+ skills/.test(rd('README.md')) && /\d+ templates/.test(rd('README.md')) && new RegExp('Version ' + ver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(rd('README.md')), 'User Guide and README are on the current version');
   for (const p of ['GETTING-STARTED.html', 'NiyamSutra-Developer-Guide.html', 'COMPLETE-GUIDE.html']) ok(/factory/.test(rd(p)) && /--tools=factory/.test(rd(p)), 'root guide ' + p + ' is rebuilt with all 23 tools');
 }

@@ -4,8 +4,25 @@ Same text in `CLAUDE.md`, `AGENTS.md` and `GEMINI.md`.
 
 ## What this is
 
-NiyamSutra AI, version in `VERSION` (0.1.0). Agentic SDLC kit. It installs into any project as a `.niyamsutra` folder and gives AI coding tools (Claude Code, Cursor, Codex, Gemini CLI, Kiro and 18 more) the same stages, roles, skills, gates and evidence ledgers. Node 22+, zero dependencies, ESM `.mjs`. Licence: Apache 2.0.
+NiyamSutra AI, version in `VERSION` (0.2.0). Agentic SDLC kit. It installs into any project as a `.niyamsutra` folder and gives AI coding tools (Claude Code, Cursor, Codex, Gemini CLI, Kiro and 18 more) the same stages, roles, skills, gates and evidence ledgers. Node 22+, zero dependencies, ESM `.mjs`. Licence: Apache 2.0.
 Public name: **NiyamSutra AI**. Repo slug `niyamsutra-ai` under github.com/shahvatsalofficial. CLI: `niyamsutra`. Install folder: `.niyamsutra`. Skills and roles: `niyamsutra-*`.
+
+## Find your way (all tools: Claude Code, Cursor, Antigravity)
+
+Cursor reads `AGENTS.md`, Claude Code reads `CLAUDE.md`, Antigravity and Gemini CLI read `AGENTS.md` / `GEMINI.md`. No other rule file is needed; change all three together.
+
+1. If `graphify-out/graph.json` exists, ask it before searching: `graphify query "<question>"`, `graphify path "<A>" "<B>"`, `graphify explain "<name>"`. If not, build it with `graphify update .` (never commit `graphify-out/`). After a change, run it again.
+2. Where the knowledge is:
+
+| Question | Read |
+|---|---|
+| What it does and for whom | `documents/niyamsutra/01-executive-overview.md` |
+| How the parts fit | `documents/niyamsutra/06-architecture.md`, `05-technical-reference.md` |
+| Commands | `payload/scripts/niyamsutra.mjs` (`MAP`, `HELP`) |
+| Skills by stage | `tools/skill-groups.mjs` |
+| Pictures on the site | `tools/build-diagrams.mjs` |
+| Release | `documents/niyamsutra/13-ci-cd-and-releases.md` |
+| What changed | `CHANGELOG.md` |
 
 ## Layout
 
@@ -18,7 +35,7 @@ Public name: **NiyamSutra AI**. Repo slug `niyamsutra-ai` under github.com/shahv
 | `bin/`, `package.json` | The npm package `niyamsutra` (`npm run test:package`) |
 | `documents/` | Documentation and website. Edit `niyamsutra/*.md` (not 07, 11, 12: generated), then `node tools/build-samples.mjs; node tools/build-site.mjs`. Never edit the HTML |
 | `install.*`, `scan.*`, `one-click.mjs`, `projects.mjs`, `NiyamSutra-Setup.*` | Installers and scanners for a person to run |
-| `COMPLETE-GUIDE.*`, `SCAN-GUIDE.html`, `AUDIT-REPORT-v0.1.0.html`, `GETTING-STARTED.html` | Generated documents for developers and management |
+| `COMPLETE-GUIDE.*`, `SCAN-GUIDE.html`, `AUDIT-REPORT-v0.2.0.html`, `GETTING-STARTED.html` | Generated documents for developers and management |
 
 ## Rules
 
@@ -30,6 +47,7 @@ Public name: **NiyamSutra AI**. Repo slug `niyamsutra-ai` under github.com/shahv
 6. Never print, store or commit a secret. Test fixtures use only the documented fake values (`AKIAIOSFODNN7EXAMPLE`, `ghp_abcd...`).
 7. Commit, push and publish only when the owner asks. Never force-push.
 8. Report results faithfully. Claim a capability only when a real command with a passing test supports it. Do not name or rank other products.
+9. Use our own words. Never copy a skill name, description or text from another kit; name a skill for what it does.
 
 ## Tests
 
@@ -55,4 +73,5 @@ Last full result: 853 passed, 0 failed (Windows 11, Node 24); 97.15% statements,
 - Word output was read back and checked, not opened in Microsoft Word.
 - Browser commands were run on Windows with Chrome and Edge only. No macOS or Linux run.
 - Merge queue tested with a fake `gh` only.
+- macOS is not tested and not in CI (owner has no Mac). Do not add it back or wait on it.
 - Left out on purpose: cookie import and pair-agent, a hosted knowledge base, vendor crew controller and VMs.

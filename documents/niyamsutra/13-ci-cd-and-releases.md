@@ -41,7 +41,7 @@ Your edits are kept. Migrations run in version order.
 
 | Workflow | Does |
 |---|---|
-| `ci.yml` | Package test on Linux, Windows and macOS with Node 22, 24 and 26; full self-test on each system |
+| `ci.yml` | Package test on Linux and Windows with Node 22, 24 and 26; full self-test on each system |
 | `codeql.yml` | Static analysis |
 | `scorecard.yml` | OpenSSF Scorecard |
 | `pages.yml` | Publishes this documentation |

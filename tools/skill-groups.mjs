@@ -8,11 +8,11 @@ import { fileURLToPath } from 'node:url';
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const GROUPS = [
   ['Foundation', ['constitution', 'steering', 'setup', 'workflow', 'upgrade']],
-  ['Plan', ['office-hours', 'spec', 'plan-product-review', 'plan-eng-review', 'plan-design-review', 'plan-devex-review', 'autoplan', 'estimate', 'work-artifact', 'design-system', 'design-variants', 'plan-tune']],
-  ['Build', ['codegen', 'refactor', 'debug', 'testgen', 'migration', 'iac', 'integration', 'deslop', 'design-html', 'design-motion']],
-  ['Check', ['verify', 'test-audit', 'health', 'qa-explore', 'browse', 'design-review', 'devex-review', 'mobile-qa', 'security-audit', 'review', 'review-autofix', 'review-disposition', 'second-opinion', 'eval-plan']],
-  ['Ship and operate', ['pr-ready', 'ship', 'release', 'release-notes', 'document-release', 'merge-train', 'land-and-deploy', 'setup-deploy', 'canary', 'benchmark', 'modernize']],
-  ['Safety, people and memory', ['hitl', 'careful', 'freeze', 'guard', 'learn', 'context', 'decision', 'retro', 'brain']],
+  ['Plan', ['idea-check', 'spec', 'critique-product', 'critique-engineering', 'critique-design', 'critique-devex', 'plan-all', 'estimate', 'work-artifact', 'design-system', 'design-variants', 'question-tuning']],
+  ['Build', ['codegen', 'refactor', 'debug', 'testgen', 'migration', 'iac', 'integration', 'deslop', 'design-to-page', 'design-motion']],
+  ['Check', ['verify', 'test-audit', 'health', 'qa-explore', 'browse', 'design-review', 'newcomer-test', 'mobile-qa', 'security-audit', 'review', 'review-autofix', 'review-disposition', 'second-opinion', 'eval-plan']],
+  ['Ship and operate', ['pr-ready', 'ship', 'release', 'release-notes', 'release-docs', 'merge-train', 'merge-deploy', 'deploy-config', 'canary', 'benchmark', 'modernize']],
+  ['Safety, people and memory', ['hitl', 'ask-first', 'edit-scope', 'guard', 'learn', 'context', 'decision', 'retro', 'brain']],
   ['Documents and skills', ['docgen', 'diagram', 'write-skill']],
 ];
 export function skills() {

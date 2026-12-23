@@ -1,8 +1,8 @@
 ---
-name: niyamsutra-careful
+name: niyamsutra-ask-first
 description: Explain and use the destructive-command guard - what it blocks, what it asks about, how to turn it on, and why. Use when working near production, data, infrastructure or git history.
 ---
-# Careful
+# Ask first
 
 `node .niyamsutra/scripts/niyamsutra.mjs guard status` shows the guard.
 

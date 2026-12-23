@@ -1,6 +1,6 @@
 # Skills, roles and templates
 
-Generated from the source (version 0.1.0): 64 skills, 6 roles, 31 templates.
+Generated from the source (version 0.2.0): 64 skills, 6 roles, 31 templates.
 
 ## Roles
 
@@ -27,18 +27,18 @@ Generated from the source (version 0.1.0): 64 skills, 6 roles, 31 templates.
 
 | Skill | What it does | Starts by itself |
 |---|---|---|
-| `niyamsutra-office-hours` | Pressure-test an idea before any code - who has the problem, what they do today, the narrowest useful version, the riskiest assumption. Produces a design-doc artifact. Use before building anything new. | Yes, where the tool allows |
+| `niyamsutra-idea-check` | Pressure-test an idea before any code - who has the problem, what they do today, the narrowest useful version, the riskiest assumption. Produces a design-doc artifact. Use before building anything new. | Yes, where the tool allows |
 | `niyamsutra-spec` | Turn a vague request into an executable spec - behaviour, acceptance criteria, edge cases, test plan, rollout. Produces a spec artifact a developer or agent can build from without guessing. | Yes, where the tool allows |
-| `niyamsutra-plan-product-review` | Review a plan like a founder - is this the right problem and the right size? Four modes - expand, selective expand, hold scope, reduce. Writes a plan-review artifact. Does not review code. | Yes, where the tool allows |
-| `niyamsutra-plan-eng-review` | Review a plan like an engineering manager - architecture, data flow, failure modes, security, tests, rollout. Writes a plan-review artifact. Use before coding any non-trivial change. | Yes, where the tool allows |
-| `niyamsutra-plan-design-review` | Review the design of a plan before it is built - flows, states, empty and error screens, accessibility, consistency. Scores each dimension 0-10 and says what a 10 looks like. Writes a plan-review artifact. | Yes, where the tool allows |
-| `niyamsutra-plan-devex-review` | Review the developer experience of an API, CLI, SDK or library plan - time to first success, error messages, docs, defaults, upgrade path. Writes a plan-review artifact. | Yes, where the tool allows |
-| `niyamsutra-autoplan` | Run the planning reviews in order - product, design, developer experience, engineering - and bring back only the decisions a person must make. Use after a spec exists. | Yes, where the tool allows |
+| `niyamsutra-critique-product` | Critique a plan from the product side - right problem, right size? Agree the scope direction first - grow, keep or trim. Writes a plan-review artifact. Does not review code. | Yes, where the tool allows |
+| `niyamsutra-critique-engineering` | Review a plan like an engineering manager - architecture, data flow, failure modes, security, tests, rollout. Writes a plan-review artifact. Use before coding any non-trivial change. | Yes, where the tool allows |
+| `niyamsutra-critique-design` | Review the design of a plan before it is built - flows, states, empty and error screens, accessibility, consistency. Scores each dimension 0-10 and says what a 10 looks like. Writes a plan-review artifact. | Yes, where the tool allows |
+| `niyamsutra-critique-devex` | Review the developer experience of an API, CLI, SDK or library plan - time to first success, error messages, docs, defaults, upgrade path. Writes a plan-review artifact. | Yes, where the tool allows |
+| `niyamsutra-plan-all` | Run the planning reviews in order - product, design, developer experience, engineering - and bring back only the decisions a person must make. Use after a spec exists. | Yes, where the tool allows |
 | `niyamsutra-estimate` | Estimate and break down work into tasks with ranges, assumptions, risks and confidence, as an estimate artifact. | Yes, where the tool allows |
 | `niyamsutra-work-artifact` | Generate epics, stories, acceptance criteria, tasks, sub-tasks, defects, change requests, test cases, worklogs, standups from templates and log them in Jira/Redmine. | Yes, where the tool allows |
 | `niyamsutra-design-system` | Write DESIGN.md for a project from what already exists (colours, fonts, spacing, components, logo) and the person's taste, so every later screen and every AI tool follows one visual system. Use before building UI. | Yes, where the tool allows |
 | `niyamsutra-design-variants` | Produce three or four genuinely different design directions for one screen as real HTML files, screenshot them at desktop and phone size, and put them side by side so a person can choose. Use before committing to a UI. | Yes, where the tool allows |
-| `niyamsutra-plan-tune` | Stop asking the same taste question twice - remember the person's answer (test style, commit language) and always ask again for anything with consequences. Use before asking the person any preference question. | Yes, where the tool allows |
+| `niyamsutra-question-tuning` | Stop asking the same taste question twice - remember the person's answer (test style, commit language) and always ask again for anything with consequences. Use before asking the person any preference question. | Yes, where the tool allows |
 
 ### Build
 
@@ -52,7 +52,7 @@ Generated from the source (version 0.1.0): 64 skills, 6 roles, 31 templates.
 | `niyamsutra-iac` | Write configuration and infrastructure-as-code (Terraform, Bicep, CloudFormation, Helm, Docker, CI config) with plan review, least privilege and no secrets (3B). | Yes, where the tool allows |
 | `niyamsutra-integration` | Build third-party and API integrations behind a contract - timeouts, retries, idempotency, error mapping, contract tests, no secrets in code (3B). | Yes, where the tool allows |
 | `niyamsutra-deslop` | Find duplicated, dead or over-complicated code and recommend at most three safe clean-ups by value. Recommendations only; no edits until a person picks one. | Yes, where the tool allows |
-| `niyamsutra-design-html` | Turn an approved mockup or variant into production HTML/CSS in the project's own stack and design tokens - semantic, accessible, responsive, with every state - and verify it in a browser at phone and desktop size. | Yes, where the tool allows |
+| `niyamsutra-design-to-page` | Turn an approved mockup or variant into production HTML/CSS in the project's own stack and design tokens - semantic, accessible, responsive, with every state - and verify it in a browser at phone and desktop size. | Yes, where the tool allows |
 | `niyamsutra-design-motion` | Check and design motion - what moves, why, how long, and whether the page respects reduced-motion and stays cheap to render. Measured with the built-in browser (browse motion), not by eye. | Yes, where the tool allows |
 
 ### Check
@@ -65,7 +65,7 @@ Generated from the source (version 0.1.0): 64 skills, 6 roles, 31 templates.
 | `niyamsutra-qa-explore` | QA a running app, API or CLI like a tester - explore, reproduce each bug, write a failing regression test, fix, re-check. Uses whatever browser or HTTP tool your agent has. Writes a qa-report artifact. | Yes, where the tool allows |
 | `niyamsutra-browse` | Drive a real browser (the Chrome or Edge already installed) to look at a site, click, fill forms, scrape tables, read console errors, take screenshots at phone and desktop size. A person signs in once; you never see a password. | Yes, where the tool allows |
 | `niyamsutra-design-review` | Audit a RUNNING screen like a senior designer - hierarchy, spacing, type, colour, states, accessibility, responsive - with screenshots, then fix the mechanical issues in small commits. Writes a design-review artifact. | Yes, where the tool allows |
-| `niyamsutra-devex-review` | Review a developer product (API, CLI, SDK, library) by actually using it from zero - time to first success, every error you hit, docs that lied. Measures and reports; fixes docs and messages only when asked. | Yes, where the tool allows |
+| `niyamsutra-newcomer-test` | Review a developer product (API, CLI, SDK, library) by actually using it from zero - time to first success, every error you hit, docs that lied. Measures and reports; fixes docs and messages only when asked. | Yes, where the tool allows |
 | `niyamsutra-mobile-qa` | Test the mobile experience - responsive web at phone sizes with the browser tool, and native apps on an Android emulator (adb) or iOS simulator (simctl) when those tools exist. Reports what was and was not tested. | Yes, where the tool allows |
 | `niyamsutra-security-audit` | Security audit with a person - run the facts report, then a STRIDE and OWASP review of what the project really does, with a threat-model artifact and a ranked fix list. Use before a release and when auth, payments or personal data are touched. | Yes, where the tool allows |
 | `niyamsutra-review` | AI code review against the constitution; records every finding in the 2C ledger by category and severity. | Yes, where the tool allows |
@@ -82,10 +82,10 @@ Generated from the source (version 0.1.0): 64 skills, 6 roles, 31 templates.
 | `niyamsutra-ship` | Take a finished branch to an open pull request - sync with the base, run the gate, write the release fragment, fill the PR template - then stop. Never merges. Run only when the person types it. | No, you type it |
 | `niyamsutra-release` | Write the release note fragment for a branch and explain the version bump. A person stamps the release. Use at the end of every user-visible change. | Yes, where the tool allows |
 | `niyamsutra-release-notes` | Release and deployment notes from merged tickets - user-visible changes, fixes, breaking changes, deploy steps, rollback. | Yes, where the tool allows |
-| `niyamsutra-document-release` | Before a release, check that the docs match what the code now does - README, guides, API docs, config reference, examples, changelog fragment - and fix or list every mismatch. Use during ship. | Yes, where the tool allows |
+| `niyamsutra-release-docs` | Before a release, check that the docs match what the code now does - README, guides, API docs, config reference, examples, changelog fragment - and fix or list every mismatch. Use during ship. | Yes, where the tool allows |
 | `niyamsutra-merge-train` | Merge several approved pull requests safely one after another - each brought up to date with the new main and re-checked by the gatekeeper - and stop at the first failure. The person runs the real merge. | Yes, where the tool allows |
-| `niyamsutra-land-and-deploy` | After a person approved the PR - merge through the gatekeeper, wait for CI, deploy using the deploy plan, verify health and watch with a canary. Run only when the person types it. | No, you type it |
-| `niyamsutra-setup-deploy` | One-time setup of how this project is released - platform, exact deploy command, health URL, rollback, who approves. Writes the deploy-plan artifact and the deploy settings. | Yes, where the tool allows |
+| `niyamsutra-merge-deploy` | After a person approved the PR - merge through the gatekeeper, wait for CI, deploy using the deploy plan, verify health and watch with a canary. Run only when the person types it. | No, you type it |
+| `niyamsutra-deploy-config` | One-time setup of how this project is released - platform, exact deploy command, health URL, rollback, who approves. Writes the deploy-plan artifact and the deploy settings. | Yes, where the tool allows |
 | `niyamsutra-canary` | Watch a freshly deployed site for a few minutes - wrong status, errors, slow answers - and write a canary-report. Use right after every deploy. | Yes, where the tool allows |
 | `niyamsutra-benchmark` | Measure response time before and after a change and fail on a regression - baseline, compare, report. Use for performance-sensitive pages and endpoints. | Yes, where the tool allows |
 | `niyamsutra-modernize` | Triage a stale pull request - MODERNIZE (rebase and continue), REWORK (idea good, approach outdated) or CLOSE - with reasons. Recommends only; a person closes or merges. Run only when asked. | No, you type it |
@@ -95,8 +95,8 @@ Generated from the source (version 0.1.0): 64 skills, 6 roles, 31 templates.
 | Skill | What it does | Starts by itself |
 |---|---|---|
 | `niyamsutra-hitl` | Request and record named-human approval of agent-generated artifacts and code (3A, 3B). The agent never approves its own work. | Yes, where the tool allows |
-| `niyamsutra-careful` | Explain and use the destructive-command guard - what it blocks, what it asks about, how to turn it on, and why. Use when working near production, data, infrastructure or git history. | Yes, where the tool allows |
-| `niyamsutra-freeze` | Limit edits to one folder while debugging or doing a focused change, so nothing else is touched by accident. Lift it only by a person's decision. | Yes, where the tool allows |
+| `niyamsutra-ask-first` | Explain and use the destructive-command guard - what it blocks, what it asks about, how to turn it on, and why. Use when working near production, data, infrastructure or git history. | Yes, where the tool allows |
+| `niyamsutra-edit-scope` | Limit edits to one folder while debugging or doing a focused change, so nothing else is touched by accident. Lift it only by a person's decision. | Yes, where the tool allows |
 | `niyamsutra-guard` | Start-of-task safety check for risky work - production data, migrations, infrastructure, release. Turns on careful and a freeze, lists what must not be touched. | Yes, where the tool allows |
 | `niyamsutra-learn` | Keep what was learned - patterns, pitfalls, preferences - so the next session starts smarter. Search before a task, add after it. Secrets are refused. | Yes, where the tool allows |
 | `niyamsutra-context` | Save where you stopped (branch, changes, next step) and restore it in a fresh chat, so a long task survives a context reset. Use before ending a session or when context is nearly full. | Yes, where the tool allows |

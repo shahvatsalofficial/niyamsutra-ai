@@ -1,5 +1,5 @@
 ---
-name: niyamsutra-plan-devex-review
+name: niyamsutra-critique-devex
 description: Review the developer experience of an API, CLI, SDK or library plan - time to first success, error messages, docs, defaults, upgrade path. Writes a plan-review artifact.
 ---
 # Plan review: developer experience

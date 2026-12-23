@@ -1,5 +1,5 @@
 ---
-name: niyamsutra-plan-tune
+name: niyamsutra-question-tuning
 description: Stop asking the same taste question twice - remember the person's answer (test style, commit language) and always ask again for anything with consequences. Use before asking the person any preference question.
 ---
 # Tune the questions

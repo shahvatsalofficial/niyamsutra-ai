@@ -40,7 +40,7 @@ After the hardening change of 23 December 2026 the whole self-test was run again
 | macOS (Apple silicon) | 853 passed, 0 failed |
 | Windows Server | 853 passed, 0 failed |
 
-The package test also runs on Node 22, 24 and 26. Hosted macOS runners are sometimes unavailable and a job is then cancelled before it starts; see the [Actions page](https://github.com/shahvatsalofficial/niyamsutra-ai/actions) for the latest result of every combination.
+The package test also runs on Node 22, 24 and 26. macOS was part of the 0.1.0 run; from 0.2.0 it is not tested.
 
 ## Proof samples
 
@@ -50,4 +50,4 @@ The package test also runs on Node 22, 24 and 26. Hosted macOS runners are somet
 
 - Real vendor tools opening the experimental file layouts.
 - A live GitHub Enterprise or GitLab instance.
-- Hands-on use on macOS. The automated tests pass there, but nobody has used it by hand on a Mac.
+- macOS, from 0.2.0 on.

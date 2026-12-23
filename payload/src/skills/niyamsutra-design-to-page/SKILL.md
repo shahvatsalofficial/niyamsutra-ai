@@ -1,5 +1,5 @@
 ---
-name: niyamsutra-design-html
+name: niyamsutra-design-to-page
 description: Turn an approved mockup or variant into production HTML/CSS in the project's own stack and design tokens - semantic, accessible, responsive, with every state - and verify it in a browser at phone and desktop size.
 ---
 # Mockup to production

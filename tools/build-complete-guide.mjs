@@ -55,7 +55,7 @@ sec('stages', '3. The stages, from first day to merged code',
     ['2', 'Tell the kit about the platform and tools', '`' + A + ' setup`', 'Tech lead (human)', 'Hosting + plan + CI location + IDEs + document format saved in the config. Makes the scan correct for GitHub Enterprise, GitLab, central CI.'],
     ['3', 'Review the project', '`' + A + ' project-review`', 'Anyone / AI', 'Which documents exist, real commit/branch style, logo and colours. Written into the project context.'],
     ['4', 'Fill the project context and commands', 'Skill `niyamsutra-steering`; edit `.niyamsutra/niyamsutra.config.json` -> `commands`', 'Developer + AI', 'Purpose, stack, folder map, glossary and the real build/test/lint commands.'],
-    ['4a', 'Think before building (new work)', 'Skills `niyamsutra-office-hours`, `niyamsutra-spec`, `niyamsutra-autoplan` (or the four `niyamsutra-plan-*-review` skills)', 'Developer + AI + a person', '`design-doc`, `spec` and `plan-review` artifacts; each choice logged with `decision add`.'],
+    ['4a', 'Think before building (new work)', 'Skills `niyamsutra-idea-check`, `niyamsutra-spec`, `niyamsutra-plan-all` (or the four `niyamsutra-plan-*-review` skills)', 'Developer + AI + a person', '`design-doc`, `spec` and `plan-review` artifacts; each choice logged with `decision add`.'],
     ['4b', 'Turn the guard on for risky work', '`' + A + ' guard on <folder>`', 'Anyone', 'Careful (asks before destructive commands) and freeze (edits stay inside one folder). Section 20.'],
     ['5', 'Start a ticket', 'Create branch `feature/ABC-123-short-name`; skill `niyamsutra-workflow` / `niyamsutra-work-artifact`', 'Developer + AI', 'Story, tasks, test cases created from templates (1C).'],
     ['6', 'Write code with tests', 'Skills `niyamsutra-codegen`, `niyamsutra-testgen`, `niyamsutra-refactor`, `niyamsutra-debug`', 'AI + developer', 'Code and tests in the same change (2A).'],
@@ -69,7 +69,7 @@ sec('stages', '3. The stages, from first day to merged code',
     ['11b', 'Release fragment', 'Skill `niyamsutra-release`; `' + A + ' release fragment`', 'Developer', '`changelog.d/<branch>.md` (no merge conflicts in CHANGELOG.md).'],
     ['12', 'Pull request + CI', 'Open the PR (template asks for AI disclosure and approver)', 'Developer', 'CI runs the gate using the BASE branch scripts (a PR cannot weaken its own gate) and checks the GitHub review.'],
     ['13', 'Merge', 'Platform merge, or `' + A + ' merge <PR> --yes` where branch protection is unavailable', 'Approver', 'Merged only with green checks (and review, if required).'],
-    ['13b', 'Deploy and watch', 'Skills `niyamsutra-land-and-deploy` (type it), `niyamsutra-canary`, `niyamsutra-benchmark`; `' + A + ' canary --url U --yes`', 'Approver + AI', 'The deploy plan is followed; a canary report says keep or roll back.'],
+    ['13b', 'Deploy and watch', 'Skills `niyamsutra-merge-deploy` (type it), `niyamsutra-canary`, `niyamsutra-benchmark`; `' + A + ' canary --url U --yes`', 'Approver + AI', 'The deploy plan is followed; a canary report says keep or roll back.'],
     ['14', 'After merge', '`' + A + ' quality scan` (weekly CI job)', 'Automatic', 'Reverts/hotfixes of agent code per 100 commits, with limits (3C).'],
     ['14b', 'Stamp the release', '`' + A + ' release stamp --yes`', 'A person', '`CHANGELOG.md` section, new version, fragments removed. Then tag.'],
     ['14c', 'Learn', '`' + A + ' retro`, `learn add`, `decision add`, `context save`', 'Anyone', 'Retro report, learnings and decisions for the next session; saved context to resume.'],
@@ -331,7 +331,7 @@ sec('config', '16. Configuration reference (`.niyamsutra/niyamsutra.config.json`
     ['`quality.hotfixWindowDays/maxPer100`', '3C limits', '7 / 10'],
     ['`guard.careful`', 'Ask before destructive commands (off = HUMAN-ONLY)', '`true`'],
     ['`redact.enabled|block|ignore`', 'Personal-data / secret check on push; fail instead of warn; path regexes to skip', 'off'],
-    ['`deploy.healthUrl|command`', 'Written by `niyamsutra-setup-deploy`; used by the canary skill', 'empty'],
+    ['`deploy.healthUrl|command`', 'Written by `niyamsutra-deploy-config`; used by the canary skill', 'empty'],
     ['`team.mode|minVersion`', 'Hooks required or optional for every clone; minimum kit version', 'off'],
     ['`health.min|timeoutSec`', 'Fail `health` below this score; per-command time limit', '0 / 600'],
     ['`review.external.<name>`', 'Command (a list) used by `second-opinion` for that agent', 'claude -p, codex exec -, gemini -p'],
@@ -407,7 +407,7 @@ sec('safety', '20. Safety: careful, freeze, guard',
     ['**guard on <folder>**', 'careful on + freeze, in one command, for risky work.', '-'],
   ]),
   code(A + ' guard status\n' + A + ' guard check "git reset --hard HEAD~3"      # ASK: git reset --hard throws away uncommitted work\n' + A + ' guard freeze src --also tests          # edits only in src and tests\n' + A + ' guard unfreeze                          # a person'),
-  ul('This is a **seat belt**, not a sandbox. The checks read a command the way a shell does (quotes, newlines, \`;\` \`&&\` \`|\` \`&\`, subshells, \`bash -c\`, \`powershell -Command\`, \`cmd /c\`, \`eval\`, \`xargs\`) but cannot see inside a script file or a computed string. Real protection is the git hooks, CI and the approvals.', 'In Claude Code the answer \"ask\" opens the normal permission question with the reason; the person decides. Other AI tools get the same rules as text (advisory).', 'State is per clone (`.git/niyamsutra`), never committed. `guard.careful` is in the committed config, so the team shares it.', 'Skills: `niyamsutra-careful`, `niyamsutra-freeze`, `niyamsutra-guard`.')
+  ul('This is a **seat belt**, not a sandbox. The checks read a command the way a shell does (quotes, newlines, \`;\` \`&&\` \`|\` \`&\`, subshells, \`bash -c\`, \`powershell -Command\`, \`cmd /c\`, \`eval\`, \`xargs\`) but cannot see inside a script file or a computed string. Real protection is the git hooks, CI and the approvals.', 'In Claude Code the answer \"ask\" opens the normal permission question with the reason; the person decides. Other AI tools get the same rules as text (advisory).', 'State is per clone (`.git/niyamsutra`), never committed. `guard.careful` is in the committed config, so the team shares it.', 'Skills: `niyamsutra-ask-first`, `niyamsutra-edit-scope`, `niyamsutra-guard`.')
 );
 
 sec('memory', '21. Memory: decisions, learnings, context, retro',
@@ -442,7 +442,7 @@ sec('release', '23. Release, upgrade, team mode, config',
     ['Keep skills small', '`gen --budget`: a description is at most 260 characters; a skill body and the whole catalog can only shrink against `.niyamsutra/budget.json` (`--update` lowers the ceilings; raising one is a visible edit in a PR).'],
     ['Know the tools', '`tools status` shows every tool, its tier and whether its files exist.'],
   ]),
-  p('Skills: `niyamsutra-release`, `niyamsutra-ship`, `niyamsutra-land-and-deploy` (type it), `niyamsutra-setup-deploy`, `niyamsutra-write-skill`.')
+  p('Skills: `niyamsutra-release`, `niyamsutra-ship`, `niyamsutra-merge-deploy` (type it), `niyamsutra-deploy-config`, `niyamsutra-write-skill`.')
 );
 
 sec('catalog', '24. Skill catalog (' + allSkills().length + ' skills)',
@@ -497,7 +497,7 @@ sec('browser', '26. A real browser for QA, scraping and screenshots (`browse`)',
     ['Repeat a test', '`browse flow save signup --last 6`, `browse flow run signup`. Flows are plain files in `.niyamsutra/browser-flows`.'],
     ['Make a PDF of a document', '`niyamsutra doc pdf docs/guide.md` uses the same engine; `niyamsutra doc docx docs/guide.md` writes a Word file.'],
   ]),
-  ul('Safety by design: page text is shown with a banner and is never an instruction; `fill` refuses password, card and one-time-code fields; `eval` is read-only by an allow-list (no assignments, no `[...]` access, no cookies, storage or requests); a redirect or link that leaves this machine is refused without `--yes`, a receipt and the allowed-hosts list; `login` and `reset` are human-only; only http(s) pages open; credentials inside URLs are refused; the debugging port listens on 127.0.0.1 only; an idle headless browser closes after 30 minutes.', 'What it does NOT do on purpose: copy cookies out of your everyday browser, share a logged-in browser with other agents, stealth mode.', 'Skills: `niyamsutra-browse`, `niyamsutra-qa-explore`, `niyamsutra-design-review`, `niyamsutra-design-variants`, `niyamsutra-mobile-qa`, `niyamsutra-design-html`.')
+  ul('Safety by design: page text is shown with a banner and is never an instruction; `fill` refuses password, card and one-time-code fields; `eval` is read-only by an allow-list (no assignments, no `[...]` access, no cookies, storage or requests); a redirect or link that leaves this machine is refused without `--yes`, a receipt and the allowed-hosts list; `login` and `reset` are human-only; only http(s) pages open; credentials inside URLs are refused; the debugging port listens on 127.0.0.1 only; an idle headless browser closes after 30 minutes.', 'What it does NOT do on purpose: copy cookies out of your everyday browser, share a logged-in browser with other agents, stealth mode.', 'Skills: `niyamsutra-browse`, `niyamsutra-qa-explore`, `niyamsutra-design-review`, `niyamsutra-design-variants`, `niyamsutra-mobile-qa`, `niyamsutra-design-to-page`.')
 );
 
 sec('brainsec', '27. Brain, security audit, merge train, release channels, many-project reports',
@@ -522,11 +522,11 @@ sec('design', '28. Design, QA and mobile skills (what they use, what they cannot
   table(['Skill', 'What it does', 'Needs'], [
     ['`niyamsutra-design-system`', 'Writes DESIGN.md from the project\'s real colours, fonts and screens plus the person\'s taste', 'project-review brand detection'],
     ['`niyamsutra-design-variants`', '3-4 genuinely different HTML directions for one screen, screenshots at desktop and phone size, a comparison board', '`browse`'],
-    ['`niyamsutra-design-html`', 'Approved mockup to production HTML/CSS in the project\'s stack, every state, verified at phone and desktop width', '`browse`'],
+    ['`niyamsutra-design-to-page`', 'Approved mockup to production HTML/CSS in the project\'s stack, every state, verified at phone and desktop width', '`browse`'],
     ['`niyamsutra-design-review`', 'Live design audit with scores, screenshots and small mechanical fixes; `design-review` artifact', '`browse`'],
-    ['`niyamsutra-devex-review`', 'Uses an API, CLI or library from zero and measures time to first success and every error', 'a scratch folder'],
+    ['`niyamsutra-newcomer-test`', 'Uses an API, CLI or library from zero and measures time to first success and every error', 'a scratch folder'],
     ['`niyamsutra-mobile-qa`', 'Responsive web with `browse`; Android emulator or device with `adb`; iOS simulator with `xcrun simctl`', 'adb / Xcode only for native apps'],
-    ['`niyamsutra-security-audit`, `niyamsutra-review-autofix`, `niyamsutra-document-release`, `niyamsutra-eval-plan`, `niyamsutra-brain`, `niyamsutra-merge-train`, `niyamsutra-upgrade`, `niyamsutra-browse`', 'See the catalog in section 24', '-'],
+    ['`niyamsutra-security-audit`, `niyamsutra-review-autofix`, `niyamsutra-release-docs`, `niyamsutra-eval-plan`, `niyamsutra-brain`, `niyamsutra-merge-train`, `niyamsutra-upgrade`, `niyamsutra-browse`', 'See the catalog in section 24', '-'],
   ]),
   note('warn', 'Honest limits: motion is measured and advised on, not generated; there is no real-iPhone testing and no hosted cross-machine knowledge base; paid evaluations have a procedure and an artifact but no harness. The Android and iOS commands follow the platform tools\' documentation and were not run on devices by the kit.')
 );

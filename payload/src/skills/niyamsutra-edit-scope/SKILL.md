@@ -1,8 +1,8 @@
 ---
-name: niyamsutra-freeze
+name: niyamsutra-edit-scope
 description: Limit edits to one folder while debugging or doing a focused change, so nothing else is touched by accident. Lift it only by a person's decision.
 ---
-# Freeze
+# Edit scope
 
 1. Decide the smallest folder that holds the work. Say it to the person.
 2. `node .niyamsutra/scripts/niyamsutra.mjs guard freeze <folder>` (add `--also path1,path2` for a test folder or a config file you must touch).

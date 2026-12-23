@@ -6,7 +6,7 @@
 - Several tool layouts are marked experimental: they follow vendor documentation and were not opened in the real tool.
 - The scan cannot judge the quality of tests, documents or reviews.
 - GitLab, Azure and Bitbucket detection is weaker than GitHub detection.
-- The browser engine was used by hand on Windows with Chrome and Edge. macOS and Linux are covered only by CI.
+- The browser engine was used by hand on Windows with Chrome and Edge. Linux is covered only by CI. macOS is not tested.
 - Word output was read back by a program, not opened in Microsoft Word.
 - The merge queue was tested with a fake `gh`.
 - `brain` finds by words, not by meaning embeddings.

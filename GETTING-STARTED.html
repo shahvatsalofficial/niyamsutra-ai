@@ -20,7 +20,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px;display
 details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}summary{cursor:pointer;font-weight:600}
 </style></head><body><main>
 <h1>NiyamSutra Getting Started</h1>
-<p class="mut">Kit version 0.1.0 · <a href="NiyamSutra-Developer-Guide.html">full manual</a> · <a href="COMPLETE-GUIDE.html">complete guide</a> · <a href="AUDIT-REPORT-v0.1.0.html">audit report</a> · check your version: <code>node .niyamsutra/scripts/niyamsutra.mjs version</code></p>
+<p class="mut">Kit version 0.1.0 · <a href="NiyamSutra-Developer-Guide.html">full manual</a> · <a href="COMPLETE-GUIDE.html">complete guide</a> · <a href="AUDIT-REPORT-v0.2.0.html">audit report</a> · check your version: <code>node .niyamsutra/scripts/niyamsutra.mjs version</code></p>
 <p class="lead">From zero to your first report in about 20 minutes. No experience with the kit needed. Every step has the exact command and what you should see.</p>
 <nav><a href="#need">1. What you need</a><a href="#path">2. Pick a path</a><a href="#install">3. Install</a><a href="#oneclick">3a. One click</a><a href="#setup">4. Set up</a><a href="#report">5. Make the report</a><a href="#scan">6. Scan maturity</a><a href="#oneshot">6b. Scan without installing</a><a href="#daily">7. Daily use</a><a href="#prompts">8. Prompts per tool</a><a href="#platforms">8b. Agent platforms</a><a href="#new16">8c. Safety and memory</a><a href="#new17">8d. Browser and brain</a><a href="#fix">9. If it breaks</a><a href="#cheat">10. Cheat sheet</a></nav>
 
@@ -252,7 +252,7 @@ node scan.mjs /path/to/all-projects --out /path/to/reports --depth 3 --min-level
 <tr><td>Merge several PRs in order</td><td><code>queue add 12</code> &middot; <code>queue add 15</code> &middot; <code>queue run</code> (you: <code>queue run --yes</code>)</td></tr>
 <tr><td>Stable or newest kit</td><td><code>upgrade --git &lt;url&gt; --channel stable --check --yes</code></td></tr>
 <tr><td>Weekly look at every project</td><td><code>retro --folder D:\work</code> &middot; <code>health --folder D:\work</code></td></tr></table>
-<p>Skills for this: <code>niyamsutra-browse</code>, <code>niyamsutra-design-system</code>, <code>niyamsutra-design-variants</code>, <code>niyamsutra-design-review</code>, <code>niyamsutra-design-html</code>, <code>niyamsutra-devex-review</code>, <code>niyamsutra-mobile-qa</code>, <code>niyamsutra-security-audit</code>, <code>niyamsutra-brain</code>, <code>niyamsutra-merge-train</code>, <code>niyamsutra-upgrade</code>, <code>niyamsutra-eval-plan</code>, <code>niyamsutra-review-autofix</code>, <code>niyamsutra-document-release</code>.</p>
+<p>Skills for this: <code>niyamsutra-browse</code>, <code>niyamsutra-design-system</code>, <code>niyamsutra-design-variants</code>, <code>niyamsutra-design-review</code>, <code>niyamsutra-design-to-page</code>, <code>niyamsutra-newcomer-test</code>, <code>niyamsutra-mobile-qa</code>, <code>niyamsutra-security-audit</code>, <code>niyamsutra-brain</code>, <code>niyamsutra-merge-train</code>, <code>niyamsutra-upgrade</code>, <code>niyamsutra-eval-plan</code>, <code>niyamsutra-review-autofix</code>, <code>niyamsutra-release-docs</code>.</p>
 
 <h2 id="new16">8c. Safety, memory, planning, shipping</h2>
 <p>Run all commands as <code>node .niyamsutra/scripts/niyamsutra.mjs &lt;command&gt;</code>. Skills (48 now) are called in your tool as shown in the tool tabs above; the full list with one line each is in the Complete Guide, section 24.</p>
@@ -261,12 +261,12 @@ node scan.mjs /path/to/all-projects --out /path/to/reports --depth 3 --min-level
 <tr><td>Record why we chose something</td><td><code>decision add --title ".." --why ".."</code></td><td><code>niyamsutra-decision</code></td></tr>
 <tr><td>Keep a trap or pattern for next time</td><td><code>learn add --type pitfall --text ".."</code> &middot; <code>learn search words</code></td><td><code>niyamsutra-learn</code></td></tr>
 <tr><td>Continue in a new chat</td><td><code>context save --note ".."</code> &middot; <code>context restore</code></td><td><code>niyamsutra-context</code></td></tr>
-<tr><td>Plan new work</td><td>-</td><td><code>niyamsutra-office-hours</code> &rarr; <code>niyamsutra-spec</code> &rarr; <code>niyamsutra-autoplan</code></td></tr>
+<tr><td>Plan new work</td><td>-</td><td><code>niyamsutra-idea-check</code> &rarr; <code>niyamsutra-spec</code> &rarr; <code>niyamsutra-plan-all</code></td></tr>
 <tr><td>Check quality</td><td><code>health</code> &middot; <code>gate</code></td><td><code>niyamsutra-verify</code>, <code>niyamsutra-test-audit</code>, <code>niyamsutra-qa-explore</code></td></tr>
 <tr><td>Another agent reviews my diff</td><td><code>second-opinion --with codex</code> (add <code>--yes</code> to send)</td><td><code>niyamsutra-second-opinion</code></td></tr>
 <tr><td>See what the kit sent out; find personal data</td><td><code>egress list</code> &middot; <code>redact</code></td><td>-</td></tr>
 <tr><td>Release notes without conflicts</td><td><code>release fragment</code> &middot; <code>release plan</code> &middot; <code>release stamp</code> (you)</td><td><code>niyamsutra-release</code></td></tr>
-<tr><td>Ship, deploy, watch</td><td><code>canary --url U --yes</code> &middot; <code>benchmark --url U --save|--compare</code></td><td><code>niyamsutra-ship</code>, <code>niyamsutra-land-and-deploy</code>, <code>niyamsutra-canary</code></td></tr>
+<tr><td>Ship, deploy, watch</td><td><code>canary --url U --yes</code> &middot; <code>benchmark --url U --save|--compare</code></td><td><code>niyamsutra-ship</code>, <code>niyamsutra-merge-deploy</code>, <code>niyamsutra-canary</code></td></tr>
 <tr><td>Upgrade the kit</td><td><code>upgrade --kit &lt;kit folder&gt; --check</code>, then <code>--yes</code></td><td>-</td></tr>
 <tr><td>Weekly look back</td><td><code>retro --days 7</code></td><td><code>niyamsutra-retro</code></td></tr></table>
 <p>Commands marked <b>(you)</b> are for a person only: an AI agent is refused.</p>
@@ -377,9 +377,9 @@ node .niyamsutra/scripts/niyamsutra.mjs merge &lt;PR&gt; --yes             # Git
     ['Make the gate report', null, 'Run: node .niyamsutra/scripts/niyamsutra.mjs gate. Fix every FAIL at the cause. Then commit .niyamsutra/reports and run: node .niyamsutra/scripts/niyamsutra.mjs report --verify. Tell me the result.'],
     ['Scan the project maturity', null, 'Run: node .niyamsutra/scripts/niyamsutra.mjs maturity --no-gh. Read .niyamsutra/reports/niyamsutra-maturity.json. Tell me the level reached, the top 5 actions in plain words, and what is already COMPLETED. Do not change anything yet.'],
     ['Do the top maturity actions', null, 'Read .niyamsutra/reports/niyamsutra-maturity.json. Take the first 3 items in "next". For each one, use the matching niyamsutra skill, make the change, then run maturity again and show me what turned COMPLETED.'],
-    ['Think before building (new idea)', 'niyamsutra-office-hours', '{S}. My idea: <describe>. Ask me one question at a time. Do not write code. At the end write the design-doc artifact.'],
+    ['Think before building (new idea)', 'niyamsutra-idea-check', '{S}. My idea: <describe>. Ask me one question at a time. Do not write code. At the end write the design-doc artifact.'],
     ['Write the spec', 'niyamsutra-spec', '{S} for <feature>. Read the code first, ask only what the code cannot tell you (with your default for each), then write the spec artifact with numbered acceptance criteria and a test plan.'],
-    ['All planning reviews in one go', 'niyamsutra-autoplan', '{S} on the approved spec. Ask me only the decisions that are really mine, with your recommendation. Log each answer with niyamsutra decision add.'],
+    ['All planning reviews in one go', 'niyamsutra-plan-all', '{S} on the approved spec. Ask me only the decisions that are really mine, with your recommendation. Log each answer with niyamsutra decision add.'],
     ['Verify until green', 'niyamsutra-verify', '{S}. Run the project build, type check, lint and tests. Fix causes, never weaken a check. Stop after 3 failed attempts on the same failure.'],
     ['QA the running app', 'niyamsutra-qa-explore', '{S} on <url or command> with the test account <name>. Use the browser or HTTP tool you have, say which. Reproduce each bug twice, write a failing test, fix, re-check. Fill the qa-report including Not tested.'],
     ['Be careful near production', 'niyamsutra-guard', '{S}. Risk: <one line>. Turn on careful, freeze the folder <path>, show me the plan with the rollback BEFORE any command that changes data.'],

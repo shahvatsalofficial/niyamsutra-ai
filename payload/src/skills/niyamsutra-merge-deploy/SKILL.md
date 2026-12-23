@@ -1,11 +1,11 @@
 ---
-name: niyamsutra-land-and-deploy
+name: niyamsutra-merge-deploy
 description: After a person approved the PR - merge through the gatekeeper, wait for CI, deploy using the deploy plan, verify health and watch with a canary. Run only when the person types it.
 manual: true
 ---
-# Land and deploy
+# Merge and deploy
 
-Preconditions (check, do not assume): PR approved by a named human, gate PASSED, CI green, a `deploy-plan` artifact exists (else run `niyamsutra-setup-deploy` first).
+Preconditions (check, do not assume): PR approved by a named human, gate PASSED, CI green, a `deploy-plan` artifact exists (else run `niyamsutra-deploy-config` first).
 
 1. Show the person the summary: PR, version (`niyamsutra release plan`), deploy target, rollback. Ask for an explicit "go".
 2. Merge with the gatekeeper: `node .niyamsutra/scripts/niyamsutra.mjs merge <PR>` (dry run), then with `--yes`. Never `--admin`, never force.
