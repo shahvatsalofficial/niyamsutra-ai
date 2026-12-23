@@ -1033,7 +1033,15 @@ Measured on Windows 11 with Node 24.15, on 22 December 2026.
 
 The self-test was run file by file after one outdated test was corrected, and the counts were added up. Coverage is V8 coverage of `payload/scripts`, `install.mjs`, `scan.mjs`, `projects.mjs` and `one-click.mjs`, merged from the processes the tests start. It does not include `bin/` (driven by the package test) or the build tools in `tools/`.
 
-CI results for other systems and Node versions are on the [Actions page](https://github.com/shahvatsalofficial/niyamsutra-ai/actions).
+### In CI
+
+| Runner | Full self-test on Node 24 |
+|---|---|
+| Ubuntu | 853 passed, 0 failed |
+| macOS (Apple silicon) | 853 passed, 0 failed |
+| Windows Server | 853 passed, 0 failed |
+
+The package test also runs on Node 22, 24 and 26. Hosted macOS runners are sometimes unavailable and a job is then cancelled before it starts; see the [Actions page](https://github.com/shahvatsalofficial/niyamsutra-ai/actions) for the latest result of every combination.
 
 ## Proof samples
 
@@ -1043,7 +1051,7 @@ CI results for other systems and Node versions are on the [Actions page](https:/
 
 - Real vendor tools opening the experimental file layouts.
 - A live GitHub Enterprise or GitLab instance.
-- Hands-on use on macOS. Only CI covers it; check the latest run for its result.
+- Hands-on use on macOS. The automated tests pass there, but nobody has used it by hand on a Mac.
 
 ---
 
