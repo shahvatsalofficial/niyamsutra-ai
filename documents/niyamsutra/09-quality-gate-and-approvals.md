@@ -1,5 +1,9 @@
 # Quality gate and approvals
 
+## In one picture
+
+![The journey of one change from request to merge](../img/journey.svg)
+
 ## Run it
 
 ```bash
@@ -36,6 +40,8 @@ npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md
 - Refused inside an AI agent shell.
 - Refused for names that look like an AI.
 - Tied to the exact content. Edit the code and the approval is stale.
+
+![An approval goes stale when the code changes](../img/approval.svg)
 
 A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.
 

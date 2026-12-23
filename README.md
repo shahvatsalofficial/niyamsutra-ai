@@ -20,6 +20,12 @@ npx niyamsutra gate                          # the same checks CI will run
 
 Needs Node.js 22 or newer and git. No dependencies, no server, no account, no telemetry.
 
+## See it
+
+![The journey of one change from request to merge](documents/img/journey.svg)
+
+Eight everyday moments, explained: [Real-world scenarios](documents/niyamsutra/17-scenarios.md).
+
 ## Why
 
 AI tools write code faster than teams can check it. Each one reads its own rule file. Tests get skipped, secrets slip in, review comments are ignored and nobody can say who accepted the change. A rules file only asks. NiyamSutra also checks.
@@ -52,13 +58,7 @@ All samples are captured from real runs by `node tools/build-samples.mjs`.
 
 ## How it works
 
-```mermaid
-flowchart LR
-  R[Rules and skills] --> T[Your AI tools]
-  T --> H[git hooks]
-  H --> C[CI gate]
-  C --> P[Named approval and merge]
-```
+![One source of rules becomes files for every tool](documents/img/one-source.svg)
 
 | Level | Item | Delivered by |
 |---|---|---|

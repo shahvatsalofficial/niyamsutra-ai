@@ -12,18 +12,7 @@
 
 ## A normal ticket
 
-```mermaid
-flowchart TD
-  A[Create branch] --> B[Story and test cases]
-  B --> C[Design]
-  C --> D[Code and tests]
-  D --> E[AI review and dispositions]
-  E --> F[Gate]
-  F --> G[Named human approval]
-  G --> H[Commit report and push]
-  H --> I[CI runs the gate again]
-  I --> J[Merge]
-```
+![Who does what on one ticket](../img/ticket.svg)
 
 | Step | In your AI tool | In a terminal |
 |---|---|---|
@@ -34,6 +23,14 @@ flowchart TD
 | Check | `niyamsutra-verify` | `gate`, `health`, `security` |
 | Approve | | `approve code --reviewer "Full Name"` |
 | Release note | `niyamsutra-release` | `release fragment` |
+
+## Which skill when
+
+The kit ships skills for every stage of work, not only coding.
+
+![Skills by stage of work](../img/skills.svg)
+
+The full list is in [Skills, roles and templates](12-skills-and-roles.md).
 
 ## Common jobs
 

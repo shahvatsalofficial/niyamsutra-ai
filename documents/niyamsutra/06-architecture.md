@@ -12,26 +12,11 @@
 
 ## Context
 
-```mermaid
-flowchart LR
-  Dev[Developer] --> Tool[AI coding tool]
-  Tool --> Kit[NiyamSutra in the project]
-  Kit --> Git[git hooks]
-  Git --> CI[CI gate]
-  CI --> Host[Hosting platform rules]
-```
+![The journey of one change from request to merge](../img/journey.svg)
 
 ## Building blocks
 
-```mermaid
-flowchart TD
-  Src[Rules, skills, roles, templates] --> Gen[gen: per-tool files]
-  Cfg[niyamsutra.config.json] --> Gen
-  Cfg --> Gate[gate: checks]
-  Gate --> Led[Append-only ledgers]
-  Gate --> Rep[HTML and JSON reports]
-  Scan[maturity: read-only scan] --> Rep
-```
+![One source of rules becomes files for every tool](../img/one-source.svg)
 
 | Block | Module | Responsibility |
 |---|---|---|
@@ -46,13 +31,7 @@ flowchart TD
 
 ## Enforcement layers
 
-```mermaid
-flowchart TD
-  L1[1. Written rules the AI reads] --> L2[2. Tool hooks where the tool supports them]
-  L2 --> L3[3. git hooks on the machine]
-  L3 --> L4[4. CI gate on the pull request]
-  L4 --> L5[5. Platform branch protection and required reviews]
-```
+![Five layers of protection](../img/layers.svg)
 
 Each layer catches what the one above missed. Layers 1 to 3 can be skipped by a determined person. Layers 4 and 5 are the real controls.
 

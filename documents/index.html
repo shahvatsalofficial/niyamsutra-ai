@@ -16,6 +16,7 @@
 <meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"NiyamSutra AI","alternateName":"niyamsutra","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"0.1.0","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/","downloadUrl":"https://www.npmjs.com/package/niyamsutra","codeRepository":"https://github.com/shahvatsalofficial/niyamsutra-ai","license":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Vatsal Shah","url":"https://shahvatsal.com"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is NiyamSutra AI?","acceptedAnswer":{"@type":"Answer","text":"A free, open-source agentic SDLC governance kit. It gives AI coding tools one set of rules and skills, checks changes with one gate on laptops and in CI, records named human approvals and writes evidence reports."}},{"@type":"Question","name":"Which AI coding tools does it work with?","acceptedAnswer":{"@type":"Answer","text":"23 built in, including Claude Code, Cursor, GitHub Copilot, Codex and other AGENTS.md tools, Gemini CLI, Kiro, Windsurf, Cline and Aider. Support levels differ; some layouts are experimental."}},{"@type":"Question","name":"Does it send my code anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. There is no telemetry, account or server. Data leaves your machine only through commands you run with an explicit yes."}},{"@type":"Question","name":"What does it need?","acceptedAnswer":{"@type":"Answer","text":"Node.js 22 or newer and git. It has no npm dependencies."}},{"@type":"Question","name":"Does it certify that my software is secure?","acceptedAnswer":{"@type":"Answer","text":"No. It is not a certification or a security audit. It enforces the checks you configure and records who accepted the result."}}]}]}</script>
 </head>
 <body>
@@ -25,10 +26,12 @@
 <nav aria-label="Main"><ul>
 <li><a href="niyamsutra/html/00-start-here.html">Docs</a></li>
 <li><a href="niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="samples/index.html">Proof</a></li>
 <li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
 </ul></nav>
+<button class="theme" type="button" onclick="const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}">Light / dark</button>
 </div></header>
 <main id="main" class="wrap">
 <section class="hero">
@@ -58,8 +61,25 @@ GATE FAILED: 1 check(s). No bypass: fix them.</code></pre>
 <li><strong>Find out where you stand</strong><span>A read-only maturity scan, three levels, concrete next steps. No install needed.</span></li>
 </ul>
 
+<h2 id="journey">What happens to one change</h2>
+<p>You keep working the way you do today. The checkpoints sit between your AI tool and your main branch.</p>
+<figure tabindex="0"><a href="img/journey.svg"><img src="img/journey.svg" alt="The journey of one change from request to merge" loading="lazy"></a></figure>
+
+<h2 id="source">Write a rule once</h2>
+<figure tabindex="0"><a href="img/one-source.svg"><img src="img/one-source.svg" alt="One source of rules becomes files for every tool" loading="lazy"></a></figure>
+
+<h2 id="stories">Sound familiar?</h2>
+<ul class="rows">
+<li><strong><a href="niyamsutra/html/17-scenarios.html#friday-evening-no-test">Friday evening, no test</a></strong><span>The gate fails in seconds, not in production on Monday.</span></li>
+<li><strong><a href="niyamsutra/html/17-scenarios.html#a-token-slips-into-a-file">A token slips into a file</a></strong><span>The secret scan names the file and line.</span></li>
+<li><strong><a href="niyamsutra/html/17-scenarios.html#the-agent-tries-to-approve-its-own-work">The agent approves itself</a></strong><span>Refused. Only a person can approve.</span></li>
+<li><strong><a href="niyamsutra/html/17-scenarios.html#one-small-change-after-approval">One line changes after approval</a></strong><span>The approval goes stale.</span></li>
+</ul>
+
 <h2 id="how">Three levels, adopted at your pace</h2>
-<ol class="flow" aria-label="Adoption levels"><li><strong>Standardise.</strong> Same rules, prompts and templates.</li><li><strong>Enforce.</strong> Tests with code, CI gate, dispositioned findings.</li><li><strong>Agent-led with approval.</strong> Agents produce, a named person accepts.</li></ol>
+<figure tabindex="0"><a href="img/levels.svg"><img src="img/levels.svg" alt="Three maturity levels climbing like stairs" loading="lazy"></a></figure>
+<h3>Before and right after install, on the demo project</h3>
+<figure tabindex="0"><a href="img/maturity.svg"><img src="img/maturity.svg" alt="Maturity before and after install" loading="lazy"></a></figure>
 
 <h2 id="tools">Works with the tools you already use</h2>
 <ul class="chips"><li>Claude Code</li><li>Cursor</li><li>Kiro</li><li>Antigravity / Gemini CLI</li><li>GitHub Copilot</li><li>Windsurf</li><li>Cline</li><li>Roo Code</li><li>Continue</li><li>Amazon Q Developer</li><li>Augment</li><li>Trae</li><li>JetBrains Junie</li><li>Zed</li><li>Aider</li><li>Grok Build (xAI)</li><li>OpenCode</li><li>Gemini CLI</li><li>Goose</li><li>Kiro Crew</li><li>CrewAI (YAML)</li><li>Factory Droid</li><li>Codex / Jules / Devin / other AGENTS.md tools</li></ul>

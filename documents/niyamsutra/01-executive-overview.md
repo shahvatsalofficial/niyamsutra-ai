@@ -1,5 +1,14 @@
 # Executive overview
 
+## The short answer
+
+| Question | Answer |
+|---|---|
+| What is it? | Rules, checks and approvals around AI coding tools, kept inside your repository |
+| What does it cost? | No licence fee, no server, no account |
+| How long to try? | One command, read-only |
+| What is the main risk? | A young project: first public release, reviews so far were AI-assisted |
+
 ## The problem
 
 AI coding tools write code quickly. Without shared rules the same speed produces untested changes, leaked secrets, reviews nobody acted on and no record of who accepted the result. Teams also use several tools at once, and each one reads a different rule file.
@@ -18,11 +27,19 @@ It adds one folder, `.niyamsutra/`, to a project, plus git hooks, optional CI wo
 
 ## Three levels of maturity
 
+![Three maturity levels climbing like stairs](../img/levels.svg)
+
 | Level | Meaning | Examples |
 |---|---|---|
 | 1. Standardise | Everyone follows the same rules, prompts and templates | Written constitution, skill library, work artifacts |
 | 2. Enforce | Machines check what can be checked | Tests with code, CI gate, dispositioned review findings |
 | 3. Agent-led with human approval | Agents produce, people decide | Named approvals, quality tracked after merge |
+
+## What a scan shows
+
+The demo project, before and right after install. Real numbers from [the samples](../samples/README.md).
+
+![Maturity before and after install](../img/maturity.svg)
 
 ## Cost and effort
 

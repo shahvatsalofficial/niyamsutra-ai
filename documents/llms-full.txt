@@ -7,39 +7,38 @@ It is not a certification, not a sandbox and not a third-party security audit.
 
 # Start here
 
-NiyamSutra AI is an agentic SDLC governance kit. It puts the same rules, skills, checks and human approvals into every AI coding tool a team uses, and keeps evidence of what happened.
+NiyamSutra AI puts **one rulebook, one quality gate and one human approval step** around the AI coding tools your team already uses.
 
 *Niyam* means rule. *Sutra* means thread: one thread of rules through every tool.
+
+![The journey of one change from request to merge](../img/journey.svg)
+
+## Three ideas, and you know the whole product
+
+| Idea | In plain words |
+|---|---|
+| Same rules everywhere | Write a rule once. Every AI tool gets it in its own format |
+| Check, do not just ask | A gate fails when tests are missing or a secret slips in, on your laptop and in CI |
+| People decide | A named person approves the exact code. Change the code and the approval is gone |
+
+## Try it in one minute
+
+```bash
+npx niyamsutra scan
+```
+
+Nothing is installed. You get a report of where your project stands. See it happen in [real-world scenarios](17-scenarios.md).
 
 ## Pick your path
 
 | You are | Read in this order |
 |---|---|
-| A manager or lead | [Executive overview](01-executive-overview.md), [Limits and honest status](16-limits-and-glossary.md) |
+| A manager or lead | [Executive overview](01-executive-overview.md), [Real-world scenarios](17-scenarios.md), [Limits and honest status](16-limits-and-glossary.md) |
 | A developer, first day | [Quick start](02-quick-start.md), [How to use it](03-how-to-use.md), [Troubleshooting and FAQ](15-troubleshooting-faq.md) |
 | A business analyst or tester | [Functional specification](04-functional-specification.md), [Skills and roles](12-skills-and-roles.md) |
 | An architect | [Architecture](06-architecture.md), [Technical reference](05-technical-reference.md) |
 | A security reviewer | [Security and privacy](10-security-and-privacy.md), [Gate and approvals](09-quality-gate-and-approvals.md), [Testing and proof](14-testing-and-proof.md) |
 | A platform or DevOps engineer | [CI/CD and releases](13-ci-cd-and-releases.md), [Configuration](08-configuration.md) |
-
-## All chapters
-
-1. [Executive overview](01-executive-overview.md)
-2. [Quick start](02-quick-start.md)
-3. [How to use it](03-how-to-use.md)
-4. [Functional specification](04-functional-specification.md)
-5. [Technical reference](05-technical-reference.md)
-6. [Architecture](06-architecture.md)
-7. [Command reference](07-cli-reference.md)
-8. [Configuration](08-configuration.md)
-9. [Quality gate and approvals](09-quality-gate-and-approvals.md)
-10. [Security and privacy](10-security-and-privacy.md)
-11. [AI tools and compatibility](11-ai-tools.md)
-12. [Skills, roles and templates](12-skills-and-roles.md)
-13. [CI/CD and releases](13-ci-cd-and-releases.md)
-14. [Testing and proof](14-testing-and-proof.md)
-15. [Troubleshooting and FAQ](15-troubleshooting-faq.md)
-16. [Limits, roadmap and glossary](16-limits-and-glossary.md)
 
 ## The sixty-second version
 
@@ -54,6 +53,15 @@ Requirements: Node.js 22 or newer and git. No packages are installed with it.
 ---
 
 # Executive overview
+
+## The short answer
+
+| Question | Answer |
+|---|---|
+| What is it? | Rules, checks and approvals around AI coding tools, kept inside your repository |
+| What does it cost? | No licence fee, no server, no account |
+| How long to try? | One command, read-only |
+| What is the main risk? | A young project: first public release, reviews so far were AI-assisted |
 
 ## The problem
 
@@ -73,11 +81,19 @@ It adds one folder, `.niyamsutra/`, to a project, plus git hooks, optional CI wo
 
 ## Three levels of maturity
 
+![Three maturity levels climbing like stairs](../img/levels.svg)
+
 | Level | Meaning | Examples |
 |---|---|---|
 | 1. Standardise | Everyone follows the same rules, prompts and templates | Written constitution, skill library, work artifacts |
 | 2. Enforce | Machines check what can be checked | Tests with code, CI gate, dispositioned review findings |
 | 3. Agent-led with human approval | Agents produce, people decide | Named approvals, quality tracked after merge |
+
+## What a scan shows
+
+The demo project, before and right after install. Real numbers from [the samples](../samples/README.md).
+
+![Maturity before and after install](../img/maturity.svg)
 
 ## Cost and effort
 
@@ -108,6 +124,16 @@ State these openly to anyone deciding:
 ---
 
 # Quick start
+
+## The path
+
+| Step | Command | Time | Changes your project? |
+|---|---|---|---|
+| 1. Look | `npx niyamsutra scan` | about a minute | Only writes a report |
+| 2. Install | `npx niyamsutra init` | a minute or two | Adds the kit folder, hooks, rule files |
+| 3. Fit it to you | `setup`, `project-review` | a few minutes | Edits configuration |
+| 4. Work | your AI tool | your ticket | Your code |
+| 5. Check and ship | `gate`, `approve`, `git push` | seconds, plus your tests | Adds a report |
 
 ## Before you begin
 
@@ -174,6 +200,8 @@ git push
 
 The pre-push hook refuses a push without a fresh, passing report.
 
+**You know it works when** the gate prints `GATE PASSED` and the push goes through. If it prints `FAIL`, the line says what to fix; see [real-world scenarios](17-scenarios.md).
+
 ## Without npm
 
 Download the source from GitHub, then run `install.cmd <project>` on Windows or `./install.sh <project>` on macOS and Linux. Release downloads also include a `ready` archive: folders you can copy straight into a project.
@@ -181,6 +209,147 @@ Download the source from GitHub, then run `install.cmd <project>` on Windows or 
 ## Remove it
 
 Delete `.niyamsutra/`, `.githooks/`, the rule files the installer added and the `niyamsutra` workflow files, then run `git config --unset core.hooksPath`. `.niyamsutra/.kit-manifest.json` lists what was written; read it before deleting the folder.
+
+---
+
+# Real-world scenarios
+
+Eight moments every team using AI coding tools meets. The people are made up to make the story easy to follow. The command output is shortened from [real runs on a demo project](../samples/README.md).
+
+| You are worried about | Go to |
+|---|---|
+| Untested code | [Friday evening, no test](#friday-evening-no-test) |
+| Leaked keys | [A token slips into a file](#a-token-slips-into-a-file) |
+| AI approving itself | [The agent tries to approve its own work](#the-agent-tries-to-approve-its-own-work) |
+| Lost work | [A force push at midnight](#a-force-push-at-midnight) |
+| Late edits | [One small change after approval](#one-small-change-after-approval) |
+| Mixed tools | [Three developers, three AI tools](#three-developers-three-ai-tools) |
+| Audits | [Who approved this?](#who-approved-this) |
+| Not knowing where to start | [The manager asks: are we ready?](#the-manager-asks-are-we-ready) |
+
+## Friday evening, no test
+
+**Situation.** Ravi asks the AI tool for a discount rule. The code looks right. It is late, so there is no test.
+
+**What happens.** Ravi runs the gate, or the pre-push hook refuses to push without a passing report.
+
+```text
+[PASS] 2B Secret & credential scan - no secrets in added lines
+[FAIL] 2A Tests ship with implementation - 1 source file(s) changed with NO test file in the same PR: src/discount.js
+GATE FAILED: 1 check(s). No bypass: fix them.
+```
+
+**What Ravi does.** Asks the same tool for a test, runs the gate again.
+
+```text
+[PASS] 2A Tests ship with implementation - 1 source / 1 test file(s)
+[PASS] 2B Automated tests - ok
+GATE PASSED
+```
+
+**Why it matters.** The failure arrives in seconds on Ravi's machine, not in production on Monday.
+
+## A token slips into a file
+
+**Situation.** Meera pastes a GitHub token into `src/config.js` to try something quickly and forgets it.
+
+**What happens.**
+
+```text
+[FAIL] 2B Secret & credential scan - src/config.js:1 GitHub token
+GATE FAILED: 1 check(s). No bypass: fix them.
+```
+
+**What Meera does.** Removes the line, reads the token from an environment variable, and **rotates the token**: once written to disk or history, treat it as leaked.
+
+**Limit.** The scan looks for known patterns. Keep your platform's secret scanning on as well.
+
+## The agent tries to approve its own work
+
+**Situation.** An AI agent finishes a task and, being helpful, runs the approval command itself.
+
+**What happens.**
+
+```text
+NiyamSutra: approve records a HUMAN decision and cannot run in an AI agent shell
+```
+
+**What the developer does.** Reads the change, opens their own terminal and approves under their own name.
+
+**Limit.** The agent is detected from its shell environment. That stops mistakes, not a determined attacker. Turn on required reviews for real separation of duties.
+
+## A force push at midnight
+
+**Situation.** A branch will not push. The quick answer an agent finds is `git push --force`, which can erase a colleague's commits.
+
+**What happens.** With guard on, the command is checked before it runs.
+
+```text
+ASK: force push can overwrite work on the remote
+```
+
+**What the developer does.** Says no, fetches, and rebases instead.
+
+## One small change after approval
+
+**Situation.** Asha approved the code on Tuesday. On Wednesday one line changes.
+
+**What happens.** The approval was for the exact code Asha saw, so it no longer counts.
+
+![An approval goes stale when the code changes](../img/approval.svg)
+
+**What the team does.** Asha reads the new version and approves again.
+
+## Three developers, three AI tools
+
+**Situation.** One uses Claude Code, one Cursor, one GitHub Copilot. Each tool reads a different rule file, so three versions of "our standards" drift apart.
+
+**What happens.** The team keeps one source and generates the rest.
+
+![One source of rules becomes files for every tool](../img/one-source.svg)
+
+```bash
+npx niyamsutra init --tools=claude,cursor,copilot
+```
+
+**Result.** A rule changed once changes everywhere, and the gate fails if a generated file was edited by hand and fell out of sync.
+
+## Who approved this?
+
+**Situation.** Three months later an auditor asks who accepted a change to the payment code, and what was checked.
+
+**What happens.** The answer is in the repository, not in somebody's memory:
+
+| Question | Where to look |
+|---|---|
+| What was checked? | The branch report in `.niyamsutra/reports/branches/` |
+| Who approved, and for which commit? | The approval ledger |
+| What did the review find, and what was done? | The findings ledger |
+| Was anything deleted later? | The gate fails if an old ledger event was edited or removed |
+
+**Limit.** A typed name is a record, not a signature.
+
+## The manager asks: are we ready?
+
+**Situation.** Before rolling AI tools out to twenty projects, a lead wants facts.
+
+**What happens.** One read-only command gives a score per level. This is the demo project before and right after install.
+
+```bash
+npx niyamsutra scan
+```
+
+![Maturity before and after install](../img/maturity.svg)
+
+**Read it honestly.** Installing does not finish the job: no level reached 80% on the demo project. The report lists the next steps, such as naming code owners and writing a README.
+
+## Try one yourself
+
+```bash
+npx niyamsutra scan
+```
+
+It changes nothing in your project except writing a report. Then follow the [Quick start](02-quick-start.md).
 
 ---
 
@@ -198,18 +367,7 @@ Delete `.niyamsutra/`, `.githooks/`, the rule files the installer added and the 
 
 ## A normal ticket
 
-```mermaid
-flowchart TD
-  A[Create branch] --> B[Story and test cases]
-  B --> C[Design]
-  C --> D[Code and tests]
-  D --> E[AI review and dispositions]
-  E --> F[Gate]
-  F --> G[Named human approval]
-  G --> H[Commit report and push]
-  H --> I[CI runs the gate again]
-  I --> J[Merge]
-```
+![Who does what on one ticket](../img/ticket.svg)
 
 | Step | In your AI tool | In a terminal |
 |---|---|---|
@@ -220,6 +378,14 @@ flowchart TD
 | Check | `niyamsutra-verify` | `gate`, `health`, `security` |
 | Approve | | `approve code --reviewer "Full Name"` |
 | Release note | `niyamsutra-release` | `release fragment` |
+
+## Which skill when
+
+The kit ships skills for every stage of work, not only coding.
+
+![Skills by stage of work](../img/skills.svg)
+
+The full list is in [Skills, roles and templates](12-skills-and-roles.md).
 
 ## Common jobs
 
@@ -280,6 +446,175 @@ npx niyamsutra release stamp --yes       # a person
 - Record decisions while you still remember why.
 - Keep pull requests under the size limit; large changes are reviewed badly.
 - When a check is wrong for your project, change the configuration in a reviewed pull request. Do not bypass it.
+
+---
+
+# Quality gate and approvals
+
+## In one picture
+
+![The journey of one change from request to merge](../img/journey.svg)
+
+## Run it
+
+```bash
+npx niyamsutra gate            # everything, for the branch
+npx niyamsutra gate --staged   # only staged changes
+npx niyamsutra gate --fast     # skip your slow commands
+npx niyamsutra gate --strict
+```
+
+## Checks
+
+| Check | Fails or warns when | Fix |
+|---|---|---|
+| 1A Branch naming | Branch does not match the pattern | Rename the branch |
+| 1A Commit message | Not `type(scope): summary` | Amend |
+| 1A Files in sync | Tool files differ from the source | `gen` |
+| 2A Tests with code | Source changed, no test changed | Add tests |
+| 2B Size | Too many lines or files | Split |
+| 2B Secrets | A credential pattern in added lines | Remove it and rotate the secret |
+| 2B Commands | A configured command fails | Fix code or command |
+| 2C Findings | Open findings remain | `resolve`, `reject --reason`, `defer --ticket` |
+| 2C Ledgers | An old event was edited or deleted | Restore it |
+| 3A, 3B Approval | Agent work without a named approval, or changed since | A person approves |
+| 3B Platform review | CI: no approving review where required | Get a review |
+| 3C Quality | Too many reverts or hotfixes of agent work | Fix causes |
+
+## Human approval
+
+```bash
+npx niyamsutra approve code --reviewer "Full Name"
+npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md
+```
+
+- Refused inside an AI agent shell.
+- Refused for names that look like an AI.
+- Tied to the exact content. Edit the code and the approval is stale.
+
+![An approval goes stale when the code changes](../img/approval.svg)
+
+A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.
+
+## Human-only commands
+
+`approve`, `review reject`, `review defer`, `maturity mark`, `guard unfreeze`, `guard careful off`, `browse login`, `release stamp`, `eval lock`, `team init`, `decision redact`, `queue run --yes`, `upgrade --yes`, `export --install`, `second-opinion --send-anyway`.
+
+## Reports
+
+The branch report is written to `.niyamsutra/reports/branches/<branch>-<hash>/`. Commit it. The pre-push hook refuses a push when it is missing, old or failing.
+
+See real output in [the samples](../samples/README.md).
+
+---
+
+# Configuration
+
+File: `.niyamsutra/niyamsutra.config.json`. Change it in a pull request like any other code, or with `config get|set`.
+
+## Keys
+
+| Key | Meaning | Default |
+|---|---|---|
+| `tools` | AI tools that get rule files | detected, else `agents` |
+| `platform.*` | Hosting, plan, CI location, declared controls (from `setup`) | empty |
+| `docs.format`, `docs.dir`, `docs.theme`, `docs.enforce` | Document output and whether code needs doc changes | `md`, off |
+| `tracker.kind`, `baseUrl`, `projectKey`, `ticketPattern`, `allowedHosts` | Jira or Redmine | none |
+| `branches.pattern`, `protected`, `exempt` | Branch naming | `type/ABC-123-name` |
+| `commits.pattern` | Commit message rule | Conventional Commits |
+| `pr.base`, `maxChangedLines`, `maxFiles`, `ignore` | Pull request limits | `origin/main`, 400, 25 |
+| `tests.exempt`, `allowNoTests` | Paths that need no test | |
+| `coverage.threshold`, `coverage.trustCommand` | Coverage step | 80 |
+| `commands.build`, `test`, `coverage`, `lint`, `format`, `static`, `deps`, `sast`, `license` | Your real commands | detected |
+| `profile`, `strict` | `standard` warns on gaps; `strict` fails them | `standard` |
+| `hitl.*` | Approval scope, independent reviewer, platform review, reviewer lists | agent changes |
+| `artifacts.required`, `requireConstitutionCheck` | Make artifacts mandatory | false |
+| `quality.hotfixWindowDays`, `maxPer100` | Post-merge limits | 7, 10 |
+| `guard.careful` | Ask before destructive commands | true |
+| `redact.enabled`, `block`, `ignore` | Personal data and secret check | off |
+| `team.mode`, `minVersion` | Require hooks in every clone | off |
+| `health.min`, `timeoutSec` | Health score limit | 0, 600 |
+| `customTools` | Define your own AI tool layout | none |
+| `ledgers.allowRewrite` | Allow editing old ledger events | false |
+
+## Profiles
+
+| Behaviour | standard | strict |
+|---|---|---|
+| Missing gate command | warning | failure |
+| Approval | agent changes | every branch |
+| Work artifacts | warning | required |
+| Second reviewer | optional | required when there is more than one contributor |
+| Documents with code | warning | enforced |
+
+## Examples
+
+```json
+{
+  "commands": { "test": "npm test", "coverage": "npm run coverage", "lint": "npm run lint" },
+  "pr": { "maxChangedLines": 600 },
+  "tracker": { "kind": "jira", "baseUrl": "https://you.atlassian.net", "projectKey": "ABC" }
+}
+```
+
+A list runs several commands for one step, which suits monorepos:
+
+```json
+{ "commands": { "test": ["npm --prefix web test", "npm --prefix api test"] } }
+```
+
+---
+
+# CI/CD and releases
+
+## In your project
+
+| Platform | Template | Where |
+|---|---|---|
+| GitHub Actions | `github-niyamsutra.yml`, `github-niyamsutra-main-watch.yml` | Written to `.github/workflows/` |
+| GitLab CI | `gitlab-ci.niyamsutra.yml` | `.niyamsutra/ci/` |
+| Azure Pipelines | `azure-pipelines.niyamsutra.yml` | `.niyamsutra/ci/` |
+
+`--ci=central` or `--ci=none` skips writing workflows when your organisation manages them.
+
+## Branch protection
+
+```bash
+npx niyamsutra protect            # prints the command
+npx niyamsutra protect --apply    # applies it (needs gh and admin rights)
+```
+
+Where protection is not available (a private repository on GitHub Free) use `merge <PR> --yes`, which checks everything before merging.
+
+## Release flow in your project
+
+```mermaid
+flowchart LR
+  F[Fragment per branch] --> P[release plan]
+  P --> S[A person stamps the version]
+  S --> T[Tag]
+```
+
+## Upgrade a project
+
+```bash
+npx niyamsutra@latest upgrade --check
+npx niyamsutra@latest upgrade --yes
+```
+
+Your edits are kept. Migrations run in version order.
+
+## This repository
+
+| Workflow | Does |
+|---|---|
+| `ci.yml` | Package test on Linux, Windows and macOS with Node 22, 24 and 26; full self-test on each system |
+| `codeql.yml` | Static analysis |
+| `scorecard.yml` | OpenSSF Scorecard |
+| `pages.yml` | Publishes this documentation |
+| `release.yml` | On a merge to `main` with a new version: full self-test, publishes to npm with provenance (trusted publishing, no token), then tags and creates the GitHub release |
+
+To release: raise the version in `package.json`, `payload/VERSION` and `VERSION`, add the changelog entry, run `npm run build`, merge.
 
 ---
 
@@ -345,6 +680,63 @@ Give a team one enforceable way of working with AI coding agents, across tools a
 ## Out of scope
 
 Replacing your AI tool, CI service, scanners or tracker. Certifying compliance. Containing a hostile agent.
+
+---
+
+# Architecture
+
+## Design goals
+
+| Goal | Consequence |
+|---|---|
+| Works with any AI tool | Rules live in one source and are generated per tool |
+| Nothing to host | Files and git only |
+| No supply-chain surface of its own | Zero dependencies |
+| Cannot be quietly weakened | CI runs the base branch's gate; control files need separate approval |
+| Honest | Unknown is reported as unknown |
+
+## Context
+
+![The journey of one change from request to merge](../img/journey.svg)
+
+## Building blocks
+
+![One source of rules becomes files for every tool](../img/one-source.svg)
+
+| Block | Module | Responsibility |
+|---|---|---|
+| Dispatcher | `niyamsutra.mjs` | Maps a command to a module |
+| Shared helpers | `lib.mjs` | Paths, git, ledgers, agent detection |
+| Generator | `gen.mjs`, `toolcalls.mjs` | Writes each tool's files from one source |
+| Gate | `gate.mjs`, `report.mjs` | Runs checks, writes evidence, serves the hooks |
+| Decisions | `hitl.mjs`, `review.mjs` | Approvals and finding dispositions |
+| Scan | `maturity.mjs`, `levels.mjs`, `platform.mjs` | Maturity and platform awareness |
+| Safety | `guard.mjs`, `egress.mjs`, `redact.mjs` | Destructive commands, outgoing data |
+| Quality | `health.mjs`, `quality.mjs`, `security.mjs`, `browse.mjs` | Measurements |
+
+## Enforcement layers
+
+![Five layers of protection](../img/layers.svg)
+
+Each layer catches what the one above missed. Layers 1 to 3 can be skipped by a determined person. Layers 4 and 5 are the real controls.
+
+## Trust boundaries
+
+| Boundary | Protection |
+|---|---|
+| Pull request content to CI | Gate scripts taken from the base branch |
+| Configuration changes | Security-relevant keys are human-only and reviewed |
+| External services | Explicit yes, egress receipt, secret check |
+| `upgrade` | Runs code from the kit folder you give it. Only use a source you trust |
+
+## Key decisions
+
+| Decision | Why | Cost |
+|---|---|---|
+| Plain files instead of a service | Works offline, reviewable in pull requests | No central dashboard |
+| One file per ledger event | Few merge conflicts | Many small files |
+| Generate tool files | No drift between tools | Vendors change formats; layouts need updating |
+| Human-only commands detected by environment | Simple and tool-independent | A guard rail, not a security boundary |
 
 ---
 
@@ -425,322 +817,6 @@ npm run build                    # guides and ready/ folders
 node tools/build-samples.mjs     # proof samples, from real runs
 node tools/build-site.mjs        # documentation site
 ```
-
----
-
-# Architecture
-
-## Design goals
-
-| Goal | Consequence |
-|---|---|
-| Works with any AI tool | Rules live in one source and are generated per tool |
-| Nothing to host | Files and git only |
-| No supply-chain surface of its own | Zero dependencies |
-| Cannot be quietly weakened | CI runs the base branch's gate; control files need separate approval |
-| Honest | Unknown is reported as unknown |
-
-## Context
-
-```mermaid
-flowchart LR
-  Dev[Developer] --> Tool[AI coding tool]
-  Tool --> Kit[NiyamSutra in the project]
-  Kit --> Git[git hooks]
-  Git --> CI[CI gate]
-  CI --> Host[Hosting platform rules]
-```
-
-## Building blocks
-
-```mermaid
-flowchart TD
-  Src[Rules, skills, roles, templates] --> Gen[gen: per-tool files]
-  Cfg[niyamsutra.config.json] --> Gen
-  Cfg --> Gate[gate: checks]
-  Gate --> Led[Append-only ledgers]
-  Gate --> Rep[HTML and JSON reports]
-  Scan[maturity: read-only scan] --> Rep
-```
-
-| Block | Module | Responsibility |
-|---|---|---|
-| Dispatcher | `niyamsutra.mjs` | Maps a command to a module |
-| Shared helpers | `lib.mjs` | Paths, git, ledgers, agent detection |
-| Generator | `gen.mjs`, `toolcalls.mjs` | Writes each tool's files from one source |
-| Gate | `gate.mjs`, `report.mjs` | Runs checks, writes evidence, serves the hooks |
-| Decisions | `hitl.mjs`, `review.mjs` | Approvals and finding dispositions |
-| Scan | `maturity.mjs`, `levels.mjs`, `platform.mjs` | Maturity and platform awareness |
-| Safety | `guard.mjs`, `egress.mjs`, `redact.mjs` | Destructive commands, outgoing data |
-| Quality | `health.mjs`, `quality.mjs`, `security.mjs`, `browse.mjs` | Measurements |
-
-## Enforcement layers
-
-```mermaid
-flowchart TD
-  L1[1. Written rules the AI reads] --> L2[2. Tool hooks where the tool supports them]
-  L2 --> L3[3. git hooks on the machine]
-  L3 --> L4[4. CI gate on the pull request]
-  L4 --> L5[5. Platform branch protection and required reviews]
-```
-
-Each layer catches what the one above missed. Layers 1 to 3 can be skipped by a determined person. Layers 4 and 5 are the real controls.
-
-## Trust boundaries
-
-| Boundary | Protection |
-|---|---|
-| Pull request content to CI | Gate scripts taken from the base branch |
-| Configuration changes | Security-relevant keys are human-only and reviewed |
-| External services | Explicit yes, egress receipt, secret check |
-| `upgrade` | Runs code from the kit folder you give it. Only use a source you trust |
-
-## Key decisions
-
-| Decision | Why | Cost |
-|---|---|---|
-| Plain files instead of a service | Works offline, reviewable in pull requests | No central dashboard |
-| One file per ledger event | Few merge conflicts | Many small files |
-| Generate tool files | No drift between tools | Vendors change formats; layouts need updating |
-| Human-only commands detected by environment | Simple and tool-independent | A guard rail, not a security boundary |
-
----
-
-# Command reference
-
-Generated from the command-line help of version 0.1.0. Do not edit by hand.
-
-## From npm, in any folder
-
-| Command | Purpose |
-|---|---|
-| `npx niyamsutra scan [folder]` | Maturity report, nothing installed |
-| `npx niyamsutra init [folder]` | Install the kit |
-| `npx niyamsutra one-click [folder]` | Guided setup |
-| `npx niyamsutra upgrade [folder]` | Upgrade an installed project |
-| `npx niyamsutra commands` | The list below |
-
-## Inside an installed project
-
-Run as `npx niyamsutra <command>` or `node .niyamsutra/scripts/niyamsutra.mjs <command>`.
-
-```text
-NiyamSutra - Agentic SDLC kit
-  setup [flags]                       tell the kit where the code is hosted (GitHub Free/Enterprise, GitLab...), which IDE/AI tools you use, how you want documents
-  project-review                      review how this project documents things + conventions; fills the project context
-  doc types|new|html|pdf|docx|lint|list        documents (Technical, Architecture, Functional, Flow...) - asks first, Markdown by default, HTML optional
-  gen [--check]                       generate rule/skill/agent/command files ONLY for the tools you selected (23 built in: Claude, Cursor, Kiro, Kiro Crew, Factory Droid, Antigravity, Gemini CLI, Copilot, Windsurf, Cline, Roo, Continue, Amazon Q, Augment, Trae, Junie, Zed, Aider, Grok Build, OpenCode, Goose, CrewAI, AGENTS.md) + any tool you define in config customTools
-  guard status|careful|freeze <dir>|unfreeze|check "<cmd>"  stop destructive commands (careful) and limit edits to one folder (freeze); enforced by Claude Code hooks + git pre-commit
-  design check [--strict]         colours in the code that are not in DESIGN.md
-  devex run --yes [--from-readme] time to first success: the setup steps on a fresh clone, timed, against a budget
-  modernize [--days 30]           merged and stale branches (and stale PRs with gh), with the commands; deletes nothing
-  deslop [--max 3] [--strict]    top clean-up recommendations: duplicate blocks, unused exports, commented-out code, oversized files
-  test-audit [--strict]           tests that cannot fail or hide others: no assertions, empty, .only left in, skipped, sleeps
-  skill lint [name]               lint skill files: front matter, size, stale commands, risky or hidden instructions
-  diagram check [file.md]         Mermaid blocks: known type, balanced brackets and quotes, declared participants
-  motion list|new <preset|all>   generate motion CSS that passes browse motion (transform and opacity only, reduced motion honoured)
-  cleanroom [--docker IMG]        run build, lint and tests on a FRESH checkout of the committed code with a minimal environment (finds "works on my machine")
-  eval new|lock|run|list          evaluation runner: you write the cases, a person locks the bar first, every run is recorded and a drop shows
-  tune set|get|list|forget        remember answers to taste questions so the AI stops asking (never for approvals, deploys, security)
-  trace <spec>                    which acceptance criterion has a test and which has none (exit 1 on a gap)
-  brain index|search|related|digest|status       private searchable memory of this project: code, docs, decisions, learnings (finds by meaning, shows file:line)
-  security [--url U] [--history N] [--sbom] [--ledger]  security report from facts: secrets (also in git history), personal data, your scanners, CI workflow and Dockerfile checks, lock-file supply chain, SBOM, OWASP/STRIDE map, HTTP headers and cookies of a site
-  queue add|list|run|remove       merge train: PRs merged one at a time, each rebased and re-checked by the gatekeeper (run --yes is HUMAN-ONLY)
-  browse start|goto|snapshot|click|fill|text|screenshot|pdf|console|network|flow|motion|vitals|a11y|compare|login  drive a real browser (Chrome/Edge already installed): QA, scraping, screenshots, mobile viewport; a person logs in, the agent never sees a password
-  decision add|list|show|redact       why we chose X (append-only, committed; secrets refused)
-  learn add|list|search|prune|stale|export  patterns, pitfalls, preferences the next session should know
-  context save|list|restore|clear     where I stopped (per clone) - resume in a new chat
-  egress list|verify                  what left this machine (hash-chained receipts)
-  redact [--staged|--base|--all]      personal data / secrets before commit or send
-  release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
-  upgrade --kit <folder>|--git <url> [--channel stable|main]  upgrade the kit in this project (keeps your edits, runs migrations)
-  config list|get|set                 edit niyamsutra.config.json by key
-  team init required|optional         make sure every clone has the hooks on
-  tools [status]                      tools, tiers, which files exist
-  retro [--days 7] [--folder D]       team retrospective from git facts (or one overview for every project in a folder)
-  health [--fast] [--folder D]        code health 0-10 from your gate commands, with trend (or for every project in a folder)
-  canary --url U | benchmark --url U  watch a deployed site (status, speed, regression)
-  linkcheck --url U                  broken links on one page
-  deploy check                       is the deploy plan complete enough to approve
-  second-opinion --with claude|codex|gemini   outside review of the diff into the review ledger (consent, redaction, receipt)
-  export [--target=..] [--install --yes]  package for agent platforms: cowork (plugin + zip), kirocrew (skills to ~/.kiro/crew), crewai, goose, prompts (level 1A-3C prompt pack)
-  gate [--staged|--fast|--ci|--strict] run the CI gate set locally (same checks CI runs); writes the report
-  artifact new|lint|list|push         1C/3A work artifacts from templates; push to Jira/Redmine
-  review add|import|resolve|reject|defer|list   2C AI review findings ledger (reject/defer = human decisions)
-  approve code|artifact               3A/3B named-human approval (HUMAN-ONLY)
-  quality scan|log                    3C post-merge quality of agent work
-  report [--verify]                   write HTML report to .niyamsutra/reports/ (verify = committed, fresh, no FAIL)
-  docs [--changelog]                  auto-update folder map + tool files; draft changelog
-  maturity [mark|unmark]              scan the codebase: maturity level, what is done/missing, next steps, GitHub-Free workarounds
-  merge <PR> [--yes]                  gatekeeper merge (workaround when branch protection is unavailable)
-  feedback add|list|close             log feedback about the kit (bugs, ideas, questions)
-  version                             kit version
-  doctor                              check setup
-  protect [--apply]                   GitHub branch protection (prints command unless --apply)
-```
-
----
-
-# Configuration
-
-File: `.niyamsutra/niyamsutra.config.json`. Change it in a pull request like any other code, or with `config get|set`.
-
-## Keys
-
-| Key | Meaning | Default |
-|---|---|---|
-| `tools` | AI tools that get rule files | detected, else `agents` |
-| `platform.*` | Hosting, plan, CI location, declared controls (from `setup`) | empty |
-| `docs.format`, `docs.dir`, `docs.theme`, `docs.enforce` | Document output and whether code needs doc changes | `md`, off |
-| `tracker.kind`, `baseUrl`, `projectKey`, `ticketPattern`, `allowedHosts` | Jira or Redmine | none |
-| `branches.pattern`, `protected`, `exempt` | Branch naming | `type/ABC-123-name` |
-| `commits.pattern` | Commit message rule | Conventional Commits |
-| `pr.base`, `maxChangedLines`, `maxFiles`, `ignore` | Pull request limits | `origin/main`, 400, 25 |
-| `tests.exempt`, `allowNoTests` | Paths that need no test | |
-| `coverage.threshold`, `coverage.trustCommand` | Coverage step | 80 |
-| `commands.build`, `test`, `coverage`, `lint`, `format`, `static`, `deps`, `sast`, `license` | Your real commands | detected |
-| `profile`, `strict` | `standard` warns on gaps; `strict` fails them | `standard` |
-| `hitl.*` | Approval scope, independent reviewer, platform review, reviewer lists | agent changes |
-| `artifacts.required`, `requireConstitutionCheck` | Make artifacts mandatory | false |
-| `quality.hotfixWindowDays`, `maxPer100` | Post-merge limits | 7, 10 |
-| `guard.careful` | Ask before destructive commands | true |
-| `redact.enabled`, `block`, `ignore` | Personal data and secret check | off |
-| `team.mode`, `minVersion` | Require hooks in every clone | off |
-| `health.min`, `timeoutSec` | Health score limit | 0, 600 |
-| `customTools` | Define your own AI tool layout | none |
-| `ledgers.allowRewrite` | Allow editing old ledger events | false |
-
-## Profiles
-
-| Behaviour | standard | strict |
-|---|---|---|
-| Missing gate command | warning | failure |
-| Approval | agent changes | every branch |
-| Work artifacts | warning | required |
-| Second reviewer | optional | required when there is more than one contributor |
-| Documents with code | warning | enforced |
-
-## Examples
-
-```json
-{
-  "commands": { "test": "npm test", "coverage": "npm run coverage", "lint": "npm run lint" },
-  "pr": { "maxChangedLines": 600 },
-  "tracker": { "kind": "jira", "baseUrl": "https://you.atlassian.net", "projectKey": "ABC" }
-}
-```
-
-A list runs several commands for one step, which suits monorepos:
-
-```json
-{ "commands": { "test": ["npm --prefix web test", "npm --prefix api test"] } }
-```
-
----
-
-# Quality gate and approvals
-
-## Run it
-
-```bash
-npx niyamsutra gate            # everything, for the branch
-npx niyamsutra gate --staged   # only staged changes
-npx niyamsutra gate --fast     # skip your slow commands
-npx niyamsutra gate --strict
-```
-
-## Checks
-
-| Check | Fails or warns when | Fix |
-|---|---|---|
-| 1A Branch naming | Branch does not match the pattern | Rename the branch |
-| 1A Commit message | Not `type(scope): summary` | Amend |
-| 1A Files in sync | Tool files differ from the source | `gen` |
-| 2A Tests with code | Source changed, no test changed | Add tests |
-| 2B Size | Too many lines or files | Split |
-| 2B Secrets | A credential pattern in added lines | Remove it and rotate the secret |
-| 2B Commands | A configured command fails | Fix code or command |
-| 2C Findings | Open findings remain | `resolve`, `reject --reason`, `defer --ticket` |
-| 2C Ledgers | An old event was edited or deleted | Restore it |
-| 3A, 3B Approval | Agent work without a named approval, or changed since | A person approves |
-| 3B Platform review | CI: no approving review where required | Get a review |
-| 3C Quality | Too many reverts or hotfixes of agent work | Fix causes |
-
-## Human approval
-
-```bash
-npx niyamsutra approve code --reviewer "Full Name"
-npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md
-```
-
-- Refused inside an AI agent shell.
-- Refused for names that look like an AI.
-- Tied to the exact content. Edit the code and the approval is stale.
-
-A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.
-
-## Human-only commands
-
-`approve`, `review reject`, `review defer`, `maturity mark`, `guard unfreeze`, `guard careful off`, `browse login`, `release stamp`, `eval lock`, `team init`, `decision redact`, `queue run --yes`, `upgrade --yes`, `export --install`, `second-opinion --send-anyway`.
-
-## Reports
-
-The branch report is written to `.niyamsutra/reports/branches/<branch>-<hash>/`. Commit it. The pre-push hook refuses a push when it is missing, old or failing.
-
-See real output in [the samples](../samples/README.md).
-
----
-
-# Security and privacy
-
-## Privacy in one line
-
-The kit collects nothing: no telemetry, no analytics, no account, no update check.
-
-## When data leaves your machine
-
-| Action | Destination | Consent |
-|---|---|---|
-| `artifact push` | Your Jira or Redmine | `--yes` |
-| CI gate reading reviews | Your repository's GitHub API | CI configuration |
-| `second-opinion` | The AI command-line tool you name | `--yes` |
-| `canary`, `benchmark`, `security --url`, `linkcheck`, `browse` | The URL you give | `--yes` for remote addresses |
-| `upgrade --git` | The git server you give | `--yes` |
-| Opening a generated HTML document that has diagrams | A public CDN for the Mermaid library | Opening the file |
-
-Commands that send data record a receipt in a hash-chained log: `egress list`, `egress verify`.
-
-## Protections in the kit
-
-| Threat | Protection | Limit |
-|---|---|---|
-| Secret committed | Pattern scan at commit and in the gate; history scan in `security` | Patterns miss unusual formats; also run a dedicated scanner |
-| Destructive command | `guard` asks, some are never allowed; push hook blocks force push in Claude Code | Cannot see inside scripts |
-| Agent approving itself | Human-only commands refuse in agent shells | Environment detection, not identity |
-| Pull request weakening its own gate | CI uses base branch scripts | Platform admins can override |
-| History rewritten | Append-only ledger check | Strongest with branch protection |
-
-## Your responsibilities
-
-- Turn on branch protection and required reviews.
-- Keep tokens in environment variables or your CI's secret store.
-- Read reports before sharing them: they can contain names, addresses from git history and paths.
-- Treat `.git/niyamsutra` as sensitive if you used `browse login`.
-
-## Security of the package itself
-
-- Zero runtime and development dependencies.
-- Source is public and readable; the npm package is the same files.
-- CI runs the tests, CodeQL and OpenSSF Scorecard.
-- Report a vulnerability privately through GitHub security advisories. See `SECURITY.md`.
-
-## Static analysis
-
-CodeQL runs on every push and pull request. On 23 December 2026 it reported no open alerts for this code. An automated scan finds known patterns only; it is not a security review by a person.
-
-## Not claimed
-
-No third-party penetration test or audit has been done. The kit is not certified against any standard.
 
 ---
 
@@ -939,56 +1015,131 @@ Generated from the source (version 0.1.0): 64 skills, 6 roles, 31 templates.
 
 ---
 
-# CI/CD and releases
+# Command reference
 
-## In your project
+Generated from the command-line help of version 0.1.0. Do not edit by hand.
 
-| Platform | Template | Where |
-|---|---|---|
-| GitHub Actions | `github-niyamsutra.yml`, `github-niyamsutra-main-watch.yml` | Written to `.github/workflows/` |
-| GitLab CI | `gitlab-ci.niyamsutra.yml` | `.niyamsutra/ci/` |
-| Azure Pipelines | `azure-pipelines.niyamsutra.yml` | `.niyamsutra/ci/` |
+## From npm, in any folder
 
-`--ci=central` or `--ci=none` skips writing workflows when your organisation manages them.
-
-## Branch protection
-
-```bash
-npx niyamsutra protect            # prints the command
-npx niyamsutra protect --apply    # applies it (needs gh and admin rights)
-```
-
-Where protection is not available (a private repository on GitHub Free) use `merge <PR> --yes`, which checks everything before merging.
-
-## Release flow in your project
-
-```mermaid
-flowchart LR
-  F[Fragment per branch] --> P[release plan]
-  P --> S[A person stamps the version]
-  S --> T[Tag]
-```
-
-## Upgrade a project
-
-```bash
-npx niyamsutra@latest upgrade --check
-npx niyamsutra@latest upgrade --yes
-```
-
-Your edits are kept. Migrations run in version order.
-
-## This repository
-
-| Workflow | Does |
+| Command | Purpose |
 |---|---|
-| `ci.yml` | Package test on Linux, Windows and macOS with Node 22, 24 and 26; full self-test on each system |
-| `codeql.yml` | Static analysis |
-| `scorecard.yml` | OpenSSF Scorecard |
-| `pages.yml` | Publishes this documentation |
-| `release.yml` | On a merge to `main` with a new version: full self-test, publishes to npm with provenance (trusted publishing, no token), then tags and creates the GitHub release |
+| `npx niyamsutra scan [folder]` | Maturity report, nothing installed |
+| `npx niyamsutra init [folder]` | Install the kit |
+| `npx niyamsutra one-click [folder]` | Guided setup |
+| `npx niyamsutra upgrade [folder]` | Upgrade an installed project |
+| `npx niyamsutra commands` | The list below |
 
-To release: raise the version in `package.json`, `payload/VERSION` and `VERSION`, add the changelog entry, run `npm run build`, merge.
+## Inside an installed project
+
+Run as `npx niyamsutra <command>` or `node .niyamsutra/scripts/niyamsutra.mjs <command>`.
+
+```text
+NiyamSutra - Agentic SDLC kit
+  setup [flags]                       tell the kit where the code is hosted (GitHub Free/Enterprise, GitLab...), which IDE/AI tools you use, how you want documents
+  project-review                      review how this project documents things + conventions; fills the project context
+  doc types|new|html|pdf|docx|lint|list        documents (Technical, Architecture, Functional, Flow...) - asks first, Markdown by default, HTML optional
+  gen [--check]                       generate rule/skill/agent/command files ONLY for the tools you selected (23 built in: Claude, Cursor, Kiro, Kiro Crew, Factory Droid, Antigravity, Gemini CLI, Copilot, Windsurf, Cline, Roo, Continue, Amazon Q, Augment, Trae, Junie, Zed, Aider, Grok Build, OpenCode, Goose, CrewAI, AGENTS.md) + any tool you define in config customTools
+  guard status|careful|freeze <dir>|unfreeze|check "<cmd>"  stop destructive commands (careful) and limit edits to one folder (freeze); enforced by Claude Code hooks + git pre-commit
+  design check [--strict]         colours in the code that are not in DESIGN.md
+  devex run --yes [--from-readme] time to first success: the setup steps on a fresh clone, timed, against a budget
+  modernize [--days 30]           merged and stale branches (and stale PRs with gh), with the commands; deletes nothing
+  deslop [--max 3] [--strict]    top clean-up recommendations: duplicate blocks, unused exports, commented-out code, oversized files
+  test-audit [--strict]           tests that cannot fail or hide others: no assertions, empty, .only left in, skipped, sleeps
+  skill lint [name]               lint skill files: front matter, size, stale commands, risky or hidden instructions
+  diagram check [file.md]         Mermaid blocks: known type, balanced brackets and quotes, declared participants
+  motion list|new <preset|all>   generate motion CSS that passes browse motion (transform and opacity only, reduced motion honoured)
+  cleanroom [--docker IMG]        run build, lint and tests on a FRESH checkout of the committed code with a minimal environment (finds "works on my machine")
+  eval new|lock|run|list          evaluation runner: you write the cases, a person locks the bar first, every run is recorded and a drop shows
+  tune set|get|list|forget        remember answers to taste questions so the AI stops asking (never for approvals, deploys, security)
+  trace <spec>                    which acceptance criterion has a test and which has none (exit 1 on a gap)
+  brain index|search|related|digest|status       private searchable memory of this project: code, docs, decisions, learnings (finds by meaning, shows file:line)
+  security [--url U] [--history N] [--sbom] [--ledger]  security report from facts: secrets (also in git history), personal data, your scanners, CI workflow and Dockerfile checks, lock-file supply chain, SBOM, OWASP/STRIDE map, HTTP headers and cookies of a site
+  queue add|list|run|remove       merge train: PRs merged one at a time, each rebased and re-checked by the gatekeeper (run --yes is HUMAN-ONLY)
+  browse start|goto|snapshot|click|fill|text|screenshot|pdf|console|network|flow|motion|vitals|a11y|compare|login  drive a real browser (Chrome/Edge already installed): QA, scraping, screenshots, mobile viewport; a person logs in, the agent never sees a password
+  decision add|list|show|redact       why we chose X (append-only, committed; secrets refused)
+  learn add|list|search|prune|stale|export  patterns, pitfalls, preferences the next session should know
+  context save|list|restore|clear     where I stopped (per clone) - resume in a new chat
+  egress list|verify                  what left this machine (hash-chained receipts)
+  redact [--staged|--base|--all]      personal data / secrets before commit or send
+  release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
+  upgrade --kit <folder>|--git <url> [--channel stable|main]  upgrade the kit in this project (keeps your edits, runs migrations)
+  config list|get|set                 edit niyamsutra.config.json by key
+  team init required|optional         make sure every clone has the hooks on
+  tools [status]                      tools, tiers, which files exist
+  retro [--days 7] [--folder D]       team retrospective from git facts (or one overview for every project in a folder)
+  health [--fast] [--folder D]        code health 0-10 from your gate commands, with trend (or for every project in a folder)
+  canary --url U | benchmark --url U  watch a deployed site (status, speed, regression)
+  linkcheck --url U                  broken links on one page
+  deploy check                       is the deploy plan complete enough to approve
+  second-opinion --with claude|codex|gemini   outside review of the diff into the review ledger (consent, redaction, receipt)
+  export [--target=..] [--install --yes]  package for agent platforms: cowork (plugin + zip), kirocrew (skills to ~/.kiro/crew), crewai, goose, prompts (level 1A-3C prompt pack)
+  gate [--staged|--fast|--ci|--strict] run the CI gate set locally (same checks CI runs); writes the report
+  artifact new|lint|list|push         1C/3A work artifacts from templates; push to Jira/Redmine
+  review add|import|resolve|reject|defer|list   2C AI review findings ledger (reject/defer = human decisions)
+  approve code|artifact               3A/3B named-human approval (HUMAN-ONLY)
+  quality scan|log                    3C post-merge quality of agent work
+  report [--verify]                   write HTML report to .niyamsutra/reports/ (verify = committed, fresh, no FAIL)
+  docs [--changelog]                  auto-update folder map + tool files; draft changelog
+  maturity [mark|unmark]              scan the codebase: maturity level, what is done/missing, next steps, GitHub-Free workarounds
+  merge <PR> [--yes]                  gatekeeper merge (workaround when branch protection is unavailable)
+  feedback add|list|close             log feedback about the kit (bugs, ideas, questions)
+  version                             kit version
+  doctor                              check setup
+  protect [--apply]                   GitHub branch protection (prints command unless --apply)
+```
+
+---
+
+# Security and privacy
+
+## Privacy in one line
+
+The kit collects nothing: no telemetry, no analytics, no account, no update check.
+
+## When data leaves your machine
+
+| Action | Destination | Consent |
+|---|---|---|
+| `artifact push` | Your Jira or Redmine | `--yes` |
+| CI gate reading reviews | Your repository's GitHub API | CI configuration |
+| `second-opinion` | The AI command-line tool you name | `--yes` |
+| `canary`, `benchmark`, `security --url`, `linkcheck`, `browse` | The URL you give | `--yes` for remote addresses |
+| `upgrade --git` | The git server you give | `--yes` |
+| Opening a generated HTML document that has diagrams | A public CDN for the Mermaid library | Opening the file |
+
+Commands that send data record a receipt in a hash-chained log: `egress list`, `egress verify`.
+
+## Protections in the kit
+
+| Threat | Protection | Limit |
+|---|---|---|
+| Secret committed | Pattern scan at commit and in the gate; history scan in `security` | Patterns miss unusual formats; also run a dedicated scanner |
+| Destructive command | `guard` asks, some are never allowed; push hook blocks force push in Claude Code | Cannot see inside scripts |
+| Agent approving itself | Human-only commands refuse in agent shells | Environment detection, not identity |
+| Pull request weakening its own gate | CI uses base branch scripts | Platform admins can override |
+| History rewritten | Append-only ledger check | Strongest with branch protection |
+
+## Your responsibilities
+
+- Turn on branch protection and required reviews.
+- Keep tokens in environment variables or your CI's secret store.
+- Read reports before sharing them: they can contain names, addresses from git history and paths.
+- Treat `.git/niyamsutra` as sensitive if you used `browse login`.
+
+## Security of the package itself
+
+- Zero runtime and development dependencies.
+- Source is public and readable; the npm package is the same files.
+- CI runs the tests, CodeQL and OpenSSF Scorecard.
+- Report a vulnerability privately through GitHub security advisories. See `SECURITY.md`.
+
+## Static analysis
+
+CodeQL runs on every push and pull request. On 23 December 2026 it reported no open alerts for this code. An automated scan finds known patterns only; it is not a security review by a person.
+
+## Not claimed
+
+No third-party penetration test or audit has been done. The kit is not certified against any standard.
 
 ---
 
