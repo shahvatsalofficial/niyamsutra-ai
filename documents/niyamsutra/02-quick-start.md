@@ -10,6 +10,8 @@
 
 ## 1. Scan first (nothing installed)
 
+> The npm package is not published yet. Until it is, use `npx github:shahvatsalofficial/niyamsutra-ai` wherever you see `npx niyamsutra`.
+
 ```bash
 cd your-project
 npx niyamsutra scan

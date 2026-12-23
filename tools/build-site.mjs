@@ -316,6 +316,7 @@ urls.unshift(page({
 <p class="lead">NiyamSutra AI is an open-source agentic SDLC kit. Your tools follow the same rules, one gate checks the result, and a named person approves it.</p>
 <div class="cta"><a class="btn primary" href="niyamsutra/html/02-quick-start.html">Start in five minutes</a><a class="btn" href="${REPO}">View on GitHub</a></div>
 <pre tabindex="0"><code>npx niyamsutra scan</code></pre>
+<p>npm package not published yet. Until then run <code>npx github:shahvatsalofficial/niyamsutra-ai scan</code></p>
 </div>
 <pre class="term" tabindex="0" aria-label="Real gate output"><code>${terminal}</code></pre>
 </section>

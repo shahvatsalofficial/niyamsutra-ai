@@ -12,6 +12,8 @@
 
 Version 0.1.0 · [Website and docs](https://shahvatsalofficial.github.io/niyamsutra-ai/) · [Quick start](documents/niyamsutra/02-quick-start.md) · [Proof](documents/samples/README.md)
 
+> The npm package is not published yet. Until it is, use `npx github:shahvatsalofficial/niyamsutra-ai` wherever you see `npx niyamsutra`.
+
 ```bash
 npx niyamsutra scan                          # how mature is this project today? nothing is installed
 npx niyamsutra init --tools=claude,cursor    # add the rules, hooks and CI
