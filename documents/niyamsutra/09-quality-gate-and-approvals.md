@@ -37,13 +37,16 @@ npx niyamsutra approve code --reviewer "Full Name"
 npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md
 ```
 
+- On a new install it needs a real terminal and asks you to type the first 6 characters of the commit (`hitl.requireTerminal`). In Git Bash on Windows use `winpty`, or run it in PowerShell.
 - Refused inside an AI agent shell.
 - Refused for names that look like an AI.
 - Tied to the exact content. Edit the code and the approval is stale.
 
 ![An approval goes stale when the code changes](../img/approval.svg)
 
-A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.
+Projects installed before 0.3.0 keep the old behaviour; to switch the terminal check on, run `niyamsutra config set hitl.requireTerminal true` yourself.
+
+An agent that drives its own pseudo-terminal could still pass the check. A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.
 
 ## Human-only commands
 

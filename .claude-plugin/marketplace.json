@@ -1,0 +1,14 @@
+{
+  "name": "niyamsutra",
+  "owner": {
+    "name": "Vatsal Shah"
+  },
+  "description": "Core NiyamSutra skills and six agent roles. For the quality gate, human approval and git hooks, also run: npx niyamsutra init --light",
+  "plugins": [
+    {
+      "name": "niyamsutra",
+      "source": "./",
+      "description": "Core NiyamSutra skills and six agent roles. For the quality gate, human approval and git hooks, also run: npx niyamsutra init --light"
+    }
+  ]
+}

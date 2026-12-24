@@ -10,15 +10,17 @@
 [![Dependencies](https://img.shields.io/badge/dependencies-0-1f6f54)](package.json)
 [![License](https://img.shields.io/badge/license-Apache--2.0-b4530f)](LICENSE)
 
-Version 0.2.1 · [Website and docs](https://shahvatsalofficial.github.io/niyamsutra-ai/) · [Quick start](documents/niyamsutra/02-quick-start.md) · [Proof](documents/samples/README.md)
+Version 0.3.0 · [Website and docs](https://shahvatsalofficial.github.io/niyamsutra-ai/) · [Quick start](documents/niyamsutra/02-quick-start.md) · [Proof](documents/samples/README.md)
 
 ```bash
 npx niyamsutra scan                          # how mature is this project today? nothing is installed
-npx niyamsutra init --tools=claude,cursor    # add the rules, hooks and CI
+npx niyamsutra init --light --tools=claude,cursor    # add the rules, hooks and CI
 npx niyamsutra gate                          # the same checks CI will run
 ```
 
 Needs Node.js 22 or newer and git. No dependencies, no server, no account, no telemetry.
+
+Only want the 8 core skills, without the gate? In Claude Code run `/plugin marketplace add shahvatsalofficial/niyamsutra-ai`, then `/plugin install niyamsutra@niyamsutra`. For other tools: `npx skills add shahvatsalofficial/niyamsutra-ai`.
 
 ## See it
 
@@ -113,6 +115,7 @@ Support levels differ. Only Claude Code has in-tool blocking hooks; several layo
 
 ## Honest limits
 
+- In a [planted-problem test](documents/niyamsutra/14-testing-and-proof.md) the gate stopped 11 of 18. It missed weak or skipped tests, unsafe code such as SQL built from input, and disguised secrets.
 - A typed approval name is a record, not a signature. Turn on required reviews for real separation of duties.
 - Hooks and guards reduce mistakes. They are not a sandbox.
 - This is not a certification or a third-party security audit. Reviews of the kit were AI-assisted; what is still open is listed in the [review report](documents/guides/audit-report.html).

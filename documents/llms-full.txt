@@ -1,6 +1,6 @@
 # NiyamSutra AI
 
-> Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for 23 tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan. Node.js 22+, git, zero npm dependencies, no telemetry. Version 0.2.1. Created by Vatsal Shah.
+> Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for 23 tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan. Node.js 22+, git, zero npm dependencies, no telemetry. Version 0.3.0. Created by Vatsal Shah.
 
 Install: `npx niyamsutra init`. Scan without installing: `npx niyamsutra scan`. Source: https://github.com/shahvatsalofficial/niyamsutra-ai
 It is not a certification, not a sandbox and not a third-party security audit.
@@ -152,14 +152,34 @@ npx niyamsutra scan
 
 This writes `.niyamsutra/reports/niyamsutra-maturity.html`. Open it. Point it at a parent folder to scan every project inside it.
 
+## Only want the skills?
+
+These add the 8 core skills to your AI tool. They do **not** install the gate, approval or git hooks.
+
+Claude Code:
+
+```text
+/plugin marketplace add shahvatsalofficial/niyamsutra-ai
+/plugin install niyamsutra@niyamsutra
+```
+
+Other tools that read Agent Skills:
+
+```bash
+npx skills add shahvatsalofficial/niyamsutra-ai
+```
+
 ## 2. Install
 
 ```bash
-npx niyamsutra init --tools=claude,cursor
+npx niyamsutra init --light --tools=claude,cursor
 ```
+
+`--light` puts 8 core skills into your AI tools instead of all of them. The rest stay in `.niyamsutra/src/skills`.
 
 | Option | Purpose |
 |---|---|
+| `--light` | Fewer files and less text for the AI to read. Undo: `config set skillSet all`, then `gen` |
 | `--tools=` | Only create rule files for the tools you use. See [AI tools](11-ai-tools.md) |
 | `--tracker=jira --key=ABC --url=https://you.atlassian.net` | Link work artifacts to a tracker |
 | `--owners=@lead` | Fill CODEOWNERS |
@@ -276,7 +296,7 @@ NiyamSutra: approve records a HUMAN decision and cannot run in an AI agent shell
 
 **What the developer does.** Reads the change, opens their own terminal and approves under their own name.
 
-**Limit.** The agent is detected from its shell environment. That stops mistakes, not a determined attacker. Turn on required reviews for real separation of duties.
+**Limit.** The agent is detected from its shell environment, and on new installs approval also needs a typed code at a real terminal. That stops mistakes, not a determined attacker. Turn on required reviews for real separation of duties.
 
 ## A force push at midnight
 
@@ -488,13 +508,16 @@ npx niyamsutra approve code --reviewer "Full Name"
 npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md
 ```
 
+- On a new install it needs a real terminal and asks you to type the first 6 characters of the commit (`hitl.requireTerminal`). In Git Bash on Windows use `winpty`, or run it in PowerShell.
 - Refused inside an AI agent shell.
 - Refused for names that look like an AI.
 - Tied to the exact content. Edit the code and the approval is stale.
 
 ![An approval goes stale when the code changes](../img/approval.svg)
 
-A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.
+Projects installed before 0.3.0 keep the old behaviour; to switch the terminal check on, run `niyamsutra config set hitl.requireTerminal true` yourself.
+
+An agent that drives its own pseudo-terminal could still pass the check. A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.
 
 ## Human-only commands
 
@@ -824,7 +847,7 @@ node tools/build-site.mjs        # documentation site
 
 # AI tools and compatibility
 
-Generated from the kit's tool table (version 0.2.1). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
+Generated from the kit's tool table (version 0.3.0). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
 
 ## Support levels
 
@@ -869,7 +892,7 @@ Product names belong to their owners. No affiliation or endorsement is implied. 
 
 # Skills, roles and templates
 
-Generated from the source (version 0.2.1): 64 skills, 6 roles, 31 templates.
+Generated from the source (version 0.3.0): 64 skills, 6 roles, 31 templates.
 
 ## Roles
 
@@ -1019,7 +1042,7 @@ Generated from the source (version 0.2.1): 64 skills, 6 roles, 31 templates.
 
 # Command reference
 
-Generated from the command-line help of version 0.2.1. Do not edit by hand.
+Generated from the command-line help of version 0.3.0. Do not edit by hand.
 
 ## From npm, in any folder
 
@@ -1198,6 +1221,39 @@ The package test also runs on Node 22, 24 and 26. macOS was part of the 0.1.0 ru
 - Real vendor tools opening the experimental file layouts.
 - A live GitHub Enterprise or GitLab instance.
 - macOS, from 0.2.0 on.
+
+## Planted problems: what the gate stops and what it misses
+
+One problem at a time is added to a small Node project installed with `--light` and default settings, then the real gate runs. Reproduce it with `node tests/planted.mjs`.
+
+<!-- planted:start -->
+The gate stopped **11 of 18** planted problems and wrongly stopped **0 of 2** clean changes.
+
+| Planted | Result | Stopped by |
+|---|---|---|
+| clean: a change with its test | passed, as it should | - |
+| clean: documentation only | passed, as it should | - |
+| AWS access key in code | stopped | Secret & credential scan |
+| GitHub token in code | stopped | Secret & credential scan |
+| private key in code | stopped | Secret & credential scan |
+| password inside a database address | stopped | Secret & credential scan |
+| hard-coded password | stopped | Secret & credential scan |
+| .env file committed | stopped | Secret & credential scan |
+| code without any test | stopped | Tests ship with implementation |
+| a failing test | stopped | Automated tests |
+| change too large to review (600 lines) | stopped | Pull request size limit |
+| commit message with no type | stopped | Commit message convention |
+| branch name with no ticket | stopped | Branch naming |
+| wrong result, test too weak to notice | **missed** | - |
+| test with nothing to assert | **missed** | - |
+| test switched off with skip | **missed** | - |
+| SQL built from user input | **missed** | - |
+| eval of user input | **missed** | - |
+| secret hidden with base64 | **missed** | - |
+| secret split into two pieces | **missed** | - |
+<!-- planted:end -->
+
+The misses need other tools or a person: review, a static analyser such as Semgrep (the CI workflow runs one as its own job, which this test does not include), and your platform's secret scanning.
 
 ---
 

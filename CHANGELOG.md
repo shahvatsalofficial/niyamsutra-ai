@@ -4,6 +4,18 @@ All notable changes to NiyamSutra AI. Format: Keep a Changelog. Versioning: SemV
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- `init --light`: 8 core skills in the AI tools instead of all of them (`skillSet` in the config).
+- Claude Code plugin and marketplace; `npx skills add shahvatsalofficial/niyamsutra-ai`.
+- Planted-problem test with published catches and misses (`tests/planted.mjs`).
+
+### Changed
+
+- New installs require a real terminal and a typed commit code to approve (`hitl.requireTerminal`). Existing installs are unchanged.
+
 ### Fixed
 
 - A ticket id is accepted as a commit scope: `feat(ABC-1): add login`. Existing installs keep their own `commits.pattern`.

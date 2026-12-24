@@ -1,6 +1,6 @@
 # Command reference
 
-Generated from the command-line help of version 0.2.1. Do not edit by hand.
+Generated from the command-line help of version 0.3.0. Do not edit by hand.
 
 ## From npm, in any folder
 
