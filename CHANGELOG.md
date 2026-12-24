@@ -4,6 +4,13 @@ All notable changes to NiyamSutra AI. Format: Keep a Changelog. Versioning: SemV
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-24
+
+### Changed
+
+- Website redesigned: light and dark themes, phone menu, pictures that fit a phone screen.
+- New repository checks: website build and links, workflow lint and security scan, dependency review.
+
 ## [0.2.0] - 2026-12-24
 
 ### Changed

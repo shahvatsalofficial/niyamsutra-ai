@@ -7,7 +7,7 @@
 <meta name="description" content="This writes  .niyamsutra/reports/niyamsutra-maturity.html . Open it. Point it at a parent folder to scan every project inside it.">
 <meta name="author" content="Vatsal Shah">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/02-quick-start.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiyamSutra AI">
 <meta property="og:title" content="Quick start | NiyamSutra AI">
@@ -22,16 +22,16 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="../../index.html">NiyamSutra AI</a>
-<nav aria-label="Main"><ul>
+<a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>NiyamSutra AI</a>
+<button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
+<details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
 <li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
 <li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
 <li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="../../samples/index.html">Proof</a></li>
 <li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
-</ul></nav>
-<button class="theme" type="button" onclick="const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}">Light / dark</button>
+</ul></nav></details>
 </div></header>
 <main id="main" class="wrap">
 <div class="layout"><aside class="toc"><details><summary>Chapters</summary><p>Start</p><ul><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html" aria-current="page">Quick start</a></li><li><a href="17-scenarios.html">Real-world scenarios</a></li></ul><p>Use it</p><ul><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li></ul><p>How it works</p><ul><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="05-technical-reference.html">Technical reference</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="07-cli-reference.html">Command reference</a></li></ul><p>Trust and help</p><ul><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ul></details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article><h1 id="quick-start">Quick start</h1>
@@ -40,39 +40,49 @@
 <h2 id="before-you-begin">Before you begin</h2>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Need</th><th scope="col">Check</th></tr></thead><tbody><tr><td>Node.js 22 or newer</td><td><code>node -v</code></td></tr><tr><td>git</td><td><code>git --version</code></td></tr><tr><td>A project folder</td><td>Any language. A git repository is needed for the gate and hooks, not for the scan</td></tr></tbody></table></div>
 <h2 id="1-scan-first-nothing-installed">1. Scan first (nothing installed)</h2>
-<pre tabindex="0"><code>cd your-project
-npx niyamsutra scan</code></pre>
+<div class="code"><pre tabindex="0"><code>cd your-project
+npx niyamsutra scan</code></pre><button class="copy" type="button">Copy</button></div>
 <p>This writes <code>.niyamsutra/reports/niyamsutra-maturity.html</code>. Open it. Point it at a parent folder to scan every project inside it.</p>
 <h2 id="2-install">2. Install</h2>
-<pre tabindex="0"><code>npx niyamsutra init --tools=claude,cursor</code></pre>
+<div class="code"><pre tabindex="0"><code>npx niyamsutra init --tools=claude,cursor</code></pre><button class="copy" type="button">Copy</button></div>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Option</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>--tools=</code></td><td>Only create rule files for the tools you use. See <a href="11-ai-tools.html">AI tools</a></td></tr><tr><td><code>--tracker=jira --key=ABC --url=https://you.atlassian.net</code></td><td>Link work artifacts to a tracker</td></tr><tr><td><code>--owners=@lead</code></td><td>Fill CODEOWNERS</td></tr><tr><td><code>--profile=strict</code></td><td>Turn every control on</td></tr><tr><td><code>--no-ci</code>, <code>--no-hooks</code></td><td>Skip those parts</td></tr></tbody></table></div>
 <p>Re-running the same command upgrades. Files you edited are kept; the new default is written next to them as <code>*.kit-new</code>.</p>
 <p>Prefer a guided setup? <code>npx niyamsutra one-click</code> detects your tools, shows the plan and asks before doing it.</p>
 <h2 id="3-tell-it-about-your-project">3. Tell it about your project</h2>
-<pre tabindex="0"><code>node .niyamsutra/scripts/niyamsutra.mjs setup
-node .niyamsutra/scripts/niyamsutra.mjs project-review</code></pre>
+<div class="code"><pre tabindex="0"><code>node .niyamsutra/scripts/niyamsutra.mjs setup
+node .niyamsutra/scripts/niyamsutra.mjs project-review</code></pre><button class="copy" type="button">Copy</button></div>
 <p>Then open <code>.niyamsutra/niyamsutra.config.json</code> and check <code>commands</code>. The installer guesses your build, test and lint commands. Correct them.</p>
 <p><code>npx niyamsutra &lt;command&gt;</code> does the same as <code>node .niyamsutra/scripts/niyamsutra.mjs &lt;command&gt;</code> inside an installed project.</p>
 <h2 id="4-work-a-ticket">4. Work a ticket</h2>
-<pre tabindex="0"><code>git checkout -b feature/ABC-123-short-name</code></pre>
+<div class="code"><pre tabindex="0"><code>git checkout -b feature/ABC-123-short-name</code></pre><button class="copy" type="button">Copy</button></div>
 <p>In your AI tool start the workflow skill (<code>/niyamsutra-workflow</code> in Claude Code, Cursor, Copilot and others). It takes the ticket through analysis, design, code and test, and stops for your approval.</p>
 <h2 id="5-gate-approve-push">5. Gate, approve, push</h2>
-<pre tabindex="0"><code>npx niyamsutra gate                                   # run all checks
+<div class="code"><pre tabindex="0"><code>npx niyamsutra gate                                   # run all checks
 npx niyamsutra approve code --reviewer &quot;Your Name&quot;    # a person, in their own terminal
 git add .niyamsutra/reports &amp;&amp; git commit -m &quot;chore(ABC-123): add gate report&quot;
-git push</code></pre>
+git push</code></pre><button class="copy" type="button">Copy</button></div>
 <p>The pre-push hook refuses a push without a fresh, passing report.</p>
 <p><strong>You know it works when</strong> the gate prints <code>GATE PASSED</code> and the push goes through. If it prints <code>FAIL</code>, the line says what to fix; see <a href="17-scenarios.html">real-world scenarios</a>.</p>
 <h2 id="without-npm">Without npm</h2>
 <p>Download the source from GitHub, then run <code>install.cmd &lt;project&gt;</code> on Windows or <code>./install.sh &lt;project&gt;</code> on macOS and Linux. Release downloads also include a <code>ready</code> archive: folders you can copy straight into a project.</p>
 <h2 id="remove-it">Remove it</h2>
 <p>Delete <code>.niyamsutra/</code>, <code>.githooks/</code>, the rule files the installer added and the <code>niyamsutra</code> workflow files, then run <code>git config --unset core.hooksPath</code>. <code>.niyamsutra/.kit-manifest.json</code> lists what was written; read it before deleting the folder.</p>
-<div class="pager"><a class="btn" href="01-executive-overview.html">Previous: Executive overview</a><a class="btn" href="17-scenarios.html">Next: Real-world scenarios</a></div></article></div>
+<div class="pager"><a class="prev" href="01-executive-overview.html"><small>Previous</small><strong>Executive overview</strong></a><a class="next" href="17-scenarios.html"><small>Next</small><strong>Real-world scenarios</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-path">The path</a></li><li><a href="#before-you-begin">Before you begin</a></li><li><a href="#1-scan-first-nothing-installed">1. Scan first (nothing installed)</a></li><li><a href="#2-install">2. Install</a></li><li><a href="#3-tell-it-about-your-project">3. Tell it about your project</a></li><li><a href="#4-work-a-ticket">4. Work a ticket</a></li><li><a href="#5-gate-approve-push">5. Gate, approve, push</a></li><li><a href="#without-npm">Without npm</a></li><li><a href="#remove-it">Remove it</a></li></ul></nav></div>
 </main>
 <footer><div class="wrap">
-<p>NiyamSutra AI 0.2.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
-<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
-<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
+<div class="cols">
+<div><p>Learn</p><ul><li><a href="../../niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="../../niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="../../samples/index.html">Real output</a></li><li><a href="../../niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="../../niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="../../llms.txt">llms.txt</a></li></ul></div>
+<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
+<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
+</div>
+<p class="legal">NiyamSutra AI 0.2.1. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
+<script>
+document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+</script>
 </body>
 </html>

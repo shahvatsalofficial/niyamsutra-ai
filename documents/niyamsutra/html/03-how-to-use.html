@@ -7,7 +7,7 @@
 <meta name="description" content="The kit ships skills for every stage of work, not only coding.">
 <meta name="author" content="Vatsal Shah">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/03-how-to-use.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiyamSutra AI">
 <meta property="og:title" content="How to use it | NiyamSutra AI">
@@ -22,62 +22,72 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="../../index.html">NiyamSutra AI</a>
-<nav aria-label="Main"><ul>
+<a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>NiyamSutra AI</a>
+<button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
+<details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
 <li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
 <li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
 <li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="../../samples/index.html">Proof</a></li>
 <li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
-</ul></nav>
-<button class="theme" type="button" onclick="const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}">Light / dark</button>
+</ul></nav></details>
 </div></header>
 <main id="main" class="wrap">
 <div class="layout"><aside class="toc"><details><summary>Chapters</summary><p>Start</p><ul><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="17-scenarios.html">Real-world scenarios</a></li></ul><p>Use it</p><ul><li><a href="03-how-to-use.html" aria-current="page">How to use it</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li></ul><p>How it works</p><ul><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="05-technical-reference.html">Technical reference</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="07-cli-reference.html">Command reference</a></li></ul><p>Trust and help</p><ul><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ul></details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article><h1 id="how-to-use-it">How to use it</h1>
 <h2 id="who-does-what">Who does what</h2>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Role</th><th scope="col">Does</th><th scope="col">Never does</th></tr></thead><tbody><tr><td>Developer</td><td>Works a ticket with an AI tool, runs the gate, commits the report, opens the pull request</td><td>Bypasses hooks or edits the gate to pass</td></tr><tr><td>AI agent</td><td>Writes artifacts, code and tests, runs the gate, records and resolves review findings</td><td>Approves, rejects or defers. These commands refuse in an agent shell</td></tr><tr><td>Reviewer</td><td>Reads the change and approves it under their own name</td><td>Approves under an AI-looking name (refused)</td></tr><tr><td>Lead</td><td>Chooses the profile, answers platform questions, reads reports, owns CODEOWNERS</td><td></td></tr><tr><td>Management</td><td>Reads maturity and audit reports</td><td></td></tr></tbody></table></div>
 <h2 id="a-normal-ticket">A normal ticket</h2>
-<figure tabindex="0"><a href="../../img/ticket.svg"><img src="../../img/ticket.svg" alt="Who does what on one ticket" loading="lazy"></a><figcaption>Who does what on one ticket</figcaption></figure>
+<figure><a href="../../img/ticket.svg"><img class="lt" src="../../img/ticket.svg" alt="Who does what on one ticket" loading="lazy"><img class="dk" src="../../img/ticket-dark.svg" alt="Who does what on one ticket" loading="lazy"></a><figcaption>Who does what on one ticket</figcaption></figure>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Step</th><th scope="col">In your AI tool</th><th scope="col">In a terminal</th></tr></thead><tbody><tr><td>Create artifacts</td><td>skill <code>niyamsutra-work-artifact</code></td><td><code>artifact new --type story --ticket ABC-123 --title &quot;...&quot;</code></td></tr><tr><td>Think first</td><td><code>niyamsutra-spec</code>, <code>niyamsutra-plan-all</code></td><td><code>decision add --title &quot;...&quot; --why &quot;...&quot;</code></td></tr><tr><td>Build</td><td><code>niyamsutra-codegen</code>, <code>niyamsutra-testgen</code>, <code>niyamsutra-debug</code></td><td></td></tr><tr><td>Review</td><td><code>niyamsutra-review</code></td><td><code>review list</code>, <code>review resolve &lt;id&gt;</code></td></tr><tr><td>Check</td><td><code>niyamsutra-verify</code></td><td><code>gate</code>, <code>health</code>, <code>security</code></td></tr><tr><td>Approve</td><td></td><td><code>approve code --reviewer &quot;Full Name&quot;</code></td></tr><tr><td>Release note</td><td><code>niyamsutra-release</code></td><td><code>release fragment</code></td></tr></tbody></table></div>
 <h2 id="which-skill-when">Which skill when</h2>
 <p>The kit ships skills for every stage of work, not only coding.</p>
-<figure tabindex="0"><a href="../../img/skills.svg"><img src="../../img/skills.svg" alt="Skills by stage of work" loading="lazy"></a><figcaption>Skills by stage of work</figcaption></figure>
+<figure><a href="../../img/skills.svg"><img class="lt" src="../../img/skills.svg" alt="Skills by stage of work" loading="lazy"><img class="dk" src="../../img/skills-dark.svg" alt="Skills by stage of work" loading="lazy"></a><figcaption>Skills by stage of work</figcaption></figure>
 <p>The full list is in <a href="12-skills-and-roles.html">Skills, roles and templates</a>.</p>
 <h2 id="common-jobs">Common jobs</h2>
 <h3 id="protect-a-risky-session">Protect a risky session</h3>
-<pre tabindex="0"><code>npx niyamsutra guard on src/payments     # ask before destructive commands, keep edits in this folder
-npx niyamsutra guard unfreeze            # a person lifts it</code></pre>
+<div class="code"><pre tabindex="0"><code>npx niyamsutra guard on src/payments     # ask before destructive commands, keep edits in this folder
+npx niyamsutra guard unfreeze            # a person lifts it</code></pre><button class="copy" type="button">Copy</button></div>
 <h3 id="review-a-change-with-a-second-ai">Review a change with a second AI</h3>
-<pre tabindex="0"><code>npx niyamsutra second-opinion --with codex --yes</code></pre>
+<div class="code"><pre tabindex="0"><code>npx niyamsutra second-opinion --with codex --yes</code></pre><button class="copy" type="button">Copy</button></div>
 <p>Nothing is sent without <code>--yes</code>, and a secret in the diff stops it. A receipt records what left the machine.</p>
 <h3 id="test-the-running-application">Test the running application</h3>
-<pre tabindex="0"><code>npx niyamsutra browse start
+<div class="code"><pre tabindex="0"><code>npx niyamsutra browse start
 npx niyamsutra browse goto http://localhost:3000
 npx niyamsutra browse a11y
 npx niyamsutra browse screenshot --full
-npx niyamsutra browse stop</code></pre>
+npx niyamsutra browse stop</code></pre><button class="copy" type="button">Copy</button></div>
 <p>It drives the Chrome or Edge already installed. A person signs in with <code>browse login</code>.</p>
 <h3 id="write-a-document">Write a document</h3>
-<pre tabindex="0"><code>npx niyamsutra doc types
+<div class="code"><pre tabindex="0"><code>npx niyamsutra doc types
 npx niyamsutra doc new --type architecture --level 2 --title &quot;Checkout&quot;
 npx niyamsutra doc lint docs/checkout-architecture.md
-npx niyamsutra doc html docs/checkout-architecture.md</code></pre>
+npx niyamsutra doc html docs/checkout-architecture.md</code></pre><button class="copy" type="button">Copy</button></div>
 <h3 id="stop-for-the-day-resume-tomorrow">Stop for the day, resume tomorrow</h3>
-<pre tabindex="0"><code>npx niyamsutra context save --note &quot;halfway through the retry logic&quot;
-npx niyamsutra context restore</code></pre>
+<div class="code"><pre tabindex="0"><code>npx niyamsutra context save --note &quot;halfway through the retry logic&quot;
+npx niyamsutra context restore</code></pre><button class="copy" type="button">Copy</button></div>
 <h3 id="release">Release</h3>
-<pre tabindex="0"><code>npx niyamsutra release fragment          # per branch
+<div class="code"><pre tabindex="0"><code>npx niyamsutra release fragment          # per branch
 npx niyamsutra release plan
-npx niyamsutra release stamp --yes       # a person</code></pre>
+npx niyamsutra release stamp --yes       # a person</code></pre><button class="copy" type="button">Copy</button></div>
 <h2 id="habits-that-pay-off">Habits that pay off</h2>
 <ul><li>Run <code>gate</code> before you think you are done, not after.</li><li>Record decisions while you still remember why.</li><li>Keep pull requests under the size limit; large changes are reviewed badly.</li><li>When a check is wrong for your project, change the configuration in a reviewed pull request. Do not bypass it.</li></ul>
-<div class="pager"><a class="btn" href="17-scenarios.html">Previous: Real-world scenarios</a><a class="btn" href="09-quality-gate-and-approvals.html">Next: Quality gate and approvals</a></div></article></div>
+<div class="pager"><a class="prev" href="17-scenarios.html"><small>Previous</small><strong>Real-world scenarios</strong></a><a class="next" href="09-quality-gate-and-approvals.html"><small>Next</small><strong>Quality gate and approvals</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#who-does-what">Who does what</a></li><li><a href="#a-normal-ticket">A normal ticket</a></li><li><a href="#which-skill-when">Which skill when</a></li><li><a href="#common-jobs">Common jobs</a></li><li><a href="#habits-that-pay-off">Habits that pay off</a></li></ul></nav></div>
 </main>
 <footer><div class="wrap">
-<p>NiyamSutra AI 0.2.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
-<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
-<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
+<div class="cols">
+<div><p>Learn</p><ul><li><a href="../../niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="../../niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="../../samples/index.html">Real output</a></li><li><a href="../../niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="../../niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="../../llms.txt">llms.txt</a></li></ul></div>
+<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
+<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
+</div>
+<p class="legal">NiyamSutra AI 0.2.1. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
+<script>
+document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+</script>
 </body>
 </html>

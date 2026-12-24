@@ -10,7 +10,7 @@
 [![Dependencies](https://img.shields.io/badge/dependencies-0-1f6f54)](package.json)
 [![License](https://img.shields.io/badge/license-Apache--2.0-b4530f)](LICENSE)
 
-Version 0.2.0 · [Website and docs](https://shahvatsalofficial.github.io/niyamsutra-ai/) · [Quick start](documents/niyamsutra/02-quick-start.md) · [Proof](documents/samples/README.md)
+Version 0.2.1 · [Website and docs](https://shahvatsalofficial.github.io/niyamsutra-ai/) · [Quick start](documents/niyamsutra/02-quick-start.md) · [Proof](documents/samples/README.md)
 
 ```bash
 npx niyamsutra scan                          # how mature is this project today? nothing is installed

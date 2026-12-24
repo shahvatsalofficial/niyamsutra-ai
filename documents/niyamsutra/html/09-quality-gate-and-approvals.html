@@ -7,7 +7,7 @@
 <meta name="description" content="A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.">
 <meta name="author" content="Vatsal Shah">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/09-quality-gate-and-approvals.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiyamSutra AI">
 <meta property="og:title" content="Quality gate and approvals | NiyamSutra AI">
@@ -22,45 +22,55 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="../../index.html">NiyamSutra AI</a>
-<nav aria-label="Main"><ul>
+<a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>NiyamSutra AI</a>
+<button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
+<details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
 <li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
 <li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
 <li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="../../samples/index.html">Proof</a></li>
 <li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
-</ul></nav>
-<button class="theme" type="button" onclick="const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}">Light / dark</button>
+</ul></nav></details>
 </div></header>
 <main id="main" class="wrap">
 <div class="layout"><aside class="toc"><details><summary>Chapters</summary><p>Start</p><ul><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="17-scenarios.html">Real-world scenarios</a></li></ul><p>Use it</p><ul><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="09-quality-gate-and-approvals.html" aria-current="page">Quality gate and approvals</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li></ul><p>How it works</p><ul><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="05-technical-reference.html">Technical reference</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="07-cli-reference.html">Command reference</a></li></ul><p>Trust and help</p><ul><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ul></details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article><h1 id="quality-gate-and-approvals">Quality gate and approvals</h1>
 <h2 id="in-one-picture">In one picture</h2>
-<figure tabindex="0"><a href="../../img/journey.svg"><img src="../../img/journey.svg" alt="The journey of one change from request to merge" loading="lazy"></a><figcaption>The journey of one change from request to merge</figcaption></figure>
+<figure><a href="../../img/journey.svg"><img class="lt" src="../../img/journey.svg" alt="The journey of one change from request to merge" loading="lazy"><img class="dk" src="../../img/journey-dark.svg" alt="The journey of one change from request to merge" loading="lazy"></a><figcaption>The journey of one change from request to merge</figcaption></figure>
 <h2 id="run-it">Run it</h2>
-<pre tabindex="0"><code>npx niyamsutra gate            # everything, for the branch
+<div class="code"><pre tabindex="0"><code>npx niyamsutra gate            # everything, for the branch
 npx niyamsutra gate --staged   # only staged changes
 npx niyamsutra gate --fast     # skip your slow commands
-npx niyamsutra gate --strict</code></pre>
+npx niyamsutra gate --strict</code></pre><button class="copy" type="button">Copy</button></div>
 <h2 id="checks">Checks</h2>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Check</th><th scope="col">Fails or warns when</th><th scope="col">Fix</th></tr></thead><tbody><tr><td>1A Branch naming</td><td>Branch does not match the pattern</td><td>Rename the branch</td></tr><tr><td>1A Commit message</td><td>Not <code>type(scope): summary</code></td><td>Amend</td></tr><tr><td>1A Files in sync</td><td>Tool files differ from the source</td><td><code>gen</code></td></tr><tr><td>2A Tests with code</td><td>Source changed, no test changed</td><td>Add tests</td></tr><tr><td>2B Size</td><td>Too many lines or files</td><td>Split</td></tr><tr><td>2B Secrets</td><td>A credential pattern in added lines</td><td>Remove it and rotate the secret</td></tr><tr><td>2B Commands</td><td>A configured command fails</td><td>Fix code or command</td></tr><tr><td>2C Findings</td><td>Open findings remain</td><td><code>resolve</code>, <code>reject --reason</code>, <code>defer --ticket</code></td></tr><tr><td>2C Ledgers</td><td>An old event was edited or deleted</td><td>Restore it</td></tr><tr><td>3A, 3B Approval</td><td>Agent work without a named approval, or changed since</td><td>A person approves</td></tr><tr><td>3B Platform review</td><td>CI: no approving review where required</td><td>Get a review</td></tr><tr><td>3C Quality</td><td>Too many reverts or hotfixes of agent work</td><td>Fix causes</td></tr></tbody></table></div>
 <h2 id="human-approval">Human approval</h2>
-<pre tabindex="0"><code>npx niyamsutra approve code --reviewer &quot;Full Name&quot;
-npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md</code></pre>
+<div class="code"><pre tabindex="0"><code>npx niyamsutra approve code --reviewer &quot;Full Name&quot;
+npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md</code></pre><button class="copy" type="button">Copy</button></div>
 <ul><li>Refused inside an AI agent shell.</li><li>Refused for names that look like an AI.</li><li>Tied to the exact content. Edit the code and the approval is stale.</li></ul>
-<figure tabindex="0"><a href="../../img/approval.svg"><img src="../../img/approval.svg" alt="An approval goes stale when the code changes" loading="lazy"></a><figcaption>An approval goes stale when the code changes</figcaption></figure>
+<figure><a href="../../img/approval.svg"><img class="lt" src="../../img/approval.svg" alt="An approval goes stale when the code changes" loading="lazy"><img class="dk" src="../../img/approval-dark.svg" alt="An approval goes stale when the code changes" loading="lazy"></a><figcaption>An approval goes stale when the code changes</figcaption></figure>
 <p>A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.</p>
 <h2 id="human-only-commands">Human-only commands</h2>
 <p><code>approve</code>, <code>review reject</code>, <code>review defer</code>, <code>maturity mark</code>, <code>guard unfreeze</code>, <code>guard careful off</code>, <code>browse login</code>, <code>release stamp</code>, <code>eval lock</code>, <code>team init</code>, <code>decision redact</code>, <code>queue run --yes</code>, <code>upgrade --yes</code>, <code>export --install</code>, <code>second-opinion --send-anyway</code>.</p>
 <h2 id="reports">Reports</h2>
 <p>The branch report is written to <code>.niyamsutra/reports/branches/&lt;branch&gt;-&lt;hash&gt;/</code>. Commit it. The pre-push hook refuses a push when it is missing, old or failing.</p>
 <p>See real output in <a href="../../samples/index.html">the samples</a>.</p>
-<div class="pager"><a class="btn" href="03-how-to-use.html">Previous: How to use it</a><a class="btn" href="08-configuration.html">Next: Configuration</a></div></article></div>
+<div class="pager"><a class="prev" href="03-how-to-use.html"><small>Previous</small><strong>How to use it</strong></a><a class="next" href="08-configuration.html"><small>Next</small><strong>Configuration</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#in-one-picture">In one picture</a></li><li><a href="#run-it">Run it</a></li><li><a href="#checks">Checks</a></li><li><a href="#human-approval">Human approval</a></li><li><a href="#human-only-commands">Human-only commands</a></li><li><a href="#reports">Reports</a></li></ul></nav></div>
 </main>
 <footer><div class="wrap">
-<p>NiyamSutra AI 0.2.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
-<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
-<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
+<div class="cols">
+<div><p>Learn</p><ul><li><a href="../../niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="../../niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="../../samples/index.html">Real output</a></li><li><a href="../../niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="../../niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="../../llms.txt">llms.txt</a></li></ul></div>
+<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
+<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
+</div>
+<p class="legal">NiyamSutra AI 0.2.1. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
+<script>
+document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+</script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # NiyamSutra AI
 
-> Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for 23 tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan. Node.js 22+, git, zero npm dependencies, no telemetry. Version 0.2.0. Created by Vatsal Shah.
+> Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for 23 tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan. Node.js 22+, git, zero npm dependencies, no telemetry. Version 0.2.1. Created by Vatsal Shah.
 
 Install: `npx niyamsutra init`. Scan without installing: `npx niyamsutra scan`. Source: https://github.com/shahvatsalofficial/niyamsutra-ai
 It is not a certification, not a sandbox and not a third-party security audit.
@@ -609,6 +609,8 @@ Your edits are kept. Migrations run in version order.
 | Workflow | Does |
 |---|---|
 | `ci.yml` | Package test on Linux and Windows with Node 22, 24 and 26; full self-test on each system |
+| `quality.yml` | The committed website matches its source and has no broken link; workflow lint |
+| `security.yml` | Dependency review on pull requests, workflow security scan, zero-dependency check |
 | `codeql.yml` | Static analysis |
 | `scorecard.yml` | OpenSSF Scorecard |
 | `pages.yml` | Publishes this documentation |
@@ -822,7 +824,7 @@ node tools/build-site.mjs        # documentation site
 
 # AI tools and compatibility
 
-Generated from the kit's tool table (version 0.2.0). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
+Generated from the kit's tool table (version 0.2.1). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
 
 ## Support levels
 
@@ -867,7 +869,7 @@ Product names belong to their owners. No affiliation or endorsement is implied. 
 
 # Skills, roles and templates
 
-Generated from the source (version 0.2.0): 64 skills, 6 roles, 31 templates.
+Generated from the source (version 0.2.1): 64 skills, 6 roles, 31 templates.
 
 ## Roles
 
@@ -1017,7 +1019,7 @@ Generated from the source (version 0.2.0): 64 skills, 6 roles, 31 templates.
 
 # Command reference
 
-Generated from the command-line help of version 0.2.0. Do not edit by hand.
+Generated from the command-line help of version 0.2.1. Do not edit by hand.
 
 ## From npm, in any folder
 

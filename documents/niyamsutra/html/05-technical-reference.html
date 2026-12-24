@@ -7,7 +7,7 @@
 <meta name="description" content="Each ledger event is one JSON file, so two branches rarely conflict.">
 <meta name="author" content="Vatsal Shah">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/05-technical-reference.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiyamSutra AI">
 <meta property="og:title" content="Technical reference | NiyamSutra AI">
@@ -22,16 +22,16 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="../../index.html">NiyamSutra AI</a>
-<nav aria-label="Main"><ul>
+<a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>NiyamSutra AI</a>
+<button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
+<details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
 <li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
 <li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
 <li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="../../samples/index.html">Proof</a></li>
 <li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
-</ul></nav>
-<button class="theme" type="button" onclick="const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}">Light / dark</button>
+</ul></nav></details>
 </div></header>
 <main id="main" class="wrap">
 <div class="layout"><aside class="toc"><details><summary>Chapters</summary><p>Start</p><ul><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="17-scenarios.html">Real-world scenarios</a></li></ul><p>Use it</p><ul><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li></ul><p>How it works</p><ul><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="05-technical-reference.html" aria-current="page">Technical reference</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="07-cli-reference.html">Command reference</a></li></ul><p>Trust and help</p><ul><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ul></details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article><h1 id="technical-reference">Technical reference</h1>
@@ -50,15 +50,25 @@
 <h2 id="exit-codes">Exit codes</h2>
 <p><code>0</code> success. <code>1</code> a check failed or the command refused. In the Claude Code hook, <code>2</code> blocks the tool call.</p>
 <h2 id="build-the-generated-files">Build the generated files</h2>
-<pre tabindex="0"><code>npm run build                    # guides and ready/ folders
+<div class="code"><pre tabindex="0"><code>npm run build                    # guides and ready/ folders
 node tools/build-samples.mjs     # proof samples, from real runs
-node tools/build-site.mjs        # documentation site</code></pre>
-<div class="pager"><a class="btn" href="06-architecture.html">Previous: Architecture</a><a class="btn" href="11-ai-tools.html">Next: AI tools and compatibility</a></div></article></div>
+node tools/build-site.mjs        # documentation site</code></pre><button class="copy" type="button">Copy</button></div>
+<div class="pager"><a class="prev" href="06-architecture.html"><small>Previous</small><strong>Architecture</strong></a><a class="next" href="11-ai-tools.html"><small>Next</small><strong>AI tools and compatibility</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#stack">Stack</a></li><li><a href="#repository-layout">Repository layout</a></li><li><a href="#what-gets-installed">What gets installed</a></li><li><a href="#data-model">Data model</a></li><li><a href="#environment-variables">Environment variables</a></li><li><a href="#exit-codes">Exit codes</a></li><li><a href="#build-the-generated-files">Build the generated files</a></li></ul></nav></div>
 </main>
 <footer><div class="wrap">
-<p>NiyamSutra AI 0.2.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
-<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
-<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
+<div class="cols">
+<div><p>Learn</p><ul><li><a href="../../niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="../../niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="../../samples/index.html">Real output</a></li><li><a href="../../niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="../../niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="../../llms.txt">llms.txt</a></li></ul></div>
+<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
+<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
+</div>
+<p class="legal">NiyamSutra AI 0.2.1. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
+<script>
+document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+</script>
 </body>
 </html>

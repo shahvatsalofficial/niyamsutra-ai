@@ -42,6 +42,8 @@ Your edits are kept. Migrations run in version order.
 | Workflow | Does |
 |---|---|
 | `ci.yml` | Package test on Linux and Windows with Node 22, 24 and 26; full self-test on each system |
+| `quality.yml` | The committed website matches its source and has no broken link; workflow lint |
+| `security.yml` | Dependency review on pull requests, workflow security scan, zero-dependency check |
 | `codeql.yml` | Static analysis |
 | `scorecard.yml` | OpenSSF Scorecard |
 | `pages.yml` | Publishes this documentation |

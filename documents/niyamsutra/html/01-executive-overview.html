@@ -7,7 +7,7 @@
 <meta name="description" content="AI coding tools write code quickly. Without shared rules the same speed produces untested changes, leaked secrets, reviews nobody acted on and no record of">
 <meta name="author" content="Vatsal Shah">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/01-executive-overview.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiyamSutra AI">
 <meta property="og:title" content="Executive overview | NiyamSutra AI">
@@ -22,16 +22,16 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="../../index.html">NiyamSutra AI</a>
-<nav aria-label="Main"><ul>
+<a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>NiyamSutra AI</a>
+<button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
+<details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
 <li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
 <li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
 <li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="../../samples/index.html">Proof</a></li>
 <li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
-</ul></nav>
-<button class="theme" type="button" onclick="const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}">Light / dark</button>
+</ul></nav></details>
 </div></header>
 <main id="main" class="wrap">
 <div class="layout"><aside class="toc"><details><summary>Chapters</summary><p>Start</p><ul><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html" aria-current="page">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="17-scenarios.html">Real-world scenarios</a></li></ul><p>Use it</p><ul><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li></ul><p>How it works</p><ul><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="05-technical-reference.html">Technical reference</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="07-cli-reference.html">Command reference</a></li></ul><p>Trust and help</p><ul><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ul></details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article><h1 id="executive-overview">Executive overview</h1>
@@ -43,11 +43,11 @@
 <p>It adds one folder, <code>.niyamsutra/</code>, to a project, plus git hooks, optional CI workflows and the rule files your chosen AI tools read. It does not change application code.</p>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Outcome</th><th scope="col">How</th></tr></thead><tbody><tr><td>Every AI tool follows the same rules</td><td>One source of rules and skills, generated into each tool's own format</td></tr><tr><td>Risky changes do not slip through</td><td>One gate, run on the developer machine and again in CI</td></tr><tr><td>A named person accepts agent work</td><td>Approval records tied to the exact change; they expire when the code changes</td></tr><tr><td>You can show what happened</td><td>A report per branch, plus append-only ledgers of findings and approvals</td></tr><tr><td>You know where you stand</td><td>A maturity scan with three levels and concrete next steps</td></tr></tbody></table></div>
 <h2 id="three-levels-of-maturity">Three levels of maturity</h2>
-<figure tabindex="0"><a href="../../img/levels.svg"><img src="../../img/levels.svg" alt="Three maturity levels climbing like stairs" loading="lazy"></a><figcaption>Three maturity levels climbing like stairs</figcaption></figure>
+<figure><a href="../../img/levels.svg"><img class="lt" src="../../img/levels.svg" alt="Three maturity levels climbing like stairs" loading="lazy"><img class="dk" src="../../img/levels-dark.svg" alt="Three maturity levels climbing like stairs" loading="lazy"></a><figcaption>Three maturity levels climbing like stairs</figcaption></figure>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Level</th><th scope="col">Meaning</th><th scope="col">Examples</th></tr></thead><tbody><tr><td>1. Standardise</td><td>Everyone follows the same rules, prompts and templates</td><td>Written constitution, skill library, work artifacts</td></tr><tr><td>2. Enforce</td><td>Machines check what can be checked</td><td>Tests with code, CI gate, dispositioned review findings</td></tr><tr><td>3. Agent-led with human approval</td><td>Agents produce, people decide</td><td>Named approvals, quality tracked after merge</td></tr></tbody></table></div>
 <h2 id="what-a-scan-shows">What a scan shows</h2>
 <p>The demo project, before and right after install. Real numbers from <a href="../../samples/index.html">the samples</a>.</p>
-<figure tabindex="0"><a href="../../img/maturity.svg"><img src="../../img/maturity.svg" alt="Maturity before and after install" loading="lazy"></a><figcaption>Maturity before and after install</figcaption></figure>
+<figure><a href="../../img/maturity.svg"><img class="lt" src="../../img/maturity.svg" alt="Maturity before and after install" loading="lazy"><img class="dk" src="../../img/maturity-dark.svg" alt="Maturity before and after install" loading="lazy"></a><figcaption>Maturity before and after install</figcaption></figure>
 <h2 id="cost-and-effort">Cost and effort</h2>
 <ul><li>Licence cost: none. Apache-2.0.</li><li>Infrastructure: none. No server, no account, no database.</li><li>Runtime: Node.js 22 or newer and git.</li><li>CI minutes: whatever your gate commands need, on your own CI.</li><li>Adoption: scan first (minutes), install on one project, turn checks from warning to failing when the team is ready.</li></ul>
 <h2 id="what-it-cannot-do">What it cannot do</h2>
@@ -55,12 +55,22 @@
 <ul><li>It cannot make a person read carefully.</li><li>A typed approval name is not a legal signature. Real separation of duties needs required reviews on your hosting platform.</li><li>Local hooks and guards reduce mistakes. They are not a sandbox against a hostile actor.</li><li>It is not a certification and not a third-party security audit.</li><li>The kit's own reviews were AI-assisted. Version 0.1.0 is the first public release and has no long track record.</li></ul>
 <h2 id="a-sensible-rollout">A sensible rollout</h2>
 <ol><li><code>npx niyamsutra scan</code> on a few projects. Share the reports.</li><li>Install on one willing team with the <code>standard</code> profile. Nothing optional blocks them.</li><li>After two weeks, set the real build, test and lint commands and turn on required reviews.</li><li>Move to <code>--profile=strict</code> where the risk justifies it.</li><li>Review the maturity report monthly.</li></ol>
-<div class="pager"><a class="btn" href="00-start-here.html">Previous: Start here</a><a class="btn" href="02-quick-start.html">Next: Quick start</a></div></article></div>
+<div class="pager"><a class="prev" href="00-start-here.html"><small>Previous</small><strong>Start here</strong></a><a class="next" href="02-quick-start.html"><small>Next</small><strong>Quick start</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-short-answer">The short answer</a></li><li><a href="#the-problem">The problem</a></li><li><a href="#what-niyamsutra-ai-does">What NiyamSutra AI does</a></li><li><a href="#three-levels-of-maturity">Three levels of maturity</a></li><li><a href="#what-a-scan-shows">What a scan shows</a></li><li><a href="#cost-and-effort">Cost and effort</a></li><li><a href="#what-it-cannot-do">What it cannot do</a></li><li><a href="#a-sensible-rollout">A sensible rollout</a></li></ul></nav></div>
 </main>
 <footer><div class="wrap">
-<p>NiyamSutra AI 0.2.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
-<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
-<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../../llms.txt">llms.txt</a></p>
+<div class="cols">
+<div><p>Learn</p><ul><li><a href="../../niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="../../niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="../../samples/index.html">Real output</a></li><li><a href="../../niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="../../niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="../../llms.txt">llms.txt</a></li></ul></div>
+<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
+<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
+</div>
+<p class="legal">NiyamSutra AI 0.2.1. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
+<script>
+document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+</script>
 </body>
 </html>

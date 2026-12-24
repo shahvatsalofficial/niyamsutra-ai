@@ -7,7 +7,7 @@
 <meta name="description" content="Real output of NiyamSutra AI commands on a demo project: scan, install, gate failures, secret blocking and refusal of AI self-approval.">
 <meta name="author" content="Vatsal Shah">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/samples/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiyamSutra AI">
 <meta property="og:title" content="Proof: real command output | NiyamSutra AI">
@@ -22,21 +22,21 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="../index.html">NiyamSutra AI</a>
-<nav aria-label="Main"><ul>
+<a class="brand" href="../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>NiyamSutra AI</a>
+<button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
+<details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
 <li><a href="../niyamsutra/html/00-start-here.html">Docs</a></li>
 <li><a href="../niyamsutra/html/02-quick-start.html">Quick start</a></li>
 <li><a href="../niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="../samples/index.html">Proof</a></li>
 <li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
-</ul></nav>
-<button class="theme" type="button" onclick="const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}">Light / dark</button>
+</ul></nav></details>
 </div></header>
 <main id="main" class="wrap">
 <h1>Proof, not promises</h1><p class="lead">Captured from real runs on a small demo project by <code>tools/build-samples.mjs</code>. Exit code 1 means a check stopped something.</p>
-<p class="cta"><a class="btn" href="sample-maturity-report.html">Sample maturity report</a><a class="btn" href="sample-gate-report.html">Sample gate report</a></p>
-<details class="faq-item" id="01-scan-before-txt"><summary>Maturity scan of a project without the kit (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra scan
+<p class="cta"><a class="btn primary" href="sample-maturity-report.html">Sample maturity report</a><a class="btn" href="sample-gate-report.html">Sample gate report</a></p>
+<details class="faq-item" id="01-scan-before-txt"><summary>Maturity scan of a project without the kit (exit 0)</summary><div class="code"><pre tabindex="0"><code>$ npx niyamsutra scan
 NiyamSutra maturity: Level 0 reached | L1 5%  L2 11%  L3 0% | platform No remote yet unknown
 NOTE: kit not installed in this project. Install it (install.cmd / install.sh / ready/) to fix the 1A-1C items.
 Do next:
@@ -52,11 +52,11 @@ Tools not chosen: node .niyamsutra/scripts/niyamsutra.mjs setup --tools=claude,c
 Report: demo-shop\.niyamsutra\reports\niyamsutra-maturity.html
 
 [exit code 0]
-</code></pre></details>
-<details class="faq-item" id="02-init-txt"><summary>Install into the project (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra init . --tools=claude,cursor
+</code></pre><button class="copy" type="button">Copy</button></div></details>
+<details class="faq-item" id="02-init-txt"><summary>Install into the project (exit 0)</summary><div class="code"><pre tabindex="0"><code>$ npx niyamsutra init . --tools=claude,cursor
 NiyamSutra docs: folder map updated, 282 tool file(s) regenerated.
 
-NiyamSutra kit 0.2.0 installed in demo-shop
+NiyamSutra kit 0.2.1 installed in demo-shop
   files added: 197, refreshed: 0, kept (you edited): 0   git hooks: active (core.hooksPath=.githooks)
   tools: claude, cursor
   stack detected: - Node.js / JavaScript-TypeScript (npm)
@@ -68,8 +68,8 @@ Next:
   5. Start a ticket in your tool(s): Claude Code /niyamsutra-workflow ABC-123 | Cursor /niyamsutra-workflow ABC-123
 
 [exit code 0]
-</code></pre></details>
-<details class="faq-item" id="03-gate-missing-test-txt"><summary>Gate: code changed, no test (exit 1)</summary><pre tabindex="0"><code>$ npx niyamsutra gate
+</code></pre><button class="copy" type="button">Copy</button></div></details>
+<details class="faq-item" id="03-gate-missing-test-txt"><summary>Gate: code changed, no test (exit 1)</summary><div class="code"><pre tabindex="0"><code>$ npx niyamsutra gate
 NiyamSutra gate | branch: feature/SHOP-1-discount | scope: main...HEAD | files: 1
   running test: node --test
 [PASS] 1A Branch naming - ok
@@ -106,8 +106,8 @@ Report written: .niyamsutra/reports/branches/feature-SHOP-1-discount-627038/niya
   3C PASS Agent output quality
 
 [exit code 1]
-</code></pre></details>
-<details class="faq-item" id="04-gate-with-test-txt"><summary>Gate: test added (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra gate
+</code></pre><button class="copy" type="button">Copy</button></div></details>
+<details class="faq-item" id="04-gate-with-test-txt"><summary>Gate: test added (exit 0)</summary><div class="code"><pre tabindex="0"><code>$ npx niyamsutra gate
 NiyamSutra gate | branch: feature/SHOP-1-discount | scope: main...HEAD | files: 4
   running test: node --test
 [PASS] 1A Branch naming - ok
@@ -144,8 +144,8 @@ Report written: .niyamsutra/reports/branches/feature-SHOP-1-discount-627038/niya
   3C PASS Agent output quality
 
 [exit code 0]
-</code></pre></details>
-<details class="faq-item" id="05-gate-secret-txt"><summary>Gate: a credential in the change is blocked (exit 1)</summary><pre tabindex="0"><code>$ npx niyamsutra gate --staged
+</code></pre><button class="copy" type="button">Copy</button></div></details>
+<details class="faq-item" id="05-gate-secret-txt"><summary>Gate: a credential in the change is blocked (exit 1)</summary><div class="code"><pre tabindex="0"><code>$ npx niyamsutra gate --staged
 NiyamSutra gate | branch: feature/SHOP-1-discount | scope: staged changes | files: 3 | fast
 [PASS] 1A Branch naming - ok
 [PASS] 2B Pull request size limit - 1 changed lines / 1 files (max 100000 / 1000)
@@ -155,18 +155,18 @@ NiyamSutra gate | branch: feature/SHOP-1-discount | scope: staged changes | file
 GATE FAILED: 1 check(s). No bypass: fix them.
 
 [exit code 1]
-</code></pre></details>
-<details class="faq-item" id="06-approve-by-ai-refused-txt"><summary>An AI agent cannot approve its own work (exit 1)</summary><pre tabindex="0"><code>$ npx niyamsutra approve code --reviewer &quot;AI Assistant&quot;
+</code></pre><button class="copy" type="button">Copy</button></div></details>
+<details class="faq-item" id="06-approve-by-ai-refused-txt"><summary>An AI agent cannot approve its own work (exit 1)</summary><div class="code"><pre tabindex="0"><code>$ npx niyamsutra approve code --reviewer &quot;AI Assistant&quot;
 NiyamSutra: approve records a HUMAN decision and cannot run in an AI agent shell (one of CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, NIYAMSUTRA_AI, CURSOR_AGENT, GEMINI_CLI, KIRO_AGENT, CODEX_AGENT is set). Open your own terminal and run it there.
 
 [exit code 1]
-</code></pre></details>
-<details class="faq-item" id="07-guard-txt"><summary>Guard stops a destructive command (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra guard check &quot;git push --force&quot;
+</code></pre><button class="copy" type="button">Copy</button></div></details>
+<details class="faq-item" id="07-guard-txt"><summary>Guard stops a destructive command (exit 0)</summary><div class="code"><pre tabindex="0"><code>$ npx niyamsutra guard check &quot;git push --force&quot;
 ASK: force push can overwrite work on the remote
 
 [exit code 0]
-</code></pre></details>
-<details class="faq-item" id="08-doctor-txt"><summary>Doctor: is the setup healthy (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra doctor
+</code></pre><button class="copy" type="button">Copy</button></div></details>
+<details class="faq-item" id="08-doctor-txt"><summary>Doctor: is the setup healthy (exit 0)</summary><div class="code"><pre tabindex="0"><code>$ npx niyamsutra doctor
 [OK] niyamsutra.config.json is valid JSON
 [OK] Node &gt;= 22 - v24.15.0
 [OK] Git repository
@@ -184,8 +184,8 @@ ASK: force push can overwrite work on the remote
 [WARN] CODEOWNERS has real owners - required reviewers need it
 
 [exit code 0]
-</code></pre></details>
-<details class="faq-item" id="09-scan-after-txt"><summary>Maturity scan after install (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra maturity --no-gh
+</code></pre><button class="copy" type="button">Copy</button></div></details>
+<details class="faq-item" id="09-scan-after-txt"><summary>Maturity scan after install (exit 0)</summary><div class="code"><pre tabindex="0"><code>$ npx niyamsutra maturity --no-gh
 NiyamSutra maturity: Level 0 reached | L1 62%  L2 63%  L3 75% | platform No remote yet unknown
   COMPLETED: 1A.constitution, 1A.sync, 1A.hooks, 1A.pr-template, 1B.skills, 1B.roles, 1B.tools, 1C.templates, 2A.ratio, 2B.ci, 2B.secrets, 2B.sast, 2B.deps, 2B.license, 2B.gate, 2B.cost, 1A.gitattributes, 1A.agent-trailer, 2B.base-scripts, 3B.platform-review, 3B.guard, 3C.tracking
   UPDATED: 1A.codeowners, 1C.tracker, 2A.tests, 2A.coverage, 2B.report, 2B.pr-size
@@ -202,8 +202,8 @@ Run &quot;niyamsutra-work-artifact&quot; in your tools: Claude Code /niyamsutra-
 Report: demo-shop\.niyamsutra\reports\niyamsutra-maturity.html
 
 [exit code 0]
-</code></pre></details>
-<details class="faq-item" id="10-tools-txt"><summary>Which AI tools are served (exit 0)</summary><pre tabindex="0"><code>$ npx niyamsutra tools
+</code></pre><button class="copy" type="button">Copy</button></div></details>
+<details class="faq-item" id="10-tools-txt"><summary>Which AI tools are served (exit 0)</summary><div class="code"><pre tabindex="0"><code>$ npx niyamsutra tools
 Tools (23 built in); selected: claude, cursor
 
 id          tool                                tier          selected  files
@@ -238,12 +238,22 @@ rules-only: the tool has no file-based skills/agents/commands: rules + an index 
 Change the selection: node .niyamsutra/scripts/niyamsutra.mjs setup --tools=claude,cursor [--prune]
 
 [exit code 0]
-</code></pre></details>
+</code></pre><button class="copy" type="button">Copy</button></div></details>
 </main>
 <footer><div class="wrap">
-<p>NiyamSutra AI 0.2.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
-<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
-<p><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a><a href="../llms.txt">llms.txt</a></p>
+<div class="cols">
+<div><p>Learn</p><ul><li><a href="../niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="../niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="../niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="../niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="../samples/index.html">Real output</a></li><li><a href="../niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="../niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="../llms.txt">llms.txt</a></li></ul></div>
+<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
+<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
+</div>
+<p class="legal">NiyamSutra AI 0.2.1. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
+<script>
+document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+</script>
 </body>
 </html>
