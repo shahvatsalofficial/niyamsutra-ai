@@ -4,6 +4,13 @@ All notable changes to NiyamSutra AI. Format: Keep a Changelog. Versioning: SemV
 
 ## [Unreleased]
 
+### Fixed
+
+- A ticket id is accepted as a commit scope: `feat(ABC-1): add login`. Existing installs keep their own `commits.pattern`.
+- `<command> --help` shows help and no longer runs the command.
+- A mistyped command is reported as unknown.
+- Website wording: the scan writes its report; approval is refused when an AI tool shell is detected.
+
 ## [0.2.1] - 2026-12-24
 
 ### Changed

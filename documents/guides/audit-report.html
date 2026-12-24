@@ -389,6 +389,13 @@ nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}nav a{color:var(--acc
 <h2 id="changelog">10. Changelog (from CHANGELOG.md)</h2>
 <p>All notable changes to NiyamSutra AI. Format: Keep a Changelog. Versioning: SemVer.</p>
 <h3>[Unreleased]</h3>
+<h4>Fixed</h4>
+<ul>
+<li>A ticket id is accepted as a commit scope: <code>feat(ABC-1): add login</code>. Existing installs keep their own <code>commits.pattern</code>.</li>
+<li><code>&lt;command&gt; --help</code> shows help and no longer runs the command.</li>
+<li>A mistyped command is reported as unknown.</li>
+<li>Website wording: the scan writes its report; approval is refused when an AI tool shell is detected.</li>
+</ul>
 <h3>[0.2.1] - 2026-12-24</h3>
 <h4>Changed</h4>
 <ul>

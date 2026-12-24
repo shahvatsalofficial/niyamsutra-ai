@@ -119,7 +119,7 @@ npx niyamsutra init --tools=claude,cursor,copilot
 
 **Situation.** Before rolling AI tools out to twenty projects, a lead wants facts.
 
-**What happens.** One read-only command gives a score per level. This is the demo project before and right after install.
+**What happens.** One command, which writes only its report, gives a score per level. This is the demo project before and right after install.
 
 ```bash
 npx niyamsutra scan

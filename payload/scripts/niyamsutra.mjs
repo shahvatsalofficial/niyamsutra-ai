@@ -66,8 +66,13 @@ try {
   } else if (cmd === 'hook') {
     await (await import('./gate.mjs')).hook(args(rest));
   } else if (!MAP[cmd]) {
+    if (cmd && !['help', '--help', '-h'].includes(cmd)) console.log(`Unknown command "${cmd}".\n`);
     console.log(HELP);
-    process.exitCode = cmd && cmd !== 'help' ? 1 : 0;
+    process.exitCode = cmd && !['help', '--help', '-h'].includes(cmd) ? 1 : 0;
+  } else if (rest.slice(0, rest.indexOf('--') < 0 ? rest.length : rest.indexOf('--')).some((a) => a === '--help' || a === '-h')) {
+    // Asking for help must never run the command (gate would run the project's tests).
+    const own = HELP.split('\n').filter((l) => l.startsWith('  ') && l.trim().split(/[ |]/)[0] === cmd);
+    console.log(own.length ? own.join('\n') : HELP);
   } else {
     const [file, fn = 'run'] = MAP[cmd].split('#');
     await (await import(file))[fn](args(rest));

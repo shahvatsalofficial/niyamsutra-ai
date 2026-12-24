@@ -69,7 +69,7 @@ GATE FAILED: 1 check(s). No bypass: fix them.</code></pre></div>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"/></svg><strong>Same rules everywhere</strong><span>One source of rules and skills, written into the format each tool reads.</span></li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.500-1 8-4 8-9V6zM8.5 12l2.5 2.5 4.500-5"/></svg><strong>One gate, two places</strong><span>The same checks and your own build and lint commands, on the laptop and again in CI.</span></li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><strong>People decide</strong><span>Approval commands refuse to run for an AI agent. An approval expires when the code changes.</span></li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M13 16V8M18 16v-6"/></svg><strong>Know where you stand</strong><span>A read-only maturity scan, three levels, concrete next steps. No install needed.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-4M13 16V8M18 16v-6"/></svg><strong>Know where you stand</strong><span>A maturity scan that leaves your code alone, three levels, concrete next steps. No install needed.</span></li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><strong>Evidence you can show</strong><span>A report per branch and append-only ledgers of findings and approvals.</span></li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/></svg><strong>Stays on your machine</strong><span>No telemetry, account or server. Sending anything needs an explicit yes.</span></li>
 </ul>
@@ -94,7 +94,7 @@ GATE FAILED: 1 check(s). No bypass: fix them.</code></pre></div>
 <ul class="cards stories">
 <li><strong><a href="niyamsutra/html/17-scenarios.html#friday-evening-no-test">Friday evening, no test</a></strong><span>The gate fails in seconds, not in production on Monday.</span></li>
 <li><strong><a href="niyamsutra/html/17-scenarios.html#a-token-slips-into-a-file">A token slips into a file</a></strong><span>The secret scan names the file and line.</span></li>
-<li><strong><a href="niyamsutra/html/17-scenarios.html#the-agent-tries-to-approve-its-own-work">The agent approves itself</a></strong><span>Refused. Only a person can approve.</span></li>
+<li><strong><a href="niyamsutra/html/17-scenarios.html#the-agent-tries-to-approve-its-own-work">The agent approves itself</a></strong><span>Refused when an AI tool shell is detected.</span></li>
 <li><strong><a href="niyamsutra/html/17-scenarios.html#one-small-change-after-approval">One line changes after approval</a></strong><span>The approval goes stale.</span></li>
 </ul>
 </section>
@@ -131,7 +131,7 @@ GATE FAILED: 1 check(s). No bypass: fix them.</code></pre></div>
 
 <div class="band"><div class="wrap">
 <h2>Try it on your project</h2>
-<p>The scan only reads. Run it in any folder and see what is missing.</p>
+<p>The scan writes only its own report. Run it in any folder and see what is missing.</p>
 <div class="cta"><a class="btn primary" href="niyamsutra/html/02-quick-start.html">Start in five minutes</a><a class="btn" href="https://github.com/shahvatsalofficial/niyamsutra-ai">View on GitHub</a></div>
 </div></div>
 </main>
