@@ -10,8 +10,8 @@ const pages = fs.readdirSync(DOCS, { recursive: true }).filter((f) => f.endsWith
 const bad = [];
 let links = 0;
 for (const page of pages) {
-  const html = fs.readFileSync(page, 'utf8').replace(/<(script|style|pre)\b[\s\S]*?<\/\1>/g, '');
-  for (const [, href] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
+  const html = fs.readFileSync(page, 'utf8');
+  for (const [, href] of html.matchAll(/<(?:a|link|img|script|source)\b[^<>]*?\s(?:href|src)="([^"]*)"/g)) {
     if (/^([a-z]+:|\/\/)/i.test(href)) continue; // other sites, mailto:, data:
     links++;
     const [file, hash] = href.split('#');

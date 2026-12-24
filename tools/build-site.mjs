@@ -292,7 +292,7 @@ chapters.forEach((c, i) => {
   const prev = chapters[i - 1];
   const next = chapters[i + 1];
   const sections = [...html.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)];
-  const onPage = sections.length > 1 ? `<nav class="onpage" aria-label="On this page"><p>On this page</p><ul>${sections.map(([, id, label]) => `<li><a href="#${id}">${label.replace(/<[^>]+>/g, '')}</a></li>`).join('')}</ul></nav>` : '';
+  const onPage = sections.length > 1 ? `<nav class="onpage" aria-label="On this page"><p>On this page</p><ul>${sections.map(([, id, label]) => `<li><a href="#${id}">${label.split(/<[^<>]*>/).join('')}</a></li>`).join('')}</ul></nav>` : '';
   const turn = (x, cls, word) => (x ? `<a class="${cls}" href="${x.name}.html"><small>${word}</small><strong>${esc(x.title)}</strong></a>` : '<span></span>');
   urls.push(page({
     file: path.join(MD, 'html', c.name + '.html'),
