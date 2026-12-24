@@ -73,6 +73,10 @@ try {
   const scan = cli(['scan', proj, '--no-gh'], proj);
   ok(scan.code === 0 && fs.existsSync(path.join(proj, '.niyamsutra/reports/niyamsutra-maturity.html')), 'scan works without an install', scan.out);
 
+  const typo = cli(['hepl'], proj);
+  ok(typo.code === 1 && /unknown command "hepl"/.test(typo.out), 'a typo is reported as unknown, not as a missing install', typo.out);
+  for (const c of ['init', 'scan']) ok(cli([c, '--help'], proj).code === 0, c + ' --help prints help');
+
   const init = cli(['init', proj, '--tools=claude,cursor'], proj);
   ok(init.code === 0 && fs.existsSync(path.join(proj, '.niyamsutra/scripts/niyamsutra.mjs')), 'init installs into a project', init.out);
   ok(fs.existsSync(path.join(proj, 'CLAUDE.md')) && fs.existsSync(path.join(proj, '.cursor')), 'init writes the files of the chosen tools');
@@ -82,6 +86,13 @@ try {
   fs.mkdirSync(sub, { recursive: true });
   const ver = cli(['doctor'], sub);
   ok(ver.code !== null && /Node >= 22/.test(ver.out), 'commands are forwarded from a sub-folder', ver.out);
+
+  const gh = cli(['gate', '--help'], proj);
+  ok(gh.code === 0 && !/GATE (PASSED|FAILED)|running test/.test(gh.out), 'gate --help does not run the gate', gh.out);
+  const bad = cli(['gaet'], proj);
+  ok(bad.code === 1 && /Unknown command "gaet"/.test(bad.out), 'the installed kit names an unknown command', bad.out);
+  const re = new RegExp(JSON.parse(fs.readFileSync(path.join(proj, '.niyamsutra/niyamsutra.config.json'), 'utf8')).commits.pattern);
+  ok(re.test('feat(ABC-1): add multiply') && !re.test('add multiply'), 'a ticket id is a valid commit scope');
 
   const up = cli(['upgrade', proj, '--check'], app);
   ok(up.code === 0 && new RegExp('available ' + VERSION.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(up.out), 'upgrade --check reads the package version', up.out);

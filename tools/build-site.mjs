@@ -378,7 +378,7 @@ ${[
   ['<path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"/>', 'Same rules everywhere', 'One source of rules and skills, written into the format each tool reads.'],
   ['<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.500-1 8-4 8-9V6zM8.5 12l2.5 2.5 4.500-5"/>', 'One gate, two places', 'The same checks and your own build and lint commands, on the laptop and again in CI.'],
   ['<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>', 'People decide', 'Approval commands refuse to run for an AI agent. An approval expires when the code changes.'],
-  ['<path d="M4 20V4M4 20h16M8 16v-4M13 16V8M18 16v-6"/>', 'Know where you stand', 'A read-only maturity scan, three levels, concrete next steps. No install needed.'],
+  ['<path d="M4 20V4M4 20h16M8 16v-4M13 16V8M18 16v-6"/>', 'Know where you stand', 'A maturity scan that leaves your code alone, three levels, concrete next steps. No install needed.'],
   ['<path d="M6 3h12v18l-6-4-6 4z"/>', 'Evidence you can show', 'A report per branch and append-only ledgers of findings and approvals.'],
   ['<path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/>', 'Stays on your machine', 'No telemetry, account or server. Sending anything needs an explicit yes.'],
 ].map(([d, h, p]) => `<li>${svgIcon(d)}<strong>${h}</strong><span>${p}</span></li>`).join('\n')}
@@ -402,7 +402,7 @@ ${figure('one-source', 'One source of rules becomes files for every tool')}
 <section class="section">
 <h2 id="stories">Sound familiar?</h2>
 <ul class="cards stories">
-${[['friday-evening-no-test', 'Friday evening, no test', 'The gate fails in seconds, not in production on Monday.'], ['a-token-slips-into-a-file', 'A token slips into a file', 'The secret scan names the file and line.'], ['the-agent-tries-to-approve-its-own-work', 'The agent approves itself', 'Refused. Only a person can approve.'], ['one-small-change-after-approval', 'One line changes after approval', 'The approval goes stale.']].map(([id, h, p]) => `<li><strong><a href="niyamsutra/html/17-scenarios.html#${id}">${h}</a></strong><span>${p}</span></li>`).join('\n')}
+${[['friday-evening-no-test', 'Friday evening, no test', 'The gate fails in seconds, not in production on Monday.'], ['a-token-slips-into-a-file', 'A token slips into a file', 'The secret scan names the file and line.'], ['the-agent-tries-to-approve-its-own-work', 'The agent approves itself', 'Refused when an AI tool shell is detected.'], ['one-small-change-after-approval', 'One line changes after approval', 'The approval goes stale.']].map(([id, h, p]) => `<li><strong><a href="niyamsutra/html/17-scenarios.html#${id}">${h}</a></strong><span>${p}</span></li>`).join('\n')}
 </ul>
 </section>
 </div>
@@ -434,7 +434,7 @@ ${figure('maturity', 'Maturity before and after install')}
 
 <div class="band"><div class="wrap">
 <h2>Try it on your project</h2>
-<p>The scan only reads. Run it in any folder and see what is missing.</p>
+<p>The scan writes only its own report. Run it in any folder and see what is missing.</p>
 <div class="cta"><a class="btn primary" href="niyamsutra/html/02-quick-start.html">Start in five minutes</a><a class="btn" href="${REPO}">View on GitHub</a></div>
 </div></div>`,
 }));

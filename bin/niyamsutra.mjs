@@ -59,6 +59,11 @@ function main(argv) {
     return 1;
   }
   const [cmd = 'help', ...rest] = argv;
+  const wantsHelp = rest.includes('--help') || rest.includes('-h');
+  if (wantsHelp && ['init', 'install', 'scan', 'one-click', 'upgrade'].includes(cmd)) {
+    console.log(HELP);
+    return 0;
+  }
   switch (cmd) {
     case 'help':
     case '--help':
@@ -96,6 +101,11 @@ function main(argv) {
 
   const project = installedProject(process.cwd());
   if (!project) {
+    const map = fs.readFileSync(path.join(PKG, 'payload', 'scripts', 'niyamsutra.mjs'), 'utf8').match(/const MAP = \{.*\}/)[0];
+    if (cmd !== 'hook' && !new RegExp(`[{,]\\s*'?${cmd.replace(/[^\w-]/g, '?')}'?:`).test(map)) {
+      console.error(`niyamsutra: unknown command "${cmd}". All commands: npx niyamsutra help`);
+      return 1;
+    }
     console.error(`niyamsutra: "${cmd}" needs a project with the kit installed. Run: npx niyamsutra init\nAll commands: npx niyamsutra help`);
     return 1;
   }

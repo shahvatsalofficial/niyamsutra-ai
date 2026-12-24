@@ -6,7 +6,7 @@
 |---|---|
 | What is it? | Rules, checks and approvals around AI coding tools, kept inside your repository |
 | What does it cost? | No licence fee, no server, no account |
-| How long to try? | One command, read-only |
+| How long to try? | One command; it writes only its own report |
 | What is the main risk? | A young project: first public release, reviews so far were AI-assisted |
 
 ## The problem
