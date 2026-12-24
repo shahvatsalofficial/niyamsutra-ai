@@ -71,7 +71,7 @@ try {
     process.exitCode = cmd && !['help', '--help', '-h'].includes(cmd) ? 1 : 0;
   } else if (rest.slice(0, rest.indexOf('--') < 0 ? rest.length : rest.indexOf('--')).some((a) => a === '--help' || a === '-h')) {
     // Asking for help must never run the command (gate would run the project's tests).
-    const own = HELP.split('\n').filter((l) => new RegExp(`^  ${cmd}(?![\\w-])`).test(l));
+    const own = HELP.split('\n').filter((l) => l.startsWith('  ') && l.trim().split(/[ |]/)[0] === cmd);
     console.log(own.length ? own.join('\n') : HELP);
   } else {
     const [file, fn = 'run'] = MAP[cmd].split('#');
