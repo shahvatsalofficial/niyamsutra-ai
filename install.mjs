@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // NiyamSutra installer / upgrader. Usage: node install.mjs [targetDir] [--tracker=jira|redmine|none] [--key=ABC] [--url=https://...]
 //   [--all | --single] [--depth=N]  (a folder holding several projects: --all installs in each, --single treats the folder itself as the project)
-//   [--owners=@a,@b] [--tools=claude,cursor,...] [--platform=github|gitlab|...] [--plan=...] [--ci=repo|central|none] [--docs=md|md+html] [--no-hooks] [--no-git-config] [--no-ci] [--quiet] [--force]
+//   [--owners=@a,@b] [--tools=claude,cursor,...] [--platform=github|gitlab|...] [--plan=...] [--ci=repo|central|none] [--docs=md|md+html] [--light] [--no-hooks] [--no-git-config] [--no-ci] [--quiet] [--force]
 // Re-running upgrades: kit files are refreshed, files you edited are kept (new default is written as <file>.kit-new).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,7 +26,7 @@ for (let i = 0; i < raw.length; i++) {
   else a[k] = true;
 }
 const die = (m) => { console.error('NiyamSutra install: ' + m); process.exit(1); };
-const KNOWN = [...VALUE_FLAGS, 'no-hooks', 'no-git-config', 'no-ci', 'quiet', 'force', 'all', 'single'];
+const KNOWN = [...VALUE_FLAGS, 'no-hooks', 'no-git-config', 'no-ci', 'quiet', 'force', 'all', 'single', 'light'];
 for (const k of Object.keys(a)) if (!KNOWN.includes(k)) die(`unknown option --${k}. Valid: ${KNOWN.map((x) => '--' + x).join(' ')}`);
 if (+process.versions.node.split('.')[0] < 22) die('Node 22+ required');
 const target = path.resolve(pos[0] || process.cwd());
@@ -218,6 +218,9 @@ if (freshCfg || a.force) {
   cfg.platform = { ...(cfg.platform || {}), ...(a.platform ? { kind: a.platform } : {}), ...(a.plan ? { plan: a.plan } : {}), ...(a.ci ? { ciLocation: a.ci } : {}) };
   if (a.docs) cfg.docs = { ...(cfg.docs || {}), format: a.docs };
   if (a.profile) applyProfile(cfg);
+  if (a.light) cfg.skillSet = 'core';
+  // New installs only; the test suite, which has no terminal, sets the variable.
+  if (!process.env.NIYAMSUTRA_INSTALL_NO_TERMINAL) cfg.hitl = { ...(cfg.hitl || {}), requireTerminal: true };
   fs.writeFileSync(T(cfgPath), JSON.stringify(cfg, null, 2) + '\n');
 } else {
   const cfg = JSON.parse(readT(cfgPath));
@@ -226,6 +229,7 @@ if (freshCfg || a.force) {
   const added = deepAdd(cfg, payCfg);
   const prof = a.profile ? applyProfile(cfg) : false;
   if (added || prof || toolsFixed) { fs.writeFileSync(T(cfgPath), JSON.stringify(cfg, null, 2) + '\n'); notes.push(`config: ${added} new setting(s) from kit ${VERSION} added with defaults (your values untouched)`); }
+  if (a.light) notes.push('--light was NOT applied to the existing config (use: node .niyamsutra/scripts/niyamsutra.mjs config set skillSet core, then gen --prune)');
   if (a.tracker || a.tools || a.key || a.url || a.platform || a.plan || a.ci || a.docs) notes.push('config already exists: --tracker/--key/--url/--tools/--platform/--plan/--ci/--docs were NOT applied (use: node .niyamsutra/scripts/niyamsutra.mjs setup ...) (or use --force)');
   if ((cfg.tools || []).length > 8) notes.push('config lists ' + cfg.tools.length + ' AI tools: if the team uses fewer, run: node .niyamsutra/scripts/niyamsutra.mjs setup --tools=<yours> --prune');
   if (a.profile) notes.push(`profile "${a.profile}" applied to the existing config`);

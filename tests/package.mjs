@@ -6,7 +6,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+// Decide here whether a run counts as an AI agent; the shell that started the test must not.
+for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT']) delete process.env[k];
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VERSION = fs.readFileSync(path.join(KIT, 'payload/VERSION'), 'utf8').trim();
@@ -93,6 +95,24 @@ try {
   ok(bad.code === 1 && /Unknown command "gaet"/.test(bad.out), 'the installed kit names an unknown command', bad.out);
   const re = new RegExp(JSON.parse(fs.readFileSync(path.join(proj, '.niyamsutra/niyamsutra.config.json'), 'utf8')).commits.pattern);
   ok(re.test('feat(ABC-1): add multiply') && !re.test('add multiply'), 'a ticket id is a valid commit scope');
+
+  // Approval needs a person at a terminal on a new install.
+  const appr = cli(['approve', 'code', '--reviewer', 'Some Person'], proj);
+  const committed = !/no commits yet/.test(appr.out);
+  ok(appr.code === 1 && (!committed || /needs a real terminal/.test(appr.out)), 'approve is refused without a terminal', appr.out);
+  const { PassThrough } = await import('node:stream');
+  const { confirmHuman } = await import(pathToFileURL(path.join(KIT, 'payload/scripts/lib.mjs')).href);
+  const tty = () => Object.assign(new PassThrough(), { isTTY: true });
+  const input = tty(), output = tty();
+  const asked = confirmHuman('abc123', input, output);
+  input.write('abc123\n');
+  ok(await asked === undefined, 'typing the shown code confirms');
+
+  const light = path.join(proj, '..', 'light-' + path.basename(proj));
+  fs.mkdirSync(light, { recursive: true }); made.push(light);
+  const li = cli(['init', light, '--tools=claude', '--light'], light);
+  const skillsIn = fs.readdirSync(path.join(light, '.claude/skills'));
+  ok(li.code === 0 && skillsIn.length === 8, 'init --light puts 8 skills into the AI tool, not 64', String(skillsIn.length) + li.out);
 
   const up = cli(['upgrade', proj, '--check'], app);
   ok(up.code === 0 && new RegExp('available ' + VERSION.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(up.out), 'upgrade --check reads the package version', up.out);

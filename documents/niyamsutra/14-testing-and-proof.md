@@ -51,3 +51,36 @@ The package test also runs on Node 22, 24 and 26. macOS was part of the 0.1.0 ru
 - Real vendor tools opening the experimental file layouts.
 - A live GitHub Enterprise or GitLab instance.
 - macOS, from 0.2.0 on.
+
+## Planted problems: what the gate stops and what it misses
+
+One problem at a time is added to a small Node project installed with `--light` and default settings, then the real gate runs. Reproduce it with `node tests/planted.mjs`.
+
+<!-- planted:start -->
+The gate stopped **11 of 18** planted problems and wrongly stopped **0 of 2** clean changes.
+
+| Planted | Result | Stopped by |
+|---|---|---|
+| clean: a change with its test | passed, as it should | - |
+| clean: documentation only | passed, as it should | - |
+| AWS access key in code | stopped | Secret & credential scan |
+| GitHub token in code | stopped | Secret & credential scan |
+| private key in code | stopped | Secret & credential scan |
+| password inside a database address | stopped | Secret & credential scan |
+| hard-coded password | stopped | Secret & credential scan |
+| .env file committed | stopped | Secret & credential scan |
+| code without any test | stopped | Tests ship with implementation |
+| a failing test | stopped | Automated tests |
+| change too large to review (600 lines) | stopped | Pull request size limit |
+| commit message with no type | stopped | Commit message convention |
+| branch name with no ticket | stopped | Branch naming |
+| wrong result, test too weak to notice | **missed** | - |
+| test with nothing to assert | **missed** | - |
+| test switched off with skip | **missed** | - |
+| SQL built from user input | **missed** | - |
+| eval of user input | **missed** | - |
+| secret hidden with base64 | **missed** | - |
+| secret split into two pieces | **missed** | - |
+<!-- planted:end -->
+
+The misses need other tools or a person: review, a static analyser such as Semgrep (the CI workflow runs one as its own job, which this test does not include), and your platform's secret scanning.

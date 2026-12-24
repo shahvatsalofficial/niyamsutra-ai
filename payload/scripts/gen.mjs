@@ -60,6 +60,9 @@ export function validateCustom(list) {
 }
 const ls = (d) => (fs.existsSync(path.join(SRC, d)) ? fs.readdirSync(path.join(SRC, d)).sort() : []);
 
+// --light / skillSet "core": only these go into the AI tools' folders (all stay readable in .niyamsutra/src/skills).
+export const CORE_SKILLS = ['workflow', 'spec', 'testgen', 'debug', 'verify', 'review', 'review-disposition', 'pr-ready'].map((n) => 'niyamsutra-' + n);
+
 export function load() {
   const cons = ls('constitution').filter((f) => f.endsWith('.md')).map((f) => ({ file: f, name: f.replace(/\.md$/, ''), ...parseFM(read(path.join(SRC, 'constitution', f))) }));
   const agents = ls('agents').filter((f) => f.endsWith('.md')).map((f) => ({ name: f.replace(/\.md$/, ''), ...parseFM(read(path.join(SRC, 'agents', f))) }));
@@ -70,7 +73,8 @@ export function load() {
 }
 
 export function build(cfg = config()) {
-  const { cons, agents, skills, rules } = load();
+  const { cons, agents, skills: library, rules } = load();
+  const skills = cfg.skillSet === 'core' ? library.filter((s) => CORE_SKILLS.includes(s.name)) : library;
   const tools = cfg.tools && cfg.tools.length ? cfg.tools : ['agents']; // only the tools the team uses; never all 16 by default
   const has = (t) => tools.includes(t);
   const out = [];
@@ -80,7 +84,8 @@ export function build(cfg = config()) {
   const mrg = (p, s) => { if (!seenM.has(key(p)) && !seen.has(key(p))) { seenM.add(key(p)); out.push([p.replace(/\\/g, '/').replace(/^\.\//, ''), s, 'merge']); } };
   const d = (x) => x.fm.description || x.name;
 
-  const list = skills.map((s) => `- \`${s.name}\` - ${d(s)}`).join('\n');
+  const more = skills.length < library.length ? `\n\n${library.length - skills.length} more skills: read \`.niyamsutra/src/skills/<name>/SKILL.md\` when a task needs one, or switch all on with \`niyamsutra config set skillSet all\` then \`niyamsutra gen\`.` : '';
+  const list = skills.map((s) => `- \`${s.name}\` - ${d(s)}`).join('\n') + more;
   const roles = agents.map((a) => `- \`${a.name}\` - ${d(a)}`).join('\n');
   const cli = '## NiyamSutra commands\n`niyamsutra <cmd>` means `node .niyamsutra/scripts/niyamsutra.mjs <cmd>` (wrappers: `.niyamsutra\\niyamsutra.cmd` on Windows, `.niyamsutra/niyamsutra.sh` elsewhere). Commands: gen, gate, artifact, review, approve, quality, report, docs, maturity, merge, feedback, version, doctor, protect. Run `gate` before every push. Human-only (never run by an agent): approve, review reject|defer, maturity mark.';
   const files = cons.map((c) => `.niyamsutra/src/constitution/${c.file}`);

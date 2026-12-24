@@ -62,7 +62,7 @@ NiyamSutra: approve records a HUMAN decision and cannot run in an AI agent shell
 
 **What the developer does.** Reads the change, opens their own terminal and approves under their own name.
 
-**Limit.** The agent is detected from its shell environment. That stops mistakes, not a determined attacker. Turn on required reviews for real separation of duties.
+**Limit.** The agent is detected from its shell environment, and on new installs approval also needs a typed code at a real terminal. That stops mistakes, not a determined attacker. Turn on required reviews for real separation of duties.
 
 ## A force push at midnight
 

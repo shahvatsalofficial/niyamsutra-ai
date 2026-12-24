@@ -1,0 +1,22 @@
+{
+  "name": "niyamsutra",
+  "version": "0.3.0",
+  "description": "Core NiyamSutra skills and six agent roles. For the quality gate, human approval and git hooks, also run: npx niyamsutra init --light",
+  "author": {
+    "name": "Vatsal Shah",
+    "url": "https://shahvatsal.com"
+  },
+  "homepage": "https://shahvatsalofficial.github.io/niyamsutra-ai/",
+  "repository": "https://github.com/shahvatsalofficial/niyamsutra-ai",
+  "license": "Apache-2.0",
+  "skills": [
+    "./payload/src/skills/niyamsutra-workflow",
+    "./payload/src/skills/niyamsutra-spec",
+    "./payload/src/skills/niyamsutra-testgen",
+    "./payload/src/skills/niyamsutra-debug",
+    "./payload/src/skills/niyamsutra-verify",
+    "./payload/src/skills/niyamsutra-review",
+    "./payload/src/skills/niyamsutra-review-disposition",
+    "./payload/src/skills/niyamsutra-pr-ready"
+  ]
+}
