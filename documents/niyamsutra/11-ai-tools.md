@@ -1,6 +1,6 @@
 # AI tools and compatibility
 
-Generated from the kit's tool table (version 0.2.0). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
+Generated from the kit's tool table (version 0.2.1). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
 
 ## Support levels
 

@@ -4,7 +4,7 @@ Same text in `CLAUDE.md`, `AGENTS.md` and `GEMINI.md`.
 
 ## What this is
 
-NiyamSutra AI, version in `VERSION` (0.2.0). Agentic SDLC kit. It installs into any project as a `.niyamsutra` folder and gives AI coding tools (Claude Code, Cursor, Codex, Gemini CLI, Kiro and 18 more) the same stages, roles, skills, gates and evidence ledgers. Node 22+, zero dependencies, ESM `.mjs`. Licence: Apache 2.0.
+NiyamSutra AI, version in `VERSION` (0.2.1). Agentic SDLC kit. It installs into any project as a `.niyamsutra` folder and gives AI coding tools (Claude Code, Cursor, Codex, Gemini CLI, Kiro and 18 more) the same stages, roles, skills, gates and evidence ledgers. Node 22+, zero dependencies, ESM `.mjs`. Licence: Apache 2.0.
 Public name: **NiyamSutra AI**. Repo slug `niyamsutra-ai` under github.com/shahvatsalofficial. CLI: `niyamsutra`. Install folder: `.niyamsutra`. Skills and roles: `niyamsutra-*`.
 
 ## Find your way (all tools: Claude Code, Cursor, Antigravity)
@@ -35,7 +35,7 @@ Cursor reads `AGENTS.md`, Claude Code reads `CLAUDE.md`, Antigravity and Gemini 
 | `bin/`, `package.json` | The npm package `niyamsutra` (`npm run test:package`) |
 | `documents/` | Documentation and website. Edit `niyamsutra/*.md` (not 07, 11, 12: generated), then `node tools/build-samples.mjs; node tools/build-site.mjs`. Never edit the HTML |
 | `install.*`, `scan.*`, `one-click.mjs`, `projects.mjs`, `NiyamSutra-Setup.*` | Installers and scanners for a person to run |
-| `COMPLETE-GUIDE.*`, `SCAN-GUIDE.html`, `AUDIT-REPORT-v0.2.0.html`, `GETTING-STARTED.html` | Generated documents for developers and management |
+| `COMPLETE-GUIDE.*`, `SCAN-GUIDE.html`, `AUDIT-REPORT-v0.2.1.html`, `GETTING-STARTED.html` | Generated documents for developers and management |
 
 ## Rules
 

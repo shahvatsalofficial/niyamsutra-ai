@@ -1,6 +1,6 @@
 {
   "name": "niyamsutra",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Agentic SDLC governance kit for AI coding tools (Claude Code, Cursor, Copilot, Codex, Gemini CLI, Kiro and more): shared rules and skills, CI quality gate, human-approval records, evidence reports. Zero dependencies.",
   "type": "module",
   "bin": {

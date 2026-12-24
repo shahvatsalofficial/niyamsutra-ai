@@ -120,6 +120,9 @@ function diagram(lines) {
   return `<ul class="edges" aria-label="Relationship diagram">${edges.map(([a, b]) => `<li><span>${name(a)}</span><b aria-label="leads to">&rarr;</b><span>${name(b)}</span></li>`).join('')}</ul>`;
 }
 
+const picture = (src, alt, caption = '') => `<figure><a href="${src}"><img class="lt" src="${src}" alt="${esc(alt)}" loading="lazy">${src.endsWith('.svg') ? `<img class="dk" src="${src.replace(/\.svg$/, '-dark.svg')}" alt="${esc(alt)}" loading="lazy">` : ''}</a>${caption}</figure>`;
+const codeBlock = (html) => `<div class="code"><pre tabindex="0"><code>${html}</code></pre><button class="copy" type="button">Copy</button></div>`;
+
 function toHtml(md, faq = []) {
   const lines = md.split('\n');
   const out = [];
@@ -138,12 +141,12 @@ function toHtml(md, faq = []) {
       const lang = l.slice(3).trim();
       const body = [];
       for (i++; i < lines.length && !lines[i].startsWith('```'); i++) body.push(lines[i]);
-      out.push(lang === 'mermaid' ? diagram(body) : `<pre tabindex="0"><code>${esc(body.join('\n').replace(/&/g, '&amp;'))}</code></pre>`);
+      out.push(lang === 'mermaid' ? diagram(body) : codeBlock(esc(body.join('\n').replace(/&/g, '&amp;'))));
       continue;
     }
     const pic = /^!\[([^\]]*)\]\(([^)\s]+)\)$/.exec(l);
     if (pic) {
-      out.push(`<figure tabindex="0"><a href="${link(pic[2])}"><img src="${link(pic[2])}" alt="${esc(pic[1])}" loading="lazy"></a><figcaption>${esc(pic[1])}</figcaption></figure>`);
+      out.push(picture(link(pic[2]), pic[1], `<figcaption>${esc(pic[1])}</figcaption>`));
       continue;
     }
     const h = /^(#{1,4}) (.*)$/.exec(l);
@@ -196,11 +199,21 @@ function toHtml(md, faq = []) {
 }
 
 // ---------------------------------------------------------------- page shell
-const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314211f'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
-function page({ file, title, description, body, ld }) {
+const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+const svgIcon = (d, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SCRIPT = `<script>
+document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+</script>`;
+
+function page({ file, title, description, body, ld, home = false }) {
   const rel = path.relative(path.dirname(file), DOCS).replace(/\\/g, '/');
   const up = rel ? rel + '/' : '';
   const url = SITE + path.relative(DOCS, file).replace(/\\/g, '/').replace(/(^|\/)index\.html$/, '$1');
+  const col = (name, links) => `<div><p>${name}</p><ul>${links.map(([l, h]) => `<li><a href="${/^https:/.test(h) ? h : up + h}">${l}</a></li>`).join('')}</ul></div>`;
   wr(file, `<!doctype html>
 <html lang="en">
 <head>
@@ -222,28 +235,33 @@ function page({ file, title, description, body, ld }) {
 <script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
-<body>
+<body${home ? ' class="home"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="${up}index.html">NiyamSutra AI</a>
-<nav aria-label="Main"><ul>
+<a class="brand" href="${up}index.html">${MARK}NiyamSutra AI</a>
+<button class="icon-btn theme" type="button" aria-label="Switch light or dark theme">${svgIcon('<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/>', 'moon')}${svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>', 'sun')}</button>
+<details class="menu"><summary class="icon-btn" aria-label="Menu">${svgIcon('<path d="M4 7h16M4 12h16M4 17h16"/>')}</summary><nav aria-label="Main"><ul>
 <li><a href="${up}niyamsutra/html/00-start-here.html">Docs</a></li>
 <li><a href="${up}niyamsutra/html/02-quick-start.html">Quick start</a></li>
 <li><a href="${up}niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="${up}samples/index.html">Proof</a></li>
 <li><a href="${REPO}">GitHub</a></li>
 <li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
-</ul></nav>
-<button class="theme" type="button" onclick="const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}">Light / dark</button>
+</ul></nav></details>
 </div></header>
-<main id="main" class="wrap">
+<main id="main"${home ? '' : ' class="wrap"'}>
 ${body}
 </main>
 <footer><div class="wrap">
-<p>NiyamSutra AI ${VERSION}. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>.</p>
-<p>Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
-<p><a href="${REPO}/blob/main/LICENSE">Licence</a><a href="${REPO}/blob/main/DISCLAIMER.md">Disclaimer</a><a href="${REPO}/blob/main/PRIVACY.md">Privacy</a><a href="${REPO}/blob/main/SECURITY.md">Security</a><a href="${up}llms.txt">llms.txt</a></p>
+<div class="cols">
+${col('Learn', [['Start here', 'niyamsutra/html/00-start-here.html'], ['Quick start', 'niyamsutra/html/02-quick-start.html'], ['Scenarios', 'niyamsutra/html/17-scenarios.html'], ['FAQ', 'niyamsutra/html/15-troubleshooting-faq.html']])}
+${col('Check', [['Real output', 'samples/index.html'], ['Test results', 'niyamsutra/html/14-testing-and-proof.html'], ['Limits', 'niyamsutra/html/16-limits-and-glossary.html'], ['llms.txt', 'llms.txt']])}
+${col('Project', [['GitHub', REPO], ['npm', 'https://www.npmjs.com/package/niyamsutra'], ['Releases', REPO + '/releases'], ['Report a problem', REPO + '/issues/new/choose']])}
+${col('Legal', [['Licence', REPO + '/blob/main/LICENSE'], ['Disclaimer', REPO + '/blob/main/DISCLAIMER.md'], ['Privacy', REPO + '/blob/main/PRIVACY.md'], ['Security', REPO + '/blob/main/SECURITY.md']])}
+</div>
+<p class="legal">NiyamSutra AI ${VERSION}. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
+${SCRIPT}
 </body>
 </html>
 `);
@@ -273,6 +291,9 @@ chapters.forEach((c, i) => {
   const nav = GROUPS.map(([g, ids]) => `<p>${g}</p><ul>${chapters.filter((x) => ids.includes(x.name.slice(0, 2))).map((x) => `<li><a href="${x.name}.html"${x === c ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('')}</ul>`).join('');
   const prev = chapters[i - 1];
   const next = chapters[i + 1];
+  const sections = [...html.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)];
+  const onPage = sections.length > 1 ? `<nav class="onpage" aria-label="On this page"><p>On this page</p><ul>${sections.map(([, id, label]) => `<li><a href="#${id}">${label.split(/<[^<>]*>/).join('')}</a></li>`).join('')}</ul></nav>` : '';
+  const turn = (x, cls, word) => (x ? `<a class="${cls}" href="${x.name}.html"><small>${word}</small><strong>${esc(x.title)}</strong></a>` : '<span></span>');
   urls.push(page({
     file: path.join(MD, 'html', c.name + '.html'),
     title: `${c.title} | NiyamSutra AI`,
@@ -281,7 +302,7 @@ chapters.forEach((c, i) => {
       ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a.join(' ') } })) }
       : { '@context': 'https://schema.org', '@type': 'TechArticle', headline: c.title, author: { '@type': 'Person', name: 'Vatsal Shah' }, isPartOf: { '@type': 'WebSite', name: 'NiyamSutra AI', url: SITE } },
     body: `<div class="layout"><aside class="toc"><details><summary>Chapters</summary>${nav}</details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article>${html}
-<div class="pager">${prev ? `<a class="btn" href="${prev.name}.html">Previous: ${esc(prev.title)}</a>` : '<span></span>'}${next ? `<a class="btn" href="${next.name}.html">Next: ${esc(next.title)}</a>` : ''}</div></article></div>`,
+<div class="pager">${turn(prev, 'prev', 'Previous')}${turn(next, 'next', 'Next')}</div></article>${onPage}</div>`,
   }));
 });
 
@@ -292,8 +313,8 @@ urls.push(page({
   title: 'Proof: real command output | NiyamSutra AI',
   description: 'Real output of NiyamSutra AI commands on a demo project: scan, install, gate failures, secret blocking and refusal of AI self-approval.',
   body: `<h1>Proof, not promises</h1><p class="lead">Captured from real runs on a small demo project by <code>tools/build-samples.mjs</code>. Exit code 1 means a check stopped something.</p>
-<p class="cta"><a class="btn" href="sample-maturity-report.html">Sample maturity report</a><a class="btn" href="sample-gate-report.html">Sample gate report</a></p>
-${samples.map((s) => `<details class="faq-item" id="${slug(s.file)}"><summary>${esc(s.title)} (exit ${s.exit})</summary><pre tabindex="0"><code>${esc(rd(DOCS, 'samples', s.file).replace(/&/g, '&amp;'))}</code></pre></details>`).join('\n')}`,
+<p class="cta"><a class="btn primary" href="sample-maturity-report.html">Sample maturity report</a><a class="btn" href="sample-gate-report.html">Sample gate report</a></p>
+${samples.map((s) => `<details class="faq-item" id="${slug(s.file)}"><summary>${esc(s.title)} (exit ${s.exit})</summary>${codeBlock(esc(rd(DOCS, 'samples', s.file).replace(/&/g, '&amp;')))}</details>`).join('\n')}`,
 }));
 
 // shipped guides, with a phone layout added to the published copies; published pages are light by default
@@ -306,7 +327,7 @@ for (const f of fs.readdirSync(path.join(KIT, 'payload/docs')).filter((x) => x.e
 }
 
 // landing page
-const figure = (name, alt) => `<figure tabindex="0"><a href="img/${name}.svg"><img src="img/${name}.svg" alt="${esc(alt)}" loading="lazy"></a></figure>`;
+const figure = (name, alt) => picture(`img/${name}.svg`, alt);
 // The landing page terminal shows lines of ONE captured run, never a mix of runs.
 const gate = fs.existsSync(path.join(DOCS, 'samples/03-gate-missing-test.txt')) ? rd(DOCS, 'samples/03-gate-missing-test.txt') : '';
 const terminal = ['$ npx niyamsutra gate', ...gate.split('\n').filter((l) => /^\[(PASS|FAIL)\] (1A Branch|1A Commit|2C AI|2B Secret|2B Automated|2A)|^GATE /.test(l))]
@@ -321,58 +342,101 @@ const questions = [
 ];
 urls.unshift(page({
   file: path.join(DOCS, 'index.html'),
+  home: true,
   title: 'NiyamSutra AI: agentic SDLC governance for AI coding agents',
   description: 'One rulebook for Claude Code, Cursor, Copilot, Codex and more: shared rules and skills, a CI quality gate, human approvals and evidence. Free, zero dependencies.',
   ld: { '@context': 'https://schema.org', '@graph': [
     { '@type': 'SoftwareApplication', name: 'NiyamSutra AI', alternateName: 'niyamsutra', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, Linux', softwareVersion: VERSION, url: SITE, downloadUrl: 'https://www.npmjs.com/package/niyamsutra', codeRepository: REPO, license: 'https://www.apache.org/licenses/LICENSE-2.0', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' } },
     { '@type': 'FAQPage', mainEntity: questions.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] },
-  body: `<section class="hero">
+  body: `<section class="hero"><div class="wrap">
 <div>
 <h1>One rulebook for every AI coding agent</h1>
 <p class="lead">NiyamSutra AI is an open-source agentic SDLC kit. Your tools follow the same rules, one gate checks the result, and a named person approves it.</p>
 <div class="cta"><a class="btn primary" href="niyamsutra/html/02-quick-start.html">Start in five minutes</a><a class="btn" href="${REPO}">View on GitHub</a></div>
-<pre tabindex="0"><code>npx niyamsutra scan</code></pre>
+${codeBlock('npx niyamsutra scan')}
 </div>
-<pre class="term" tabindex="0" aria-label="Real gate output"><code>${terminal}</code></pre>
-</section>
+<div class="window"><p aria-hidden="true"><i></i><i></i><i></i></p><pre class="term" tabindex="0" aria-label="Real gate output"><code>${terminal}</code></pre></div>
+</div></section>
 
+<div class="wrap">
+<ol class="thread" aria-label="The path of one change">
+<li><strong>The agent writes</strong><span>It reads your team's rules first.</span></li>
+<li><strong>The gate checks</strong><span>Tests, secrets, size and review findings.</span></li>
+<li><strong>A person approves</strong><span>Tied to the exact code they read.</span></li>
+<li><strong>You merge</strong><span>With the report and the approval kept.</span></li>
+</ol>
+<ul class="stats">
+${[[grouped().reduce((n, [, s]) => n + s.length, 0), 'skills'], [fs.readdirSync(path.join(KIT, 'payload/src/agents')).length, 'agent roles'], [TOOL_ORDER.length, 'AI tools built in'], [Object.keys(JSON.parse(rd(KIT, 'package.json')).dependencies || {}).length, 'npm dependencies']].map(([n, l]) => `<li><strong>${n}</strong><span>${l}</span></li>`).join('')}
+</ul>
+
+<section class="section">
 <h2 id="problem">AI writes faster than teams can check</h2>
 <p>Each tool reads its own rule file. Tests get skipped, secrets slip in, review comments are ignored and nobody can say who accepted the change. A rules file only asks. NiyamSutra also checks.</p>
-<ul class="rows">
-<li><strong>Same rules everywhere</strong><span>One source of rules, ${grouped().reduce((n, [, s]) => n + s.length, 0)} skills and 6 roles, written into the format each tool reads.</span></li>
-<li><strong>One gate, two places</strong><span>Tests with code, secrets, size, review findings and your own build and lint commands, on the laptop and again in CI.</span></li>
-<li><strong>People decide</strong><span>Approval and rejection commands refuse to run for an AI agent. An approval expires when the code changes.</span></li>
-<li><strong>Evidence you can show</strong><span>A report per branch and append-only ledgers of findings and approvals.</span></li>
-<li><strong>Find out where you stand</strong><span>A read-only maturity scan, three levels, concrete next steps. No install needed.</span></li>
+<ul class="cards">
+${[
+  ['<path d="M5 4h11l3 3v13H5zM9 9h6M9 13h6M9 17h4"/>', 'Same rules everywhere', 'One source of rules and skills, written into the format each tool reads.'],
+  ['<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.500-1 8-4 8-9V6zM8.5 12l2.5 2.5 4.500-5"/>', 'One gate, two places', 'The same checks and your own build and lint commands, on the laptop and again in CI.'],
+  ['<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>', 'People decide', 'Approval commands refuse to run for an AI agent. An approval expires when the code changes.'],
+  ['<path d="M4 20V4M4 20h16M8 16v-4M13 16V8M18 16v-6"/>', 'Know where you stand', 'A read-only maturity scan, three levels, concrete next steps. No install needed.'],
+  ['<path d="M6 3h12v18l-6-4-6 4z"/>', 'Evidence you can show', 'A report per branch and append-only ledgers of findings and approvals.'],
+  ['<path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z"/>', 'Stays on your machine', 'No telemetry, account or server. Sending anything needs an explicit yes.'],
+].map(([d, h, p]) => `<li>${svgIcon(d)}<strong>${h}</strong><span>${p}</span></li>`).join('\n')}
 </ul>
+</section>
+</div>
 
-<h2 id="journey">What happens to one change</h2>
-<p>You keep working the way you do today. The checkpoints sit between your AI tool and your main branch.</p>
+<div class="tint"><div class="wrap">
+<section class="section split">
+<div><h2 id="journey">What happens to one change</h2><p class="intro">You keep working the way you do today. The checkpoints sit between your AI tool and your main branch. A failed check sends the change back, with the file and the reason.</p><div class="cta"><a class="btn" href="niyamsutra/html/09-quality-gate-and-approvals.html">How the gate works</a></div></div>
 ${figure('journey', 'The journey of one change from request to merge')}
+</section>
+</div></div>
 
-<h2 id="source">Write a rule once</h2>
+<div class="wrap">
+<section class="section split flip">
+<div><h2 id="source">Write a rule once</h2><p class="intro">Keep one set of rules in your repository. NiyamSutra writes it into the files Claude Code, Cursor, Copilot, Codex, Gemini CLI, Kiro and the others already read.</p><div class="cta"><a class="btn" href="niyamsutra/html/11-ai-tools.html">What each tool supports</a></div></div>
 ${figure('one-source', 'One source of rules becomes files for every tool')}
+</section>
 
+<section class="section">
 <h2 id="stories">Sound familiar?</h2>
-<ul class="rows">
-${[['friday-evening-no-test', 'Friday evening, no test', 'The gate fails in seconds, not in production on Monday.'], ['a-token-slips-into-a-file', 'A token slips into a file', 'The secret scan names the file and line.'], ['the-agent-tries-to-approve-its-own-work', 'The agent approves itself', 'Refused. Only a person can approve.'], ['one-small-change-after-approval', 'One line changes after approval', 'The approval goes stale.']].map(([id, t, d]) => `<li><strong><a href="niyamsutra/html/17-scenarios.html#${id}">${t}</a></strong><span>${d}</span></li>`).join('\n')}
+<ul class="cards stories">
+${[['friday-evening-no-test', 'Friday evening, no test', 'The gate fails in seconds, not in production on Monday.'], ['a-token-slips-into-a-file', 'A token slips into a file', 'The secret scan names the file and line.'], ['the-agent-tries-to-approve-its-own-work', 'The agent approves itself', 'Refused. Only a person can approve.'], ['one-small-change-after-approval', 'One line changes after approval', 'The approval goes stale.']].map(([id, h, p]) => `<li><strong><a href="niyamsutra/html/17-scenarios.html#${id}">${h}</a></strong><span>${p}</span></li>`).join('\n')}
 </ul>
+</section>
+</div>
 
-<h2 id="how">Three levels, adopted at your pace</h2>
+<div class="tint"><div class="wrap">
+<section class="section split">
+<div><h2 id="how">Three levels, adopted at your pace</h2><p class="intro">Start by sharing the rules. Enforce them when the team is ready. Let agents lead only with a named person approving.</p></div>
 ${figure('levels', 'Three maturity levels climbing like stairs')}
-<h3>Before and right after install, on the demo project</h3>
+</section>
+<section class="section split flip">
+<div><h2 id="scan">See your score before you install</h2><p class="intro">These are the real numbers from the demo project, before install and right after it.</p>${codeBlock('npx niyamsutra scan')}</div>
 ${figure('maturity', 'Maturity before and after install')}
+</section>
+</div></div>
 
+<div class="wrap">
+<section class="section">
 <h2 id="tools">Works with the tools you already use</h2>
 <ul class="chips">${TOOL_ORDER.map((t) => `<li>${esc(TOOL_CALLS[t].label)}</li>`).join('')}</ul>
 <p><a href="niyamsutra/html/11-ai-tools.html">See what each tool supports</a>, including which layouts are still experimental.</p>
-
 <h2 id="proof">Check it yourself</h2>
 <p>Read the <a href="samples/index.html">real command output</a>, the <a href="niyamsutra/html/14-testing-and-proof.html">test results</a>, the <a href="guides/audit-report.html">AI-assisted review report</a> with what is still open, and the <a href="niyamsutra/html/16-limits-and-glossary.html">limits</a>.</p>
+</section>
+<section class="section split">
+<div><h2 id="faq">Questions</h2></div>
+<div>${questions.map(([q, a]) => `<details class="faq-item" id="${slug(q)}"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</div>
+</section>
+</div>
 
-<h2 id="faq">Questions</h2>
-${questions.map(([q, a]) => `<details class="faq-item" id="${slug(q)}"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}`,
+<div class="band"><div class="wrap">
+<h2>Try it on your project</h2>
+<p>The scan only reads. Run it in any folder and see what is missing.</p>
+<div class="cta"><a class="btn primary" href="niyamsutra/html/02-quick-start.html">Start in five minutes</a><a class="btn" href="${REPO}">View on GitHub</a></div>
+</div></div>`,
 }));
 
 // machine-readable index for search engines and language models

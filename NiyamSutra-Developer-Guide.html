@@ -28,7 +28,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 </aside>
 <main>
 <h1>NiyamSutra Developer Guide</h1>
-<p class="mut">Kit version <b>0.1.0</b> · <a href="AUDIT-REPORT-v0.2.0.html">AI-assisted review report report</a> · changelog: <code>.niyamsutra/CHANGELOG.md</code> · feedback: <code>niyamsutra feedback add</code> / <code>FEEDBACK.md</code> · check your version: <code>node .niyamsutra/scripts/niyamsutra.mjs version</code></p>
+<p class="mut">Kit version <b>0.1.0</b> · <a href="AUDIT-REPORT-v0.2.1.html">AI-assisted review report report</a> · changelog: <code>.niyamsutra/CHANGELOG.md</code> · feedback: <code>niyamsutra feedback add</code> / <code>FEEDBACK.md</code> · check your version: <code>node .niyamsutra/scripts/niyamsutra.mjs version</code></p>
 <p><b>New here?</b> Start with <a href="GETTING-STARTED.html">getting-started.html</a>: step-by-step install, setup, how to make the report and the maturity scan, and copy-paste prompts for every AI tool.</p>
 <p class="lead">Agentic SDLC kit for 16 targets (15 AI tools + the shared <code>AGENTS.md</code>): Claude Code, Cursor, Kiro, Antigravity/Gemini CLI, GitHub Copilot, Windsurf, Cline, Roo Code, Continue, Amazon Q, Augment, Trae, JetBrains Junie, Zed, Aider and anything that reads <code>AGENTS.md</code> (Codex, Jules, Devin...). Takes a project from Level 1 (standardise) through Level 2 (enforce) to Level 3 (agent-led, human-approved). Zero npm dependencies.</p>
 
@@ -428,7 +428,7 @@ node .niyamsutra/scripts/niyamsutra.mjs maturity unmark 2B.protection</code></pr
 <details><summary>Is the data private?</summary><p>Everything stays in the repo. Only <code>artifact push --yes</code> sends data, to the tracker you configured.</p></details>
 
 <h2 id="review">20. Review, version and changes</h2>
-<p>An early pre-release build was reviewed by a separate AI reviewer (fresh context, read-only, no authorship). It reported 40 findings (2 Critical, 11 High, 15 Medium, 9 Low, 3 Info); each was assessed on its evidence and fixed or mitigated with an automated regression test (220 checks in <code>node tests/selftest.mjs</code>). What remains is listed as residual risk R1-R13. Everything, including a traceability matrix of every 1A-3C item, is in <a href="AUDIT-REPORT-v0.2.0.html">audit-report.html</a>.</p>
+<p>An early pre-release build was reviewed by a separate AI reviewer (fresh context, read-only, no authorship). It reported 40 findings (2 Critical, 11 High, 15 Medium, 9 Low, 3 Info); each was assessed on its evidence and fixed or mitigated with an automated regression test (220 checks in <code>node tests/selftest.mjs</code>). What remains is listed as residual risk R1-R13. Everything, including a traceability matrix of every 1A-3C item, is in <a href="AUDIT-REPORT-v0.2.1.html">audit-report.html</a>.</p>
 <ul><li><b>Version:</b> <code>node .niyamsutra/scripts/niyamsutra.mjs version</code> · file <code>.niyamsutra/VERSION</code> · SemVer (MAJOR can turn a green project red, MINOR adds, PATCH fixes).</li>
 <li><b>Changes:</b> <code>.niyamsutra/CHANGELOG.md</code> (also inside the audit report).</li>
 <li><b>Feedback:</b> <code>node .niyamsutra/scripts/niyamsutra.mjs feedback add --type bug|idea|question|praise --area ... --text "..."</code>; kit owner triages into the next release and cites the id in the changelog.</li>
