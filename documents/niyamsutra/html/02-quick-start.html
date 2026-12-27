@@ -43,9 +43,17 @@
 <div class="code"><pre tabindex="0"><code>cd your-project
 npx niyamsutra scan</code></pre><button class="copy" type="button">Copy</button></div>
 <p>This writes <code>.niyamsutra/reports/niyamsutra-maturity.html</code>. Open it. Point it at a parent folder to scan every project inside it.</p>
+<h2 id="only-want-the-skills">Only want the skills?</h2>
+<p>These add the 8 core skills to your AI tool. They do <strong>not</strong> install the gate, approval or git hooks.</p>
+<p>Claude Code:</p>
+<div class="code"><pre tabindex="0"><code>/plugin marketplace add shahvatsalofficial/niyamsutra-ai
+/plugin install niyamsutra@niyamsutra</code></pre><button class="copy" type="button">Copy</button></div>
+<p>Other tools that read Agent Skills:</p>
+<div class="code"><pre tabindex="0"><code>npx skills add shahvatsalofficial/niyamsutra-ai</code></pre><button class="copy" type="button">Copy</button></div>
 <h2 id="2-install">2. Install</h2>
-<div class="code"><pre tabindex="0"><code>npx niyamsutra init --tools=claude,cursor</code></pre><button class="copy" type="button">Copy</button></div>
-<div class="table" tabindex="0"><table><thead><tr><th scope="col">Option</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>--tools=</code></td><td>Only create rule files for the tools you use. See <a href="11-ai-tools.html">AI tools</a></td></tr><tr><td><code>--tracker=jira --key=ABC --url=https://you.atlassian.net</code></td><td>Link work artifacts to a tracker</td></tr><tr><td><code>--owners=@lead</code></td><td>Fill CODEOWNERS</td></tr><tr><td><code>--profile=strict</code></td><td>Turn every control on</td></tr><tr><td><code>--no-ci</code>, <code>--no-hooks</code></td><td>Skip those parts</td></tr></tbody></table></div>
+<div class="code"><pre tabindex="0"><code>npx niyamsutra init --light --tools=claude,cursor</code></pre><button class="copy" type="button">Copy</button></div>
+<p><code>--light</code> puts 8 core skills into your AI tools instead of all of them. The rest stay in <code>.niyamsutra/src/skills</code>.</p>
+<div class="table" tabindex="0"><table><thead><tr><th scope="col">Option</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>--light</code></td><td>Fewer files and less text for the AI to read. Undo: <code>config set skillSet all</code>, then <code>gen</code></td></tr><tr><td><code>--tools=</code></td><td>Only create rule files for the tools you use. See <a href="11-ai-tools.html">AI tools</a></td></tr><tr><td><code>--tracker=jira --key=ABC --url=https://you.atlassian.net</code></td><td>Link work artifacts to a tracker</td></tr><tr><td><code>--owners=@lead</code></td><td>Fill CODEOWNERS</td></tr><tr><td><code>--profile=strict</code></td><td>Turn every control on</td></tr><tr><td><code>--no-ci</code>, <code>--no-hooks</code></td><td>Skip those parts</td></tr></tbody></table></div>
 <p>Re-running the same command upgrades. Files you edited are kept; the new default is written next to them as <code>*.kit-new</code>.</p>
 <p>Prefer a guided setup? <code>npx niyamsutra one-click</code> detects your tools, shows the plan and asks before doing it.</p>
 <h2 id="3-tell-it-about-your-project">3. Tell it about your project</h2>
@@ -67,7 +75,7 @@ git push</code></pre><button class="copy" type="button">Copy</button></div>
 <p>Download the source from GitHub, then run <code>install.cmd &lt;project&gt;</code> on Windows or <code>./install.sh &lt;project&gt;</code> on macOS and Linux. Release downloads also include a <code>ready</code> archive: folders you can copy straight into a project.</p>
 <h2 id="remove-it">Remove it</h2>
 <p>Delete <code>.niyamsutra/</code>, <code>.githooks/</code>, the rule files the installer added and the <code>niyamsutra</code> workflow files, then run <code>git config --unset core.hooksPath</code>. <code>.niyamsutra/.kit-manifest.json</code> lists what was written; read it before deleting the folder.</p>
-<div class="pager"><a class="prev" href="01-executive-overview.html"><small>Previous</small><strong>Executive overview</strong></a><a class="next" href="17-scenarios.html"><small>Next</small><strong>Real-world scenarios</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-path">The path</a></li><li><a href="#before-you-begin">Before you begin</a></li><li><a href="#1-scan-first-nothing-installed">1. Scan first (nothing installed)</a></li><li><a href="#2-install">2. Install</a></li><li><a href="#3-tell-it-about-your-project">3. Tell it about your project</a></li><li><a href="#4-work-a-ticket">4. Work a ticket</a></li><li><a href="#5-gate-approve-push">5. Gate, approve, push</a></li><li><a href="#without-npm">Without npm</a></li><li><a href="#remove-it">Remove it</a></li></ul></nav></div>
+<div class="pager"><a class="prev" href="01-executive-overview.html"><small>Previous</small><strong>Executive overview</strong></a><a class="next" href="17-scenarios.html"><small>Next</small><strong>Real-world scenarios</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#the-path">The path</a></li><li><a href="#before-you-begin">Before you begin</a></li><li><a href="#1-scan-first-nothing-installed">1. Scan first (nothing installed)</a></li><li><a href="#only-want-the-skills">Only want the skills?</a></li><li><a href="#2-install">2. Install</a></li><li><a href="#3-tell-it-about-your-project">3. Tell it about your project</a></li><li><a href="#4-work-a-ticket">4. Work a ticket</a></li><li><a href="#5-gate-approve-push">5. Gate, approve, push</a></li><li><a href="#without-npm">Without npm</a></li><li><a href="#remove-it">Remove it</a></li></ul></nav></div>
 </main>
 <footer><div class="wrap">
 <div class="cols">
@@ -76,7 +84,7 @@ git push</code></pre><button class="copy" type="button">Copy</button></div>
 <div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
 <div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
 </div>
-<p class="legal">NiyamSutra AI 0.2.1. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+<p class="legal">NiyamSutra AI 0.3.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
 <script>
 document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});

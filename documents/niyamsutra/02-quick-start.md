@@ -27,14 +27,34 @@ npx niyamsutra scan
 
 This writes `.niyamsutra/reports/niyamsutra-maturity.html`. Open it. Point it at a parent folder to scan every project inside it.
 
+## Only want the skills?
+
+These add the 8 core skills to your AI tool. They do **not** install the gate, approval or git hooks.
+
+Claude Code:
+
+```text
+/plugin marketplace add shahvatsalofficial/niyamsutra-ai
+/plugin install niyamsutra@niyamsutra
+```
+
+Other tools that read Agent Skills:
+
+```bash
+npx skills add shahvatsalofficial/niyamsutra-ai
+```
+
 ## 2. Install
 
 ```bash
-npx niyamsutra init --tools=claude,cursor
+npx niyamsutra init --light --tools=claude,cursor
 ```
+
+`--light` puts 8 core skills into your AI tools instead of all of them. The rest stay in `.niyamsutra/src/skills`.
 
 | Option | Purpose |
 |---|---|
+| `--light` | Fewer files and less text for the AI to read. Undo: `config set skillSet all`, then `gen` |
 | `--tools=` | Only create rule files for the tools you use. See [AI tools](11-ai-tools.md) |
 | `--tracker=jira --key=ABC --url=https://you.atlassian.net` | Link work artifacts to a tracker |
 | `--owners=@lead` | Fill CODEOWNERS |

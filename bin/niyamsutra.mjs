@@ -19,7 +19,7 @@ Start here (no install needed)
   scan [folder]                maturity report of any project (levels 1A to 3C)
 
 Add it to a project
-  init [folder] [--tools=claude,cursor] [--tracker=jira|redmine|none] [--profile=strict]
+  init [folder] [--tools=claude,cursor] [--tracker=jira|redmine|none] [--profile=strict] [--light]
                                install .niyamsutra and the files for your AI tools
   one-click [folder] [--yes] [--dry-run]
                                guided setup: detect tools, install, review, scan

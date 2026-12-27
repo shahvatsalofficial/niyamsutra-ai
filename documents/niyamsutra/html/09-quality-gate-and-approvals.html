@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quality gate and approvals | NiyamSutra AI</title>
-<meta name="description" content="A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.">
+<meta name="description" content="Projects installed before 0.3.0 keep the old behaviour; to switch the terminal check on, run  niyamsutra config set hitl.requireTerminal true  yourself.">
 <meta name="author" content="Vatsal Shah">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/09-quality-gate-and-approvals.html">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiyamSutra AI">
 <meta property="og:title" content="Quality gate and approvals | NiyamSutra AI">
-<meta property="og:description" content="A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.">
+<meta property="og:description" content="Projects installed before 0.3.0 keep the old behaviour; to switch the terminal check on, run  niyamsutra config set hitl.requireTerminal true  yourself.">
 <meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/09-quality-gate-and-approvals.html">
 <meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -47,9 +47,10 @@ npx niyamsutra gate --strict</code></pre><button class="copy" type="button">Copy
 <h2 id="human-approval">Human approval</h2>
 <div class="code"><pre tabindex="0"><code>npx niyamsutra approve code --reviewer &quot;Full Name&quot;
 npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md</code></pre><button class="copy" type="button">Copy</button></div>
-<ul><li>Refused inside an AI agent shell.</li><li>Refused for names that look like an AI.</li><li>Tied to the exact content. Edit the code and the approval is stale.</li></ul>
+<ul><li>On a new install it needs a real terminal and asks you to type the first 6 characters of the commit (<code>hitl.requireTerminal</code>). In Git Bash on Windows use <code>winpty</code>, or run it in PowerShell.</li><li>Refused inside an AI agent shell.</li><li>Refused for names that look like an AI.</li><li>Tied to the exact content. Edit the code and the approval is stale.</li></ul>
 <figure><a href="../../img/approval.svg"><img class="lt" src="../../img/approval.svg" alt="An approval goes stale when the code changes" loading="lazy"><img class="dk" src="../../img/approval-dark.svg" alt="An approval goes stale when the code changes" loading="lazy"></a><figcaption>An approval goes stale when the code changes</figcaption></figure>
-<p>A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.</p>
+<p>Projects installed before 0.3.0 keep the old behaviour; to switch the terminal check on, run <code>niyamsutra config set hitl.requireTerminal true</code> yourself.</p>
+<p>An agent that drives its own pseudo-terminal could still pass the check. A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.</p>
 <h2 id="human-only-commands">Human-only commands</h2>
 <p><code>approve</code>, <code>review reject</code>, <code>review defer</code>, <code>maturity mark</code>, <code>guard unfreeze</code>, <code>guard careful off</code>, <code>browse login</code>, <code>release stamp</code>, <code>eval lock</code>, <code>team init</code>, <code>decision redact</code>, <code>queue run --yes</code>, <code>upgrade --yes</code>, <code>export --install</code>, <code>second-opinion --send-anyway</code>.</p>
 <h2 id="reports">Reports</h2>
@@ -64,7 +65,7 @@ npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md</c
 <div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
 <div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
 </div>
-<p class="legal">NiyamSutra AI 0.2.1. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+<p class="legal">NiyamSutra AI 0.3.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
 <script>
 document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});

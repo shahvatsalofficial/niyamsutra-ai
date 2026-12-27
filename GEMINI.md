@@ -4,7 +4,7 @@ Same text in `CLAUDE.md`, `AGENTS.md` and `GEMINI.md`.
 
 ## What this is
 
-NiyamSutra AI, version in `VERSION` (0.2.1). Agentic SDLC kit. It installs into any project as a `.niyamsutra` folder and gives AI coding tools (Claude Code, Cursor, Codex, Gemini CLI, Kiro and 18 more) the same stages, roles, skills, gates and evidence ledgers. Node 22+, zero dependencies, ESM `.mjs`. Licence: Apache 2.0.
+NiyamSutra AI, version in `VERSION` (0.3.0). Agentic SDLC kit. It installs into any project as a `.niyamsutra` folder and gives AI coding tools (Claude Code, Cursor, Codex, Gemini CLI, Kiro and 18 more) the same stages, roles, skills, gates and evidence ledgers. Node 22+, zero dependencies, ESM `.mjs`. Licence: Apache 2.0.
 Public name: **NiyamSutra AI**. Repo slug `niyamsutra-ai` under github.com/shahvatsalofficial. CLI: `niyamsutra`. Install folder: `.niyamsutra`. Skills and roles: `niyamsutra-*`.
 
 ## Find your way (all tools: Claude Code, Cursor, Antigravity)
@@ -35,11 +35,11 @@ Cursor reads `AGENTS.md`, Claude Code reads `CLAUDE.md`, Antigravity and Gemini 
 | `bin/`, `package.json` | The npm package `niyamsutra` (`npm run test:package`) |
 | `documents/` | Documentation and website. Edit `niyamsutra/*.md` (not 07, 11, 12: generated), then `node tools/build-samples.mjs; node tools/build-site.mjs`. Never edit the HTML |
 | `install.*`, `scan.*`, `one-click.mjs`, `projects.mjs`, `NiyamSutra-Setup.*` | Installers and scanners for a person to run |
-| `COMPLETE-GUIDE.*`, `SCAN-GUIDE.html`, `AUDIT-REPORT-v0.2.1.html`, `GETTING-STARTED.html` | Generated documents for developers and management |
+| `COMPLETE-GUIDE.*`, `SCAN-GUIDE.html`, `AUDIT-REPORT-v0.3.0.html`, `GETTING-STARTED.html` | Generated documents for developers and management |
 
 ## Rules
 
-1. Generated files are never hand-edited. Change the source (`payload/src`, `payload/scripts`, `tools/build-*.mjs`), then run the builders in this order: `node tools/build-tool-docs.mjs; node tools/build-complete-guide.mjs; node tools/build-scan-doc.mjs; node tools/build-audit-doc.mjs; node tools/build-ready.mjs`.
+1. Generated files are never hand-edited. Change the source (`payload/src`, `payload/scripts`, `tools/build-*.mjs`), then run the builders in this order: `node tools/build-tool-docs.mjs; node tools/build-complete-guide.mjs; node tools/build-scan-doc.mjs; node tools/build-audit-doc.mjs; node tools/build-ready.mjs; node tools/build-plugin.mjs`.
 2. Zero dependencies. Node standard library only. Node 22+.
 3. A new command needs: a `MAP` entry and a help line in `payload/scripts/niyamsutra.mjs` (the `HELP` text is a template literal: no backticks inside), a row in `tools/build-complete-guide.mjs`, and a test in the newest `tests/selftestNN.mjs`.
 4. A new skill is a folder in `payload/src/skills/<name>/SKILL.md` with `name` and a `description` under 260 characters, and a group entry in `tools/skill-groups.mjs`.

@@ -1,6 +1,6 @@
 # NiyamSutra AI
 
-> Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for 23 tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan. Node.js 22+, git, zero npm dependencies, no telemetry. Version 0.2.1. Created by Vatsal Shah.
+> Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for 23 tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan. Node.js 22+, git, zero npm dependencies, no telemetry. Version 0.3.0. Created by Vatsal Shah.
 
 Install: `npx niyamsutra init`. Scan without installing: `npx niyamsutra scan`. Source: https://github.com/shahvatsalofficial/niyamsutra-ai
 It is not a certification, not a sandbox and not a third-party security audit.
@@ -12,15 +12,15 @@ It is not a certification, not a sandbox and not a third-party security audit.
 - [Quick start](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/02-quick-start.html): This writes  .niyamsutra/reports/niyamsutra-maturity.html . Open it. Point it at a parent folder to scan every project inside it.
 - [Real-world scenarios](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/17-scenarios.html): Eight moments every team using AI coding tools meets. The people are made up to make the story easy to follow. The command output is shortened from real ru
 - [How to use it](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/03-how-to-use.html): The kit ships skills for every stage of work, not only coding.
-- [Quality gate and approvals](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/09-quality-gate-and-approvals.html): A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.
+- [Quality gate and approvals](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/09-quality-gate-and-approvals.html): Projects installed before 0.3.0 keep the old behaviour; to switch the terminal check on, run  niyamsutra config set hitl.requireTerminal true  yourself.
 - [Configuration](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/08-configuration.html): File:  .niyamsutra/niyamsutra.config.json . Change it in a pull request like any other code, or with  config get|set .
 - [CI/CD and releases](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/13-ci-cd-and-releases.html): --ci=central  or  --ci=none  skips writing workflows when your organisation manages them.
 - [Functional specification](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/04-functional-specification.html): Give a team one enforceable way of working with AI coding agents, across tools and languages, with evidence.
 - [Architecture](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/06-architecture.html): Each layer catches what the one above missed. Layers 1 to 3 can be skipped by a determined person. Layers 4 and 5 are the real controls.
 - [Technical reference](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/05-technical-reference.html): Each ledger event is one JSON file, so two branches rarely conflict.
-- [AI tools and compatibility](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/11-ai-tools.html): Generated from the kit's tool table (version 0.2.1). 23 tools are built in. Any other tool can be described with  customTools  in the configuration.
-- [Skills, roles and templates](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/12-skills-and-roles.html): Generated from the source (version 0.2.1): 64 skills, 6 roles, 31 templates.
-- [Command reference](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/07-cli-reference.html): Generated from the command-line help of version 0.2.1. Do not edit by hand.
+- [AI tools and compatibility](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/11-ai-tools.html): Generated from the kit's tool table (version 0.3.0). 23 tools are built in. Any other tool can be described with  customTools  in the configuration.
+- [Skills, roles and templates](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/12-skills-and-roles.html): Generated from the source (version 0.3.0): 64 skills, 6 roles, 31 templates.
+- [Command reference](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/07-cli-reference.html): Generated from the command-line help of version 0.3.0. Do not edit by hand.
 - [Security and privacy](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/10-security-and-privacy.html): The kit collects nothing: no telemetry, no analytics, no account, no update check.
 - [Testing and proof](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/14-testing-and-proof.html): Nothing needs installing first: there are no dependencies.
 - [Troubleshooting and FAQ](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/15-troubleshooting-faq.html): A software development life cycle in which AI agents do much of the producing and people set the rules, review and decide. NiyamSutra AI supplies the rules

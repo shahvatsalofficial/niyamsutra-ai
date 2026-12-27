@@ -63,3 +63,5 @@ jobs:
         run: npm run build
       - name: Self-test
         run: node tests/selftest.mjs
+      - name: Planted problems match the published table
+        run: node tests/planted.mjs

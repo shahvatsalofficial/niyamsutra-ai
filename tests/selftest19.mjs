@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT']) delete process.env[k];
 for (const k of Object.keys(process.env)) if (/^(CI$|GITHUB_|RUNNER_)/.test(k)) delete process.env[k]; // a CI runner's own variables must not reach the test repositories
 
+process.env.NIYAMSUTRA_INSTALL_NO_TERMINAL = '1'; // approvals here have no terminal to type into
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const env = { ...process.env }; for (const k of ['CI', 'GITHUB_ACTIONS', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'NIYAMSUTRA_ROOT', 'NIYAMSUTRA_HOME', 'NIYAMSUTRA_OUT', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT', 'NIYAMSUTRA_KIT', 'NIYAMSUTRA_GH_JS']) delete env[k];
 const run = (cmd, argv, cwd, e = {}) => { const r = spawnSync(cmd, argv, { cwd, encoding: 'utf8', env: { ...env, ...e }, timeout: 240000 }); return { code: r.status, out: (r.stdout || '') + (r.stderr || '') }; };
@@ -183,7 +184,7 @@ async function site(routes) {
   const g = fs.readFileSync(path.join(KIT, 'payload/docs/complete-guide.md'), 'utf8');
   const cmds = ['canary --url', '--contains', 'retro', 'hotspots', 'health --max-drop', 'context diff', 'deploy check', 'doc drift', 'tune stale', 'doc docx', '--toc', 'linkcheck', 'design contrast', 'brain pack', 'brain unpack'];
   const mc = cmds.filter((c) => !g.includes(c)); ok(mc.length === 0, 'new commands are documented', mc.join(', '));
-  ok(fs.readFileSync(path.join(KIT, 'payload/VERSION'), 'utf8').trim() === '0.2.1' && /\[0\.2\.1\]/.test(fs.readFileSync(path.join(KIT, 'payload/CHANGELOG.md'), 'utf8')), 'version 0.2.1 and a changelog entry');
+  ok(fs.readFileSync(path.join(KIT, 'payload/VERSION'), 'utf8').trim() === '0.3.0' && /\[0\.3\.0\]/.test(fs.readFileSync(path.join(KIT, 'payload/CHANGELOG.md'), 'utf8')), 'version 0.3.0 and a changelog entry');
 }
 
 for (const d of cleanup) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* a file may still be held for a moment */ } }

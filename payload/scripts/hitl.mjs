@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // 3A / 3B: human-in-the-loop approvals by a named person (recorded in git; GitHub PR review is the stronger record in CI).
 import path from 'node:path';
-import { humanOnly, putRecord, newId, readLedger, currentBranch, git, me, gitEmail, die, read, write, parseFM, setFM, assertHuman, today, ARTIFACTS } from './lib.mjs';
+import { humanOnly, putRecord, newId, readLedger, currentBranch, git, me, gitEmail, die, read, write, parseFM, setFM, assertHuman, today, ARTIFACTS, config, confirmHuman } from './lib.mjs';
 import { lint } from './artifact.mjs';
 
 export async function run(a) {
@@ -18,6 +18,7 @@ export async function run(a) {
   const base = () => ({ id: newId('A'), reviewer, reviewerEmail: gitEmail(), enteredBy: me(), status, at: new Date().toISOString(), note: a.note || '' });
   if (sub === 'code') {
     if (!git(['rev-parse', 'HEAD'])) die('no commits yet');
+    if (config().hitl?.requireTerminal) await confirmHuman(git(['rev-parse', 'HEAD']).slice(0, 6));
     const rec = { ...base(), kind: 'code', ref: a.branch || currentBranch(), headSha: git(['rev-parse', 'HEAD']) };
     putRecord('approvals', rec);
     console.log(`code ${status} by ${reviewer} @ ${rec.headSha.slice(0, 8)}. Commit .niyamsutra/data/ yourself (no AI trailer). The latest decision per branch counts.`);
@@ -28,6 +29,7 @@ export async function run(a) {
     if (errs.length && status === 'approved') die('cannot approve, lint failed: ' + errs.join('; '));
     let t = read(f);
     if (!t) die('cannot read ' + f);
+    if (config().hitl?.requireTerminal) await confirmHuman(path.basename(f, '.md'));
     t = setFM(setFM(setFM(t, 'status', status === 'approved' ? 'approved' : 'draft'), 'approved_by', status === 'approved' ? reviewer : ''), 'approved_at', status === 'approved' ? today() : '');
     write(f, t);
     putRecord('approvals', { ...base(), kind: 'artifact', ref: path.relative(path.dirname(ARTIFACTS), f).split(path.sep).join('/'), role: parseFM(t).fm.role });

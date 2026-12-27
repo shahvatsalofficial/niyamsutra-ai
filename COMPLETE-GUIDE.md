@@ -1,6 +1,6 @@
 # NiyamSutra Kit - Complete Guide
 
-Version 0.2.1. For developers and management. Same content as `COMPLETE-GUIDE.html`.
+Version 0.3.0. For developers and management. Same content as `COMPLETE-GUIDE.html`.
 
 ## 1. In one page (for management)
 

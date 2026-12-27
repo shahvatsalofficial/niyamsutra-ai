@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // Shared helpers. Zero dependencies (Node 22+).
 import fs from 'node:fs';
+import { createInterface } from 'node:readline';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -167,6 +168,15 @@ export const isAiName = (n) => {
   return s.length < 3 || /^(ai|bot|agent|assistant|llm|user|admin)$/i.test(s) || /\[bot\]/i.test(s) || /[-_ ]bot$/i.test(s)
     || /\b(claude|cursor|kiro|gemini|copilot|codex|antigravity|gpt|chatgpt|openai|anthropic|windsurf|devin|llm)\b/i.test(s);
 };
+// The approver proves they are at a keyboard: a real terminal, and they type what they are approving.
+// shortcut: an agent that drives its own pseudo-terminal can still pass; required review on the platform is the real lock.
+export async function confirmHuman(word, input = process.stdin, output = process.stdout) {
+  if (!input.isTTY || !output.isTTY) die('approve needs a real terminal (hitl.requireTerminal is on). Open PowerShell, cmd or your shell and run it there; in Git Bash on Windows use winpty.');
+  const rl = createInterface({ input, output });
+  const typed = await new Promise((done) => rl.question(`Type ${word} to confirm you read the change: `, done));
+  rl.close();
+  if (typed.trim() !== word) die('not confirmed, nothing was recorded');
+}
 export function assertHuman(n) {
   if (isAiName(n)) die(`reviewer must be a named human (got "${typeof n === 'string' ? n : ''}"). Use --reviewer "First Last".`);
   if (norm(n).length < 5 || !/\S+\s+\S+/.test(norm(n))) die(`reviewer must be a full name, first and last (got "${n}"). Use --reviewer "First Last" (git config user.name is used when --reviewer is omitted).`);
