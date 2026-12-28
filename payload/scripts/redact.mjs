@@ -52,10 +52,9 @@ export function scanFile(abs, name) {
   const findings = [], seen = new Set();
   const skip = (reason, matters) => ({ findings, skipped: { file: name, reason, matters } });
   try {
-    const st = fs.lstatSync(abs);
-    if (st.isSymbolicLink()) return skip('symbolic link', false);
-    if (!st.isFile()) return skip('not a readable file', true);
-    fd = fs.openSync(abs, 'r');
+    fd = fs.openSync(abs, 'r'); // open first, then ask about the file, so it cannot change in between
+    if (fs.lstatSync(abs).isSymbolicLink()) return skip('symbolic link', false);
+    if (!fs.fstatSync(fd).isFile()) return skip('not a readable file', true);
     const buf = Buffer.alloc(CHUNK);
     let decoder, carry = '', line = 0;
     const take = (text) => {

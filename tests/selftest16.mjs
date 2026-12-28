@@ -194,7 +194,7 @@ function proj(tools = 'claude', extra = []) {
   p.wr('src/pii.js', '// contact: jane.roe@acme-corp.io card 4111 1111 1111 1111\n'); p.wr('tests/fixtures/data.txt', 'jane.roe@acme-corp.io\n');
   p.g('add', '-A');
   const r = p.A('redact');
-  ok(r.code === 1 && /src\/pii\.js:1/.test(r.out) && !/tests\/fixtures\/data/.test(r.out) && !/jane\.roe/.test(r.out), 'redact command: finds staged files, skips fixtures, never prints the value', r.out);
+  ok(r.code === 1 && /src\/pii\.js:1/.test(r.out) && !/tests\/fixtures\/data[^\n]*:\d/.test(r.out) && /skipped tests\/fixtures\/data\.txt: ignored path/.test(r.out) && !/jane\.roe/.test(r.out), 'redact command: finds staged files, skips fixtures, never prints the value', r.out);
   const c0 = JSON.parse(p.rd('.niyamsutra/niyamsutra.config.json')); c0.redact = { ignore: ['^src/pii\\.js$'] }; p.wr('.niyamsutra/niyamsutra.config.json', JSON.stringify(c0));
   ok(p.A('redact').code === 0, 'redact.ignore silences a known-fake path');
 }

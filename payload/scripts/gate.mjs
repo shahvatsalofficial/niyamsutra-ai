@@ -33,7 +33,9 @@ const ENV_OK = /\.(example|sample|template|dist)$/;
 // [name, regex, validator, rule]: rules live in secret-rules.mjs
 export const SECRETS = RULES.map((r) => [r.name, r.regex, r.ok, r]);
 // your own rules: config secrets.rules [{ "id", "name", "regex", "rotate" }]. They only add detection.
-for (const c of config().secrets?.rules || []) { try { const r = { id: String(c.id), name: String(c.name || c.id), provider: 'Custom', severity: 'high', regex: new RegExp(c.regex), rotate: c.rotate || '' }; SECRETS.push([r.name, r.regex, undefined, r]); } catch { console.error(`NiyamSutra: config secrets.rules "${c.id}" is not a valid rule`); } }
+let ownRules = [];
+try { ownRules = config().secrets?.rules || []; } catch { /* a broken config is reported by the command that reads it */ }
+for (const c of ownRules) { try { const r = { id: String(c.id), name: String(c.name || c.id), provider: 'Custom', severity: 'high', regex: new RegExp(c.regex), rotate: c.rotate || '' }; SECRETS.push([r.name, r.regex, undefined, r]); } catch { console.error(`NiyamSutra: config secrets.rules "${c.id}" is not a valid rule`); } }
 // what a change to the config turned off or loosened
 export function weakened(was, now) {
   const get = (o, k) => k.split('.').reduce((v, p) => v?.[p], o);

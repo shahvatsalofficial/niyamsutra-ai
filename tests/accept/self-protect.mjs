@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ok, done, docs, planted, root } from './_lib.mjs';
+import { ok, done, docs, planted, root, plain } from './_lib.mjs';
 import { weakened, configHash } from '../../payload/scripts/gate.mjs';
 import limits from './self-protect.limits.json' with { type: 'json' };
 
@@ -46,6 +46,6 @@ try {
 
 docs('Files an agent cannot change', '09-quality-gate-and-approvals');
 docs('What a string check cannot catch', '09-quality-gate-and-approvals');
-const page = fs.readFileSync(path.join(root, 'documents/niyamsutra/html/09-quality-gate-and-approvals.html'), 'utf8').replace(/<[^>]*>/g, '').toLowerCase();
+const page = plain(fs.readFileSync(path.join(root, 'documents/niyamsutra/html/09-quality-gate-and-approvals.html'), 'utf8')).toLowerCase();
 for (const l of limits) ok(page.includes(l.toLowerCase()), 'docs page lists the limit: ' + l);
 done('self-protect');

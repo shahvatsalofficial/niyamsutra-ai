@@ -21,7 +21,7 @@ export async function run(a) {
     const ref = configHash(headConfig());
     if (config().hitl?.requireTerminal) await confirmHuman(ref.slice(0, 6));
     putRecord('approvals', { ...base(), kind: 'controls', ref });
-    console.log(`control settings ${status} by ${reviewer} (${ref}). Commit the config first, then commit .niyamsutra/data/ yourself.`);
+    console.log(`control settings ${status} by ${reviewer}. Commit the config first, then commit .niyamsutra/data/ yourself.`);
   } else if (sub === 'code') {
     if (!git(['rev-parse', 'HEAD'])) die('no commits yet');
     if (config().hitl?.requireTerminal) await confirmHuman(git(['rev-parse', 'HEAD']).slice(0, 6));

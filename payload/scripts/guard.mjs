@@ -316,7 +316,9 @@ export function classify(cmd) {
   if (/:\(\)\s*\{\s*:\|:&\s*\}\s*;\s*:/.test(raw) || />\s*\/dev\/(sd|nvme|disk|hd)/.test(raw)) return { level: 'deny', why: 'disk-destroying command' };
   let best = null;
   if (/\b(bash|sh|zsh|source|\.)\s+<\(\s*(curl|wget)\b|\b(bash|sh|zsh)\s+-c\s+["']?\$\(\s*(curl|wget)\b/.test(raw)) best = { level: 'ask', why: 'runs a downloaded script without anyone reading it' };
-  const custom = (config().guard?.rules || []).flatMap((r) => { try { return [[new RegExp(r.regex, 'i'), r]]; } catch { return []; } });
+  let own = [];
+  try { own = config().guard?.rules || []; } catch { /* a broken config must not switch the guard off */ }
+  const custom = own.flatMap((r) => { try { return [[new RegExp(r.regex, 'i'), r]]; } catch { return []; } });
   let chain = [];
   for (const sg of expand(raw)) {
     best = sev(best, judgeSegment(sg));

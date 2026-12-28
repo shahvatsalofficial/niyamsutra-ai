@@ -11,13 +11,15 @@ const fails = [];
 let n = 0;
 export const ok = (cond, label) => { n++; if (!cond) fails.push(label); };
 const text = (f) => { try { return fs.readFileSync(path.join(root, f), 'utf8'); } catch { return ''; } };
+// visible text of a built page (for looking words up, not for sanitising)
+export const plain = (html) => html.split('<').map((p, i) => (i ? p.slice(p.indexOf('>') + 1) : p)).join('');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // the new section must be in README.md, its documents/ page and the built website page, and every local link there must resolve
 export function docs(heading, page) {
   const html = `documents/niyamsutra/html/${page}.html`;
   ok(text('README.md').includes(heading), `README.md has "${heading}"`);
   ok(text(`documents/niyamsutra/${page}.md`).includes(heading), `documents page ${page}.md has "${heading}"`);
-  ok(text(html).replace(/<[^>]*>/g, '').includes(esc(heading)), `built ${page}.html has "${heading}" (run the site builder)`);
+  ok(plain(text(html)).includes(esc(heading)), `built ${page}.html has "${heading}" (run the site builder)`);
   for (const [, href] of text(html).matchAll(/href="([^"#?]+)[^"]*"/g)) {
     if (/^[a-z]+:|^\/\//i.test(href)) continue;
     ok(fs.existsSync(path.resolve(root, path.dirname(html), href)), `link ${href} in ${page}.html resolves`);
