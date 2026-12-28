@@ -35,7 +35,8 @@
     "accept:self-protect": "node tests/accept/self-protect.mjs",
     "accept:silent-skip": "node tests/accept/silent-skip.mjs",
     "accept:real-tests": "node tests/accept/real-tests.mjs",
-    "accept:unsafe-code": "node tests/accept/unsafe-code.mjs"
+    "accept:unsafe-code": "node tests/accept/unsafe-code.mjs",
+    "accept:ci-pins": "node tests/accept/ci-pins.mjs"
   },
   "keywords": [
     "agentic-sdlc",

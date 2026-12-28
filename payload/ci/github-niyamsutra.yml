@@ -26,14 +26,16 @@ jobs:
   gate:
     name: NiyamSutra Gate
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.NIYAMSUTRA_RUNNER || 'ubuntu-latest' }}   # set the repository variable to windows-latest for a Windows gate
     timeout-minutes: 20
+    defaults:
+      run: { shell: bash }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
       # NIYAMSUTRA:TOOLCHAIN (the installer fills in setup steps for your stack; add yours here if you copied this file by hand)
       - name: Install dependencies
@@ -62,9 +64,9 @@ jobs:
       - name: NiyamSutra report
         if: always()
         run: node .niyamsutra/scripts/niyamsutra.mjs report
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: { name: niyamsutra-report, path: .niyamsutra/reports/ }
+        with: { name: niyamsutra-report, path: .niyamsutra/reports/, include-hidden-files: true }
 
   secrets:
     name: Secret scan
@@ -72,24 +74,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
       - name: gitleaks
         run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.18.4/gitleaks_8.18.4_linux_x64.tar.gz -o gitleaks.tgz
-          echo "ba6dbb656933921c775ee5a2d1c13a91046e7952e9d919f9bac4cec61d628e7d  gitleaks.tgz" | sha256sum -c -
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tgz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz" | sha256sum -c -
           tar xzf gitleaks.tgz gitleaks
-          ./gitleaks detect --source . --redact --no-banner
+          ./gitleaks git --redact --no-banner .
 
   sast:
     name: SAST (Semgrep)
     if: github.event_name != 'schedule' && github.event_name != 'pull_request_review'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    container: { image: semgrep/semgrep }
+    container: { image: "semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402" }
     steps:
-      - uses: actions/checkout@v4
-      - run: semgrep scan --config auto --error
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: semgrep scan --config p/default --metrics=off --error
 
   dependency-review:
     name: Dependency review
@@ -99,8 +101,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
           deny-licenses: GPL-3.0-only, AGPL-3.0-only   # license compliance; edit to your policy
@@ -111,13 +113,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: osv-scanner (free, all ecosystems)
         run: |
-          curl -sSfL https://github.com/google/osv-scanner/releases/download/v1.9.1/osv-scanner_linux_amd64 -o osv-scanner
-          echo "c52d68f857d9aa6d6a2e98fcf0fda9e75307d59ee1fe1db26ffc588f1c5fda33  osv-scanner" | sha256sum -c -
+          curl -sSfL https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64 -o osv-scanner
+          echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  osv-scanner" | sha256sum -c -
           chmod +x osv-scanner
-          rc=0; ./osv-scanner -r . || rc=$?
+          rc=0; ./osv-scanner scan source -r . || rc=$?
           if [ "$rc" = "128" ]; then echo "no lockfiles/packages found: nothing to scan"; rc=0; fi
           exit $rc
 
@@ -127,12 +129,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
       - run: node .niyamsutra/scripts/niyamsutra.mjs quality scan
       - run: node .niyamsutra/scripts/niyamsutra.mjs report
       - run: node .niyamsutra/scripts/niyamsutra.mjs maturity --no-gh
-      - uses: actions/upload-artifact@v4
-        with: { name: niyamsutra-quality-report, path: .niyamsutra/reports/ }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: niyamsutra-quality-report, path: .niyamsutra/reports/, include-hidden-files: true }
+
+  updates:
+    name: Kit update check
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Open (or keep) one issue when a newer kit is published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          have=$(tr -d '[:space:]' < .niyamsutra/VERSION)
+          latest=$(npm view niyamsutra version)
+          if [ "$have" = "$latest" ]; then echo "kit $have is current"; exit 0; fi
+          title="NiyamSutra kit update available"
+          if [ -z "$(gh issue list --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
+            gh issue create --title "$title" --body "Installed: $have. Published: $latest. Read the changelog, then run the upgrade: npx niyamsutra@$latest init"
+          fi

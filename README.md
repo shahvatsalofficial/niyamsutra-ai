@@ -112,6 +112,10 @@ At least one test that is not skipped and asserts something. Empty or comment-on
 
 New SQL or shell commands built from variables, `eval` of computed strings and switched-off certificate checks fail the gate unless a written reason is given. [Details](documents/niyamsutra/09-quality-gate-and-approvals.md).
 
+## CI templates
+
+Installed workflows are pinned to commits and digests, check every download and run with a read-only token. [Details](documents/niyamsutra/13-ci-cd-and-releases.md).
+
 ## Supported tools
 
 Claude Code, Cursor, GitHub Copilot, Codex and other `AGENTS.md` tools, Antigravity, Gemini CLI, Kiro, Kiro Crew, Windsurf, Cline, Roo Code, Continue, Amazon Q, Augment, JetBrains Junie, Trae, Zed, Aider, Grok Build, OpenCode, Goose, CrewAI, Factory Droid, and your own through `customTools`.
