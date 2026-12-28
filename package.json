@@ -38,7 +38,8 @@
     "accept:unsafe-code": "node tests/accept/unsafe-code.mjs",
     "accept:ci-pins": "node tests/accept/ci-pins.mjs",
     "accept:tool-ids": "node tests/accept/tool-ids.mjs",
-    "accept:report-html": "node tests/accept/report-html.mjs"
+    "accept:report-html": "node tests/accept/report-html.mjs",
+    "accept:upgrade-verify": "node tests/accept/upgrade-verify.mjs"
   },
   "keywords": [
     "agentic-sdlc",

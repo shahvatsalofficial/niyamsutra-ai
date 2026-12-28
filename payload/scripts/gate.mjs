@@ -290,7 +290,7 @@ export async function run(a) {
   for (const l of scanLines) {
     if (KIT.has(l.file) || testPath.test(l.file)) continue;
     const found = unsafeIn(l.file, l.text), allow = l.text.match(ALLOW_RISK);
-    if (allow && !(allow[1] || '').replace(/(\*\/|-->)\s*$/, '').trim()) { risks.add(`${l.file}:${l.line} suppression without a written reason`); continue; }
+    if (allow && !(allow[1] || '').replace(/(\*\/|--!?>)\s*$/, '').trim()) { risks.add(`${l.file}:${l.line} suppression without a written reason`); continue; }
     for (const r of found) (allow ? excused : risks).add(`${l.file}:${l.line} ${r.name}${allow ? ` (allowed: ${allow[1].trim()})` : ''}`);
   }
   add('unsafe-code', '2A', 'No new unsafe code', risks.size ? 'fail' : excused.size ? 'warn' : 'pass', [...risks].join('; ') || [...excused].join('; ') || 'no high-severity pattern in added lines');

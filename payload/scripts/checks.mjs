@@ -3,7 +3,10 @@
 // Two questions the gate asks: is this a real test, and does this new line look unsafe?
 
 // ---- is a test file a real test? ----
-const stripComments = (t, hash) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(hash ? /(^|\s)#(?!\{).*$/gm : /(^|[^:'"\\])\/\/.*$/gm, '$1').replace(hash ? /("""|''')[\s\S]*?\1/g : /$^/, '');
+const stripComments = (t, hash) => {
+  const code = t.replace(/\/\*[\s\S]*?\*\//g, '').replace(hash ? /(^|\s)#(?!\{).*$/gm : /(^|[^:'"\\])\/\/.*$/gm, '$1');
+  return hash ? code.replace(/("""|''')[\s\S]*?\1/g, '') : code;
+};
 const ALWAYS_TRUE = /\bexpect\(\s*(true|1)\s*\)\s*\.\s*(toBe|toEqual)\(\s*(true|1)\s*\)|\bassert(\.ok|True)?\s*\(\s*(true|True|1)\s*\)|\bassert\s+(True|1)\b|\bAssert\.(True|IsTrue)\(\s*true\s*\)|\bassertTrue\(\s*true\s*\)/g;
 const LANG = [
   { ext: /\.(js|jsx|ts|tsx|mjs|cjs|vue|svelte)$/i, assert: /\b(assert\w*|expect|should)\b|\.should\b|\b(ok|equal|strictEqual|deepEqual)\s*\(|\bt\.(is|true|false|equal|same|throws)\b/, cases: /\b(it|test)(\.\w+)*\s*\(/g, skipped: /\b(it|test|describe)\.(skip|todo)\s*\(|\b(xit|xtest|xdescribe)\s*\(/g, only: /\b(it|test|describe)\.only\s*\(/ },

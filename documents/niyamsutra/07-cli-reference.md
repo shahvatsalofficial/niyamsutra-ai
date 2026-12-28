@@ -46,7 +46,7 @@ NiyamSutra - Agentic SDLC kit
   redact [--staged|--base|--all]      personal data / secrets before commit or send
   secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
-  upgrade --kit <folder>|--git <url> [--channel stable|main]  upgrade the kit in this project (keeps your edits, runs migrations)
+  upgrade --bundle <tgz>|--kit <folder>|--git <url> [--commit sha]  upgrade the kit here; downloads are verified first; --rollback undoes
   config list|get|set                 edit niyamsutra.config.json by key
   team init required|optional         make sure every clone has the hooks on
   tools [status]                      tools, tiers, which files exist

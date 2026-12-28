@@ -120,6 +120,10 @@ Installed workflows are pinned to commits and digests, check every download and 
 
 A verdict first, then counts, what needs action, filters and search. Works on a phone, offline, in light or dark.
 
+## Verified upgrade
+
+Upgrades are checked against the release checksum or commit before any code runs, and can be rolled back. [How](documents/niyamsutra/10-security-and-privacy.md#verified-upgrade).
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

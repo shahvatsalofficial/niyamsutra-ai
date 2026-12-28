@@ -146,7 +146,7 @@ else process.exit(2);`);
   const p = proj('claude');
   const st = p.A('upgrade', '--git', src, '--channel', 'stable', '--check');
   ok(st.code === 0 && /source: v8\.0\.5 \(newest release tag/.test(st.out) && /available 8\.0\.5/.test(st.out), 'channel stable picks the NEWEST release tag, not main', st.out);
-  const mn = p.A('upgrade', '--git', src, '--channel', 'main', '--check');
+  const mn = p.A('upgrade', '--git', src, '--channel', 'main', '--unsafe-ref', '--check');
   ok(mn.code === 0 && /default branch/.test(mn.out) && /available 8\.9\.9/.test(mn.out), 'channel main follows every merge', mn.out);
   ok(/available 8\.0\.1/.test(p.A('upgrade', '--git', src, '--ref', 'v8.0.1', '--check').out), '--ref picks an exact tag');
   ok(p.A('upgrade', '--git', src, '--channel', 'nope', '--check').code === 1, 'unknown channel is refused');

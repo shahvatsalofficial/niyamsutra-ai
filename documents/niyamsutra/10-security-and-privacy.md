@@ -79,3 +79,14 @@ Every staged or tracked file, of any size, including committed build output in `
 Skipped, and listed with the reason: `node_modules`, `tests/fixtures`, binary media and other binary files, symbolic links, the kit's own folders, and paths you add to `redact.ignore`. Lock files are read for secrets only.
 
 If a file that should be read cannot be, the result is **NOT_SCANNED**, never PASS. With `--strict` (or `strict` in the config) the command also exits with an error.
+
+## Verified upgrade
+
+An upgrade runs code, so a download is checked first and refused when it does not match.
+
+- **Release file (works offline):** download `niyamsutra-X.Y.Z.tgz` and `SHA256SUMS.txt` from the GitHub release, then `node .niyamsutra/scripts/niyamsutra.mjs upgrade --bundle niyamsutra-X.Y.Z.tgz --yes`, or pass `--sha256`.
+- **Git:** give the release tag and the commit id from the release page: `upgrade --git <url> --ref vX.Y.Z --commit <sha> --yes`.
+- A branch name, `--channel main` or a missing commit id needs `--unsafe-ref`, which only a person can use.
+- The changed files are listed, and `upgrade --rollback --yes` puts the previous kit back.
+
+The checksum proves the file is the one the release lists. It does not prove who made the release; npm provenance does (`npm audit signatures`).

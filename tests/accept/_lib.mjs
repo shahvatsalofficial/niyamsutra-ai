@@ -31,6 +31,9 @@ export function done(name) {
   process.exit(fails.length ? 1 : 0);
 }
 
+// like the self-tests: a throwaway fixture is driven as a person would; a test that needs an agent shell sets CLAUDECODE itself
+for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT']) delete process.env[k];
+
 // a fresh project with the kit installed, committed on main; returns helpers
 export function fixtureRepo(extra = []) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-acc-'));
