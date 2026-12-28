@@ -104,3 +104,7 @@ Download the source from GitHub, then run `install.cmd <project>` on Windows or 
 ## Remove it
 
 Delete `.niyamsutra/`, `.githooks/`, the rule files the installer added and the `niyamsutra` workflow files, then run `git config --unset core.hooksPath`. `.niyamsutra/.kit-manifest.json` lists what was written; read it before deleting the folder.
+
+## Supported tools
+
+Name the tools your team uses: `npx niyamsutra init --tools=claude,cursor`. Names from the README work in lower case with dashes, such as `codex` (writes `AGENTS.md`), `claude-code` or `github-copilot`. A wrong name is refused with the closest one.

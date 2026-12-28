@@ -7,7 +7,7 @@
 import readline from 'node:readline/promises';
 import path from 'node:path';
 import { ASD, config, writeJson, die, humanOnly } from './lib.mjs';
-import { ALL, generate, prune, detectTools, TOOL_LABEL } from './gen.mjs';
+import { ALL, toolIds, generate, prune, detectTools, TOOL_LABEL } from './gen.mjs';
 import { PLATFORMS, FACTS, probe } from './platform.mjs';
 
 const CFG = () => path.join(ASD, 'niyamsutra.config.json');
@@ -58,9 +58,9 @@ export async function run(a) {
   const list = (v) => String(v === true ? '' : v || '').split(',').map((s) => s.trim()).filter(Boolean);
   for (const [flag, val] of [['declare', true], ['deny', false]]) for (const k of list(a[flag])) { if (!has(FACTS, k)) die(`unknown fact "${k}". Valid: ${Object.keys(FACTS).join(', ')}`); (cfg.platform.declared ||= {})[k] = val; ch = true; }
   if (a.tools !== undefined) {
-    const t = list(a.tools);
-    const bad = t.filter((x) => !ALL.includes(x));
-    if (bad.length) die(`unknown tool(s): ${bad.join(', ')}. Valid: ${ALL.join(', ')}`);
+    const picked = toolIds(list(a.tools), (cfg.customTools || []).map((x) => x.id || x.name));
+    if (picked.error) die(picked.error);
+    const t = picked.ids;
     if (!t.length) die('--tools needs at least one tool (use "agents" for the shared AGENTS.md)');
     cfg.tools = t; ch = true;
   }

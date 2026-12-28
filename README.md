@@ -118,6 +118,8 @@ Installed workflows are pinned to commits and digests, check every download and 
 
 ## Supported tools
 
+Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).
+
 Claude Code, Cursor, GitHub Copilot, Codex and other `AGENTS.md` tools, Antigravity, Gemini CLI, Kiro, Kiro Crew, Windsurf, Cline, Roo Code, Continue, Amazon Q, Augment, JetBrains Junie, Trae, Zed, Aider, Grok Build, OpenCode, Goose, CrewAI, Factory Droid, and your own through `customTools`.
 
 Support levels differ. Only Claude Code has in-tool blocking hooks; several layouts are **experimental** and have not been opened in the real tool. See the [compatibility table](documents/niyamsutra/11-ai-tools.md).

@@ -36,7 +36,8 @@
     "accept:silent-skip": "node tests/accept/silent-skip.mjs",
     "accept:real-tests": "node tests/accept/real-tests.mjs",
     "accept:unsafe-code": "node tests/accept/unsafe-code.mjs",
-    "accept:ci-pins": "node tests/accept/ci-pins.mjs"
+    "accept:ci-pins": "node tests/accept/ci-pins.mjs",
+    "accept:tool-ids": "node tests/accept/tool-ids.mjs"
   },
   "keywords": [
     "agentic-sdlc",

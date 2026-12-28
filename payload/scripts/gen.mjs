@@ -7,6 +7,18 @@ import { ROOT, SRC, ASD, config, read, write, parseFM, humanOnly } from './lib.m
 
 export const ALL = ['claude', 'cursor', 'kiro', 'antigravity', 'copilot', 'windsurf', 'agents', 'cline', 'roo', 'continue', 'amazonq', 'augment', 'trae', 'junie', 'zed', 'aider', 'grok', 'opencode', 'gemini', 'goose', 'kirocrew', 'crewai', 'factory'];
 export const TOOL_LABEL = { claude: 'Claude Code', cursor: 'Cursor', kiro: 'Kiro', antigravity: 'Antigravity (Gemini)', copilot: 'GitHub Copilot', windsurf: 'Windsurf', agents: 'AGENTS.md (Codex, Jules, Devin, others)', cline: 'Cline', roo: 'Roo Code', continue: 'Continue', amazonq: 'Amazon Q', augment: 'Augment', trae: 'Trae', junie: 'JetBrains Junie', zed: 'Zed', aider: 'Aider', grok: 'Grok Build (xAI)', opencode: 'OpenCode', gemini: 'Gemini CLI', goose: 'Goose', kirocrew: 'Kiro Crew', crewai: 'CrewAI (YAML)', factory: 'Factory Droid' };
+// names people type (and that the README prints) -> the tool id
+export const ALIAS = { 'claude-code': 'claude', 'github-copilot': 'copilot', codex: 'agents', 'gemini-cli': 'gemini', 'kiro-crew': 'kirocrew', 'roo-code': 'roo', 'amazon-q': 'amazonq', 'jetbrains-junie': 'junie', 'grok-build': 'grok', 'factory-droid': 'factory' };
+export const NAMES = ['Claude Code', 'Cursor', 'GitHub Copilot', 'Codex', 'Antigravity', 'Gemini CLI', 'Kiro', 'Kiro Crew', 'Windsurf', 'Cline', 'Roo Code', 'Continue', 'Amazon Q', 'Augment', 'JetBrains Junie', 'Trae', 'Zed', 'Aider', 'Grok Build', 'OpenCode', 'Goose', 'CrewAI', 'Factory Droid'];
+export const slug = (name) => name.toLowerCase().replace(/\s+/g, '-');
+const distance = (a, b) => { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length]; };
+// -> { ids, error }: aliases resolved; an unknown name comes back with the closest valid one
+export function toolIds(list, extra = []) {
+  const ids = [], bad = [];
+  for (const raw of list) { const t = slug(String(raw).trim()); const id = ALIAS[t] || t; if (ALL.includes(id) || extra.includes(id)) { if (!ids.includes(id)) ids.push(id); } else bad.push(raw); }
+  const near = (w) => [...ALL, ...Object.keys(ALIAS)].sort((a, b) => distance(w, a) - distance(w, b))[0];
+  return { ids, error: bad.length ? `unknown tool(s): ${bad.map((w) => `${w} (did you mean ${near(slug(w))}?)`).join(', ')}. Valid: ${ALL.join(', ')}; also: ${Object.keys(ALIAS).join(', ')}` : '' };
+}
 const BEGIN = '<!-- NIYAMSUTRA:BEGIN generated from .niyamsutra/src - edit there, then run: node .niyamsutra/scripts/niyamsutra.mjs gen -->';
 const END = '<!-- NIYAMSUTRA:END -->';
 const GEN = '<!-- GENERATED from .niyamsutra/src by NiyamSutra. Do not edit here; edit the source and run: node .niyamsutra/scripts/niyamsutra.mjs gen -->';

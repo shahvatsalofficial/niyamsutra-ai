@@ -58,13 +58,13 @@ for (const k of VALUE_FLAGS) if (a[k] === true) die(`--${k} needs a value (--${k
     process.exit(bad ? 1 : 0);
   }
 }
-const { ALL, detectTools } = await import(pathToFileURL(path.join(PAY, 'scripts/gen.mjs')).href);
+const { detectTools, toolIds } = await import(pathToFileURL(path.join(PAY, 'scripts/gen.mjs')).href);
 const { TOOL_CALLS, callFor } = await import(pathToFileURL(path.join(PAY, 'scripts/toolcalls.mjs')).href);
 if (a.tracker && !['jira', 'redmine', 'none'].includes(a.tracker)) die('--tracker must be jira, redmine or none');
 if (a.ci && !['repo', 'central', 'none'].includes(a.ci)) die('--ci must be repo, central or none');
 if (a.docs && !['md', 'md+html'].includes(a.docs)) die('--docs must be md or md+html');
 if (a.profile && !['standard', 'strict'].includes(a.profile)) die('--profile must be standard or strict');
-if (a.tools) { const bad = String(a.tools).split(',').filter((t) => !ALL.includes(t)); if (bad.length) die(`unknown tool(s): ${bad.join(', ')}. Valid: ${ALL.join(', ')}`); }
+if (a.tools) { const t = toolIds(String(a.tools).split(',').filter(Boolean)); if (t.error) die(t.error); a.tools = t.ids.join(','); }
 
 const T = (p) => path.join(target, p);
 const exists = (p) => fs.existsSync(T(p));
