@@ -44,6 +44,7 @@ NiyamSutra - Agentic SDLC kit
   context save|list|restore|clear     where I stopped (per clone) - resume in a new chat
   egress list|verify                  what left this machine (hash-chained receipts)
   redact [--staged|--base|--all]      personal data / secrets before commit or send
+  secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
   upgrade --kit <folder>|--git <url> [--channel stable|main]  upgrade the kit in this project (keeps your edits, runs migrations)
   config list|get|set                 edit niyamsutra.config.json by key

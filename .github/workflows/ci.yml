@@ -39,6 +39,27 @@ jobs:
       - name: Pack, install the tarball, drive the command line
         run: node tests/package.mjs
 
+  accept:
+    name: acceptance (${{ matrix.os }}, Node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Build the website from its sources
+        run: node tools/build-samples.mjs && node tools/build-site.mjs
+      - name: Acceptance checks, clean and planted-bad
+        run: node tests/accept/all.mjs
+
   selftest:
     name: full self-test (${{ matrix.os }})
     strategy:

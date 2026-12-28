@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
-const ORDER = ['build-tool-docs', 'build-complete-guide', 'build-scan-doc', 'build-audit-doc', 'build-ready'];
+const ORDER = ['build-tool-docs', 'build-complete-guide', 'build-scan-doc', 'build-audit-doc', 'build-ready', 'build-plugin', 'build-samples', 'build-site'];
 
 for (const name of ORDER) {
   const r = spawnSync(process.execPath, [path.join(TOOLS, name + '.mjs')], { stdio: 'inherit' });

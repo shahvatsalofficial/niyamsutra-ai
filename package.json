@@ -28,7 +28,9 @@
     "test:package": "node tests/package.mjs",
     "test:quick": "node tests/selftest19.mjs",
     "build": "node tools/build-all.mjs",
-    "prepublishOnly": "node tests/package.mjs"
+    "prepublishOnly": "node tests/package.mjs",
+    "accept:secret-patterns": "node tests/accept/secret-patterns.mjs",
+    "accept": "node tests/accept/all.mjs"
   },
   "keywords": [
     "agentic-sdlc",

@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, ASD, config, effective, git, gitOk, commits, isAi, AI_RE, AGENT_ENV, readJson, writeJson, readLedger, ledger, currentBranch, ticketOf, read, die, ciText } from './lib.mjs';
+import { RULES } from './secret-rules.mjs';
 import { lintArtifacts } from './artifact.mjs';
 import { openFindings, openElsewhere } from './review.mjs';
 import { drift, generate } from './gen.mjs';
@@ -27,24 +28,10 @@ const stripMap = (s) => String(s).replace(/<!-- NiyamSutra:MAP:BEGIN[\s\S]*?<!--
 const CONTROL_FILES = /^\.niyamsutra\/(scripts\/|niyamsutra\.config\.json|\.kit-manifest\.json)|^\.github\/(workflows\/|CODEOWNERS$)|^\.githooks\//;
 const ENV_FILE = /(^|\/)\.env(\.[\w.-]+)?$/;
 const ENV_OK = /\.(example|sample|template|dist)$/;
-export const SECRETS = [
-  ['AWS access key', /AKIA[0-9A-Z]{16}/],
-  ['Private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
-  ['GitHub token', /gh[pousr]_[A-Za-z0-9]{36,}/],
-  ['Slack token', /xox[baprs]-[A-Za-z0-9-]{10,}/],
-  ['Google API key', /AIza[0-9A-Za-z_-]{35}/],
-  ['Stripe live key', /\b[rs]k_live_[0-9a-zA-Z]{16,}/],
-  ['OpenAI-style key', /\bsk-[A-Za-z0-9_-]{32,}/],
-  ['npm token', /\bnpm_[A-Za-z0-9]{36}/],
-  ['JWT', /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
-  ['Credentials in URL', /:\/\/[^/\s:@]+:[^/\s@]{4,}@[\w.-]+/],
-  ['Azure storage key', /AccountKey=[A-Za-z0-9+/=]{20,}/],
-  ['Hard-coded credential', /(password|passwd|secret|api[_-]?key|token)["']?\s*[:=]\s*['"][^'"\s]{8,}['"]/i],
-  // JSON / YAML / .properties style: "password": "x1234567", password: hunter2hunter2, token=abcd1234efgh
-  ['Credential assignment', /(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|token|private[_-]?key)[\w.-]{0,40}["']?\s*[:=]\s*["']?([A-Za-z0-9/+_=.@!$%^&*-]{8,})["']?[\s,;}\]]*$/i,
-    (m, line) => /\d/.test(m[1]) && !/^[A-Za-z_]\w*(\.[A-Za-z_]\w*)+$/.test(m[1]) && !/process\.env|os\.environ|getenv|ENV\[|\$\{|\{\{|import\.meta|\(|=>/.test(line) && !/^(true|false|null|undefined|required|string|number|boolean)$/i.test(m[1])],
-  ['Unquoted secret assignment', /^\s*(export\s+)?[A-Z0-9_]*(PASSWORD|SECRET|TOKEN|API_?KEY|PRIVATE_?KEY)[A-Z0-9_]*\s*=\s*[^\s'"#$][^\s#]{7,}/],
-];
+// [name, regex, validator, rule]: rules live in secret-rules.mjs
+export const SECRETS = RULES.map((r) => [r.name, r.regex, r.ok, r]);
+// your own rules: config secrets.rules [{ "id", "name", "regex", "rotate" }]. They only add detection.
+for (const c of config().secrets?.rules || []) { try { const r = { id: String(c.id), name: String(c.name || c.id), provider: 'Custom', severity: 'high', regex: new RegExp(c.regex), rotate: c.rotate || '' }; SECRETS.push([r.name, r.regex, undefined, r]); } catch { console.error(`NiyamSutra: config secrets.rules "${c.id}" is not a valid rule`); } }
 const KEYS = [
   ['build', 'Build / compile'], ['test', 'Automated tests'], ['coverage', 'Coverage threshold'], ['lint', 'Lint'],
   ['format', 'Formatting'], ['static', 'Static analysis'], ['deps', 'Dependency & vulnerability scan'],
@@ -239,7 +226,7 @@ export async function run(a) {
       let note = '';
       let bc = null;
       try { bc = JSON.parse(git(['show', `${sc.base}:./.niyamsutra/niyamsutra.config.json`])); } catch { /* base has no config */ }
-      if (bc) { const ch = ['commands', 'coverage', 'pr', 'strict', 'tests', 'branches', 'commits', 'hitl'].filter((k) => JSON.stringify(bc[k]) !== JSON.stringify(cfg[k])); if (ch.length) note = ` Config sections changed: ${ch.join(', ')}.`; }
+      if (bc) { const ch = ['commands', 'coverage', 'pr', 'strict', 'tests', 'branches', 'commits', 'hitl', 'secrets'].filter((k) => JSON.stringify(bc[k]) !== JSON.stringify(cfg[k])); if (ch.length) note = ` Config sections changed: ${ch.join(', ')}.`; }
       add('controls-changed', '1A', 'Gate/CI controls unchanged in this branch', 'warn', `${ctl.length} control file(s) changed (${ctl.slice(0, 3).map((f) => f.file).join(', ')}).${note} A code owner must review these; commands run on every developer machine. In CI the base branch's scripts and config are used.`);
     }
   }

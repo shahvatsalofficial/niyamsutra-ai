@@ -48,3 +48,26 @@ CodeQL runs on every push and pull request. On 23 December 2026 it reported no o
 ## Not claimed
 
 No third-party penetration test or audit has been done. The kit is not certified against any standard.
+
+## Detected key types
+
+The gate, `redact` and memory use one list of rules (`secret-rules.mjs`). Findings never show more than the first 4 characters of a value.
+
+| Provider | What is detected |
+|---|---|
+| AWS, Azure | access key ids (long-term and temporary), storage account keys |
+| GitHub, GitLab | classic and fine-grained tokens, `glpat-` tokens |
+| Slack, Discord | tokens and webhook URLs |
+| Google, Stripe, SendGrid, Twilio, Shopify | API keys, OAuth client secrets, live keys, webhook secrets |
+| AI and package services | Anthropic, OpenAI-style, Hugging Face, npm, PyPI, Databricks, DigitalOcean |
+| Any | private keys, JWTs, credentials in a URL, `Authorization: Bearer` values, XML and YAML passwords, hard-coded assignments |
+
+Check one value without putting it in shell history by piping it: `niyamsutra secrets test < line.txt`. `niyamsutra secrets rules` lists every rule.
+
+Add your own rule in `.niyamsutra/niyamsutra.config.json` (rules only add detection):
+
+```json
+{ "secrets": { "rules": [ { "id": "acme-key", "name": "Acme key", "regex": "acme_[a-z0-9]{24}", "rotate": "https://example.com/keys" } ] } }
+```
+
+A pattern list cannot know every key. An unknown format is found only when it is written as a password, token or secret assignment.

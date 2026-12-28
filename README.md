@@ -84,6 +84,10 @@ All samples are captured from real runs by `node tools/build-samples.mjs`.
 
 Details and how to repeat it: [Testing and proof](documents/niyamsutra/14-testing-and-proof.md). Real output: [samples](documents/samples/README.md). These are the project's own tests, not a third-party audit.
 
+## Detected key types
+
+AWS, Azure, GitHub, GitLab, Slack, Discord, Google, Stripe, SendGrid, Twilio, Shopify, Anthropic, OpenAI-style, Hugging Face, npm, PyPI, Databricks, DigitalOcean, private keys, JWTs, bearer tokens and password assignments. Check a value with `niyamsutra secrets test`; add your own rule under `secrets.rules` in the config. Details: [security and privacy](documents/niyamsutra/10-security-and-privacy.md).
+
 ## Supported tools
 
 Claude Code, Cursor, GitHub Copilot, Codex and other `AGENTS.md` tools, Antigravity, Gemini CLI, Kiro, Kiro Crew, Windsurf, Cline, Roo Code, Continue, Amazon Q, Augment, JetBrains Junie, Trae, Zed, Aider, Grok Build, OpenCode, Goose, CrewAI, Factory Droid, and your own through `customTools`.
