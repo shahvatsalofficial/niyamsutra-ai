@@ -529,6 +529,27 @@ The branch report is written to `.niyamsutra/reports/branches/<branch>-<hash>/`.
 
 See real output in [the samples](../samples/README.md).
 
+## What the command guard blocks
+
+| Group | Examples | Answer |
+|---|---|---|
+| Deletes | recursive delete of a root, home or system folder | deny |
+| Databases | `DROP DATABASE`, `FLUSHALL`, `dropdb` | deny |
+| Data loss | SQL from `-c`, `-f`, `<` or a pipe that drops, truncates or has no `WHERE`; ORM resets; MongoDB wipes | ask |
+| Git | `reset --hard`, `clean -f`, force push, branch and ref deletes, with any global option in front | ask |
+| Cloud and infrastructure | `terraform apply`/`destroy`, cloud storage delete, `kubectl delete`, secret changes | ask |
+| Downloaded code | `curl ... \| bash`, `iwr ... \| iex` | ask |
+| Secrets | printing the environment, reading `.env` or key files | ask |
+| Exfiltration | sending a secret file to a network host | deny |
+
+**What it cannot see:** commands inside script files, computed strings, variables that hold a path or a command, and tools it does not know. It is a seat belt; the gate, CI and approvals are the controls.
+
+**Add a rule** in `.niyamsutra/niyamsutra.config.json` (a person edits this file; rules only add stops):
+
+```json
+{ "guard": { "rules": [ { "regex": "^make deploy", "level": "ask", "why": "deploys production" } ] } }
+```
+
 ---
 
 # Configuration
