@@ -32,7 +32,8 @@
     "accept:secret-patterns": "node tests/accept/secret-patterns.mjs",
     "accept": "node tests/accept/all.mjs",
     "accept:guard-bypass": "node tests/accept/guard-bypass.mjs",
-    "accept:self-protect": "node tests/accept/self-protect.mjs"
+    "accept:self-protect": "node tests/accept/self-protect.mjs",
+    "accept:silent-skip": "node tests/accept/silent-skip.mjs"
   },
   "keywords": [
     "agentic-sdlc",

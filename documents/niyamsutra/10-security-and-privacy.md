@@ -71,3 +71,11 @@ Add your own rule in `.niyamsutra/niyamsutra.config.json` (rules only add detect
 ```
 
 A pattern list cannot know every key. An unknown format is found only when it is written as a password, token or secret assignment.
+
+## What the secret scan reads
+
+Every staged or tracked file, of any size, including committed build output in `dist`, `build` and `vendor`.
+
+Skipped, and listed with the reason: `node_modules`, `tests/fixtures`, binary media and other binary files, symbolic links, the kit's own folders, and paths you add to `redact.ignore`. Lock files are read for secrets only.
+
+If a file that should be read cannot be, the result is **NOT_SCANNED**, never PASS. With `--strict` (or `strict` in the config) the command also exits with an error.

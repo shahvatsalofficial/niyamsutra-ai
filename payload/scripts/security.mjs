@@ -8,11 +8,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, ASD, config, git, write, today, die, safeOut, readCapped } from './lib.mjs';
-import { scanText } from './redact.mjs';
+import { scanFile } from './redact.mjs';
 import { egress } from './egress.mjs';
 import { RISKY_PLUS, ciAndDocker, supplyChain, history, threatModel, trend, mapArea, coverage } from './securityplus.mjs';
 
-const SKIP = /(^|\/)(node_modules|vendor|dist|build|coverage|\.git|\.niyamsutra\/(data|reports|exports|scripts|src|docs|ci)|tests?\/fixtures?)\/|(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|.*\.lock|.*\.min\.(js|css)|.*\.(png|jpe?g|gif|ico|svg|pdf|zip|gz|woff2?|ttf|mp4))$/i;
+const SKIP = /(^|\/)\.niyamsutra\/\.kit-manifest\.json$|(^|\/)(node_modules|\.git|\.niyamsutra\/(data|reports|exports|scripts|src|docs|ci)|tests?\/fixtures?)\/|(.*\.(png|jpe?g|gif|ico|pdf|zip|gz|woff2?|ttf|mp4))$/i;
 const RISKY = [
   ['eval / new Function on strings', /\b(eval\s*\(|new\s+Function\s*\()/, /\.(js|jsx|ts|tsx|mjs|cjs|py|php|rb)$/],
   ['shell command built from strings', /\b(child_process\.exec|execSync|os\.system|subprocess\.(call|run|Popen)\([^)]*shell\s*=\s*True|shell_exec|Runtime\.getRuntime\(\)\.exec)\b/, /\.(js|ts|mjs|cjs|py|php|java)$/],
@@ -67,16 +67,22 @@ export async function run(a) {
   add('Secret files committed', bad.length ? 'FAIL' : 'PASS', bad.length ? bad.slice(0, 8).join(', ') : 'no .env / private key / keystore files are tracked');
   // 2. scan contents
   const sec = [], pii = [], risky = {};
+  const skipped = [];
+  let scanned = 0;
   for (const f of tracked) {
-    if (SKIP.test(f)) continue;
+    if (SKIP.test(f)) { skipped.push({ file: f, reason: 'ignored path' }); continue; }
+    const r = scanFile(path.join(ROOT, f), f);
+    for (const h of r.findings) (/^Secret:/.test(h.kind) ? sec : /^Email|^Phone/.test(h.kind) ? [] : pii).push(`${f}:${h.line} ${h.kind}`);
+    if (r.skipped) { skipped.push(r.skipped); continue; }
+    scanned++;
     const t = readCapped(path.join(ROOT, f), 512 * 1024);
-    if (t === null) continue;
-    if (t.includes('\u0000')) continue;
-    for (const h of scanText(t, f)) (/^Secret:/.test(h.kind) ? sec : /^Email|^Phone/.test(h.kind) ? [] : pii).push(`${f}:${h.line} ${h.kind}`);
+    if (t === null) continue; // the risky-code heuristics stay on source-sized files
     const lines = t.split(/\r?\n/);
     for (const [name, re, ext] of RISKY.concat(RISKY_PLUS)) if (ext.test(f) || (ext.source.includes('Dockerfile') && /Dockerfile/.test(f))) lines.forEach((l, i) => { if (l.length < 600 && re.test(l) && !/^\s*(\/\/|#|\*)/.test(l)) (risky[name] ||= []).push(`${f}:${i + 1}`); });
   }
-  add('Secrets in code', sec.length ? 'FAIL' : 'PASS', sec.length ? sec.slice(0, 10).join('; ') + (sec.length > 10 ? ` ... +${sec.length - 10}` : '') : 'no secret patterns found in tracked files');
+  const notRead = skipped.filter((k) => k.matters);
+  add('Secrets in code', sec.length ? 'FAIL' : notRead.length ? 'NOT_SCANNED' : 'PASS', sec.length ? sec.slice(0, 10).join('; ') + (sec.length > 10 ? ` ... +${sec.length - 10}` : '') : notRead.length ? `${notRead.length} file(s) could not be read` : 'no secret patterns found in the files read');
+  add('Files read by the scan', notRead.length ? 'NOT_SCANNED' : 'PASS', `${scanned} read, ${skipped.length} skipped${skipped.length ? ': ' + [...notRead, ...skipped.filter((k) => !k.matters)].slice(0, 30).map((k) => `${k.file} (${k.reason})`).join('; ') + (skipped.length > 30 ? ` ... +${skipped.length - 30}` : '') : ''}`);
   add('Personal data in code', pii.length ? 'WARN' : 'PASS', pii.length ? pii.slice(0, 8).join('; ') : 'no card, national id, IBAN found (emails and phones are not checked here)');
   // 3. your own scanners
   const cmds = cfg.commands || {};
@@ -105,7 +111,7 @@ export async function run(a) {
   let site = null;
   if (a.url && a.url !== true) { try { site = await headers(String(a.url), a); for (const r of site.rows) add('Site: ' + r[0], r[1], r[2]); } catch (e) { add('Site', 'FAIL', 'could not check ' + a.url + ': ' + e.message.slice(0, 100)); } }
   const n = (r) => rows.filter((x) => x[1] === r).length;
-  const md = [`# Security report ${today()}`, '', `${n('FAIL')} fail, ${n('WARN')} warn, ${n('PASS')} pass${a.url ? `; site ${a.url}` : ''}. Facts only: the skill \`niyamsutra-security-audit\` turns this into a threat review with a person.`, '', '| Area | Result | OWASP 2021 | STRIDE | Detail |', '|---|---|---|---|---|', ...rows.map((r) => { const [o, st] = mapArea(r[0]); return `| ${r[0]} | ${r[1]} | ${o} | ${st} | ${String(r[2]).replace(/\|/g, '/')} |`; }), trend(rows), coverage(rows), '', '_Heuristics find candidates, not proof. A PASS means "nothing found by these checks", not "secure"._', ''].join('\n');
+  const md = [`# Security report ${today()}`, '', `${n('FAIL')} fail, ${n('WARN')} warn, ${n('PASS')} pass${n('NOT_SCANNED') ? `, ${n('NOT_SCANNED')} not scanned` : ''}${a.url ? `; site ${a.url}` : ''}. Facts only: the skill \`niyamsutra-security-audit\` turns this into a threat review with a person.`, '', '| Area | Result | OWASP 2021 | STRIDE | Detail |', '|---|---|---|---|---|', ...rows.map((r) => { const [o, st] = mapArea(r[0]); return `| ${r[0]} | ${r[1]} | ${o} | ${st} | ${String(r[2]).replace(/\|/g, '/')} |`; }), trend(rows), coverage(rows), '', '_Heuristics find candidates, not proof. A PASS means "nothing found by these checks", not "secure"._', ''].join('\n');
   const out = a.out && a.out !== true ? safeOut(a.out) : path.join(ASD, 'reports', `security-${today()}.md`);
   write(out, md);
   if (a.ledger) { // every FAIL / WARN becomes an open review finding a person must resolve, reject or defer

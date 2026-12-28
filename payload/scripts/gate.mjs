@@ -273,7 +273,7 @@ export async function run(a) {
   const KIT = kitFiles(sc);
   const scanLines = [...addedLines(sc.spec), ...(sc.range ? addedLinesPerCommit(sc.range) : [])];
   for (const l of scanLines) {
-    if (KIT.has(l.file)) continue;
+    if (KIT.has(l.file) || l.file === '.niyamsutra/.kit-manifest.json') continue; // the manifest is file names and hashes
     const s = SECRETS.find(([, r, v]) => { if (v && l.text.length > 2000) return false; const m = r.exec(l.text); return m && (!v || v(m, l.text)); }); // the heuristic detector skips minified/huge lines (bounded run time)
     if (!s) continue;
     const m = l.text.match(/niyamsutra-allow-secret:\s*(\S.{4,})/);

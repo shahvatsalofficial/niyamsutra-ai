@@ -100,6 +100,10 @@ The NiyamSutra config, its scripts and records, git hooks, AI tool hook settings
 
 Variables and computed paths, script files, symlinks and junctions, and tools other than Claude Code. Details: [quality gate and approvals](documents/niyamsutra/09-quality-gate-and-approvals.md).
 
+## What the secret scan reads
+
+Every staged or tracked file of any size, build output included. Skipped files are listed with the reason, and a file that could not be read gives NOT_SCANNED, not PASS. [Details](documents/niyamsutra/10-security-and-privacy.md).
+
 ## Supported tools
 
 Claude Code, Cursor, GitHub Copilot, Codex and other `AGENTS.md` tools, Antigravity, Gemini CLI, Kiro, Kiro Crew, Windsurf, Cline, Roo Code, Continue, Amazon Q, Augment, JetBrains Junie, Trae, Zed, Aider, Grok Build, OpenCode, Goose, CrewAI, Factory Droid, and your own through `customTools`.
