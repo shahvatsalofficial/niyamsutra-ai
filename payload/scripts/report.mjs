@@ -17,7 +17,7 @@ export const TOPICS = [
   ['Database & data access', /^#+ .*database and data-access/im], ['Performance guidelines', /^#+ .*performance guidelines/im],
   ['Documentation standards', /^#+ .*documentation standards/im], ['Code review guidelines', /^#+ .*code review/im], ['Branching, commits & PRs', /^#+ .*branching/im],
 ];
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { esc, cell, page, counts, verdictOf } from './report-page.mjs';
 const worst = (cs) => (cs.some((c) => c.status === 'fail') ? 'fail' : cs.some((c) => c.status === 'warn') ? 'warn' : cs.every((c) => c.status === 'skip') ? 'skip' : 'pass');
 
 export function collect() {
@@ -104,21 +104,23 @@ const LEVELS = [['Level 1 - Standardise', ['1A', '1B', '1C']], ['Level 2 - Enfor
 const ICON = { pass: 'PASS', fail: 'FAIL', warn: 'WARN', skip: 'SKIP' };
 
 export function html(d) {
-  const lv = LEVELS.map(([n, ids]) => { const as = d.areas.filter((a) => ids.includes(a.id)); return `<div class="lv ${worst(as)}"><h3>${n}</h3><p>${as.map((a) => `<b>${a.id}</b> ${ICON[a.status]}`).join(' &nbsp; ')}</p></div>`; }).join('');
-  const cards = d.areas.map((a) => `<section class="card"><h2><span class="b ${a.status}">${ICON[a.status]}</span> ${a.id} · ${esc(a.title)}</h2><table>${a.checks.map((c) => `<tr><td class="s"><span class="b ${c.status}">${ICON[c.status]}</span></td><td>${esc(c.name)}</td><td class="d">${esc(c.detail)}</td></tr>`).join('')}</table></section>`).join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NiyamSutra Report - ${esc(d.project)}</title><style>
-:root{--bg:#f6f7f9;--fg:#15171a;--card:#fff;--mut:#5b6470;--line:#e3e6ea;--pass:#0a7d3b;--fail:#c4261d;--warn:#a15c00;--skip:#6b7280}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--fg:#e8eaed;--card:#171a20;--mut:#9aa3af;--line:#262b33;--pass:#3ddc84;--fail:#ff6b61;--warn:#f5b041;--skip:#9aa3af}}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Segoe UI,sans-serif}main{max-width:1000px;margin:0 auto;padding:24px 16px}
-h1{margin:0 0 4px}.sub{color:var(--mut);margin:0 0 20px}.lvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:20px}
-.lv{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--skip);border-radius:10px;padding:12px 16px}.lv h3{margin:0 0 6px}.lv p{margin:0}
-.lv.pass{border-left-color:var(--pass)}.lv.fail{border-left-color:var(--fail)}.lv.warn{border-left-color:var(--warn)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px}.card h2{font-size:17px;margin:0 0 8px}
-table{width:100%;border-collapse:collapse}td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}td.s{width:64px}td.d{color:var(--mut);word-break:break-word}
-.b{display:inline-block;font:700 11px/1 ui-monospace,monospace;padding:4px 6px;border-radius:5px;color:#fff;background:var(--skip)}.b.pass{background:var(--pass)}.b.fail{background:var(--fail)}.b.warn{background:var(--warn)}
-@media(prefers-color-scheme:dark){.b{color:#0f1115}}footer{color:var(--mut);font-size:13px;margin-top:20px}</style></head><body><main>
-<h1>NiyamSutra report - ${esc(d.project)}</h1><p class="sub">Branch ${esc(d.branch)} · generated ${esc(d.generatedAt)} · regenerate: <code>node .niyamsutra/scripts/niyamsutra.mjs report</code></p>
-<div class="lvs">${lv}</div>${cards}<footer>Evidence comes from the git history, .niyamsutra/data ledgers and the last gate run. WARN = not yet proven, FAIL = blocks merge.</footer></main></body></html>`;
+  const checks = d.areas.flatMap((a) => a.checks.map((c) => ({ ...c, area: a.id })));
+  const n = counts(checks.map((c) => c.status));
+  const [verdict, verdictText] = verdictOf(n);
+  const rows = (list) => `<table>${list.map((c) => `<tr data-s="${c.status}"><td class="s"><span class="b ${c.status}">${ICON[c.status]}</span></td><td>${esc(c.name)}</td><td class="d">${cell(c.detail)}</td></tr>`).join('')}</table>`;
+  const todo = checks.filter((c) => c.status === 'fail' || c.status === 'warn').sort((x, y) => (x.status === 'fail' ? 0 : 1) - (y.status === 'fail' ? 0 : 1));
+  const sections = [
+    { id: 'todo', title: 'Needs action', html: `<section class="card" id="todo"><h2>Needs action (${todo.length})</h2>${todo.length ? rows(todo) + '<p class="d">Fix, then run <code>node .niyamsutra/scripts/niyamsutra.mjs gate</code> and <code>... report</code>.</p>' : '<p class="d">Nothing.</p>'}</section>` },
+    ...d.areas.map((a) => ({ id: 'a' + a.id, title: `${a.id} ${ICON[a.status]}`, html: `<section class="card" id="a${a.id}"><h2><span class="b ${a.status}">${ICON[a.status]}</span> ${a.id} · ${esc(a.title)}</h2>${rows(a.checks)}</section>` })),
+  ];
+  return page({
+    title: `NiyamSutra Report - ${d.project}`, heading: `NiyamSutra report - ${d.project}`,
+    sub: `Branch ${esc(d.branch)} · generated ${esc(d.generatedAt)} · regenerate: <code>node .niyamsutra/scripts/niyamsutra.mjs report</code>`,
+    verdict, verdictText, tiles: [[n.fail, 'fail'], [n.warn, 'warn'], [n.pass, 'pass']],
+    bars: LEVELS.map(([label, ids]) => { const cs = checks.filter((c) => ids.includes(c.area) && c.status !== 'skip'); return { label: label.split(' - ')[0], pct: cs.length ? Math.round((100 * cs.filter((c) => c.status === 'pass').length) / cs.length) : 0 }; }),
+    filters: ['fail', 'warn', 'pass'], sections,
+    footer: 'Evidence comes from the git history, .niyamsutra/data ledgers and the last gate run. WARN = not yet proven, FAIL = blocks merge.',
+  });
 }
 
 const sig = (areas) => JSON.stringify(areas.map((a) => [a.id, a.status, a.checks.map((c) => [c.name, c.status])])); // details hold counts that move with every commit

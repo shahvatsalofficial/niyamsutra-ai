@@ -580,6 +580,10 @@ eval(formula); // niyamsutra-allow-risk: input is validated against a number-onl
 
 These are line patterns, not data-flow analysis. Keep your SAST tool in `commands.sast`.
 
+## HTML reports
+
+The gate and maturity reports open with a verdict and fail, warn and pass counts, then the checks that need action. They filter by status, search, fold long lists, follow your light or dark setting and print cleanly. On a phone each row becomes a card. Each report is one file that loads nothing from the network.
+
 ---
 
 # Configuration
