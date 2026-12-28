@@ -550,6 +550,16 @@ See real output in [the samples](../samples/README.md).
 { "guard": { "rules": [ { "regex": "^make deploy", "level": "ask", "why": "deploys production" } ] } }
 ```
 
+## Files an agent cannot change
+
+The edit hook and the shell hook use one list: `.niyamsutra/niyamsutra.config.json`, the kit's `data`, `scripts`, budget and manifest, `.git/niyamsutra`, `.githooks`, the hook settings of Claude Code, Cursor, Codex, Gemini CLI, Antigravity and GitHub Copilot, and `.github/CODEOWNERS`. Reading them is allowed; writing, moving or deleting them is blocked.
+
+**How a person changes them:** edit the file yourself. When a change loosens a control (guard off, approvals off, a gate command changed, lower coverage), the CI gate fails until a person runs `niyamsutra approve controls` and commits the record.
+
+## What a string check cannot catch
+
+The shell hook reads command text. It cannot follow variables and computed paths, writes made inside script files, symlinks and junctions that point at a control, or tools other than Claude Code that do not run the hook. The CI check above and code review are what catch those.
+
 ---
 
 # Configuration

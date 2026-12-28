@@ -92,6 +92,14 @@ AWS, Azure, GitHub, GitLab, Slack, Discord, Google, Stripe, SendGrid, Twilio, Sh
 
 Recursive deletes, database drops and resets, history rewrites, cloud and infrastructure deletes, downloaded scripts piped into a shell, and reading or sending secret files. It cannot see inside scripts or computed strings. Full table and how to add a rule: [quality gate and approvals](documents/niyamsutra/09-quality-gate-and-approvals.md).
 
+## Files an agent cannot change
+
+The NiyamSutra config, its scripts and records, git hooks, AI tool hook settings and CODEOWNERS can be read but not written by the agent hooks. Loosening a control fails the CI gate until a person approves it.
+
+### What a string check cannot catch
+
+Variables and computed paths, script files, symlinks and junctions, and tools other than Claude Code. Details: [quality gate and approvals](documents/niyamsutra/09-quality-gate-and-approvals.md).
+
 ## Supported tools
 
 Claude Code, Cursor, GitHub Copilot, Codex and other `AGENTS.md` tools, Antigravity, Gemini CLI, Kiro, Kiro Crew, Windsurf, Cline, Roo Code, Continue, Amazon Q, Augment, JetBrains Junie, Trae, Zed, Aider, Grok Build, OpenCode, Goose, CrewAI, Factory Droid, and your own through `customTools`.

@@ -8,7 +8,7 @@ import { lint } from './artifact.mjs';
 export async function run(a) {
   const sub = a._[0];
   const list = readLedger('approvals');
-  if (sub === 'code' || sub === 'artifact') humanOnly('approve');
+  if (sub === 'code' || sub === 'artifact' || sub === 'controls') humanOnly('approve');
   if (sub === 'list' && a.json) { console.log(JSON.stringify(list, null, 2)); return; }
   if (sub === 'list') { console.log(list.map((x) => `${String(x.at).slice(0, 10)} ${x.kind} ${x.status} ${x.ref} by ${x.reviewer}${x.note ? ' - ' + x.note : ''}`).join('\n') || 'no approvals'); return; }
   if (a.reviewer === true) die('--reviewer needs a value: --reviewer "First Last"');
@@ -16,7 +16,13 @@ export async function run(a) {
   assertHuman(reviewer);
   const status = a.reject ? 'rejected' : 'approved';
   const base = () => ({ id: newId('A'), reviewer, reviewerEmail: gitEmail(), enteredBy: me(), status, at: new Date().toISOString(), note: a.note || '' });
-  if (sub === 'code') {
+  if (sub === 'controls') {
+    const { headConfig, configHash } = await import('./gate.mjs');
+    const ref = configHash(headConfig());
+    if (config().hitl?.requireTerminal) await confirmHuman(ref.slice(0, 6));
+    putRecord('approvals', { ...base(), kind: 'controls', ref });
+    console.log(`control settings ${status} by ${reviewer} (${ref}). Commit the config first, then commit .niyamsutra/data/ yourself.`);
+  } else if (sub === 'code') {
     if (!git(['rev-parse', 'HEAD'])) die('no commits yet');
     if (config().hitl?.requireTerminal) await confirmHuman(git(['rev-parse', 'HEAD']).slice(0, 6));
     const rec = { ...base(), kind: 'code', ref: a.branch || currentBranch(), headSha: git(['rev-parse', 'HEAD']) };
@@ -34,5 +40,5 @@ export async function run(a) {
     write(f, t);
     putRecord('approvals', { ...base(), kind: 'artifact', ref: path.relative(path.dirname(ARTIFACTS), f).split(path.sep).join('/'), role: parseFM(t).fm.role });
     console.log(`artifact ${status} by ${reviewer}`);
-  } else console.log('usage: approve code --reviewer "Name" [--note ".."] [--reject] | approve artifact --file f.md --reviewer "Name" | approve list\nHUMAN-ONLY: an AI agent must never run this command.');
+  } else console.log('usage: approve code --reviewer "Name" [--note ".."] [--reject] | approve controls --reviewer "Name" | approve artifact --file f.md --reviewer "Name" | approve list\nHUMAN-ONLY: an AI agent must never run this command.');
 }

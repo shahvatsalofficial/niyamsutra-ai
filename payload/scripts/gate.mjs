@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // The local CI gate (2A, 2B plus the 1A/1C/2C/3A/3B checks). CI runs the exact same file.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, ASD, config, effective, git, gitOk, commits, isAi, AI_RE, AGENT_ENV, readJson, writeJson, readLedger, ledger, currentBranch, ticketOf, read, die, ciText } from './lib.mjs';
@@ -32,6 +33,23 @@ const ENV_OK = /\.(example|sample|template|dist)$/;
 export const SECRETS = RULES.map((r) => [r.name, r.regex, r.ok, r]);
 // your own rules: config secrets.rules [{ "id", "name", "regex", "rotate" }]. They only add detection.
 for (const c of config().secrets?.rules || []) { try { const r = { id: String(c.id), name: String(c.name || c.id), provider: 'Custom', severity: 'high', regex: new RegExp(c.regex), rotate: c.rotate || '' }; SECRETS.push([r.name, r.regex, undefined, r]); } catch { console.error(`NiyamSutra: config secrets.rules "${c.id}" is not a valid rule`); } }
+// what a change to the config turned off or loosened
+export function weakened(was, now) {
+  const get = (o, k) => k.split('.').reduce((v, p) => v?.[p], o);
+  const out = [];
+  for (const k of ['guard.careful', 'hitl.blockOnUnapprovedArtifacts', 'hitl.requireTerminal', 'hitl.independentReviewer', 'strict', 'artifacts.required', 'docs.enforce', 'redact.enabled', 'redact.block']) if (get(was, k) === true && get(now, k) !== true) out.push(`${k} turned off`);
+  for (const k of ['allowNoTests', 'ledgers.allowRewrite', 'coverage.trustCommand']) if (get(was, k) !== true && get(now, k) === true) out.push(`${k} turned on`);
+  if ((get(now, 'coverage.threshold') ?? 0) < (get(was, 'coverage.threshold') ?? 0)) out.push('coverage.threshold lowered');
+  for (const [k, v] of Object.entries(was.commands || {})) if (v && now.commands?.[k] !== v) out.push(`commands.${k} changed`);
+  for (const k of ['hitl.approvalScope', 'hitl.requirePlatformReview', 'hitl.reviewers', 'hitl.controlApprovers', 'guard.rules', 'branches.protected']) if (get(was, k) !== undefined && JSON.stringify(get(was, k)) !== JSON.stringify(get(now, k))) out.push(`${k} changed`);
+  for (const k of ['tests.exempt', 'redact.ignore']) if ((get(now, k) || []).some((x) => !(get(was, k) || []).includes(x))) out.push(`${k} widened`);
+  return out;
+}
+export function headConfig() {
+  try { return JSON.parse(git(['show', 'HEAD:./.niyamsutra/niyamsutra.config.json'])); } catch { return readJson(path.join(ASD, 'niyamsutra.config.json'), {}); }
+}
+export const configHash = (c) => createHash('sha256').update(JSON.stringify(c)).digest('hex').slice(0, 16);
+
 const KEYS = [
   ['build', 'Build / compile'], ['test', 'Automated tests'], ['coverage', 'Coverage threshold'], ['lint', 'Lint'],
   ['format', 'Formatting'], ['static', 'Static analysis'], ['deps', 'Dependency & vulnerability scan'],
@@ -218,6 +236,18 @@ export async function run(a) {
     if (sc.range) {
       const rewritten = git(['diff', '--name-status', '--no-renames', '--relative', '--diff-filter=DM', ...sc.spec, '--', '.niyamsutra/data/events', '.niyamsutra/data/review-findings.json', '.niyamsutra/data/approvals.json', '.niyamsutra/data/quality-events.json', '.niyamsutra/data/feedback.json']).split('\n').filter(Boolean);
       add('ledger-tamper', '2C', 'Evidence ledgers only grow (nothing deleted or edited)', !rewritten.length ? 'pass' : (ci || strict) && !cfg.ledgers?.allowRewrite ? 'fail' : 'warn', rewritten.length ? `${rewritten.length} ledger file(s) deleted or modified in this branch (${rewritten.slice(0, 3).join(', ')}). Ledgers are append-only: add a new event instead (e.g. reopen/close a finding). Fixing a corrupt file? set ledgers.allowRewrite:true in the BASE branch first.` : 'append-only');
+    }
+    // weakening a control needs a person's recorded approval, so a shell trick the hooks missed is still caught here
+    if (sc.range) {
+      let was = null;
+      try { was = JSON.parse(git(['show', `${sc.base}:./.niyamsutra/niyamsutra.config.json`])); } catch { /* first install */ }
+      if (was) {
+        const now = headConfig();
+        const weak = weakened(was, now);
+        const okd = weak.length && readLedger('approvals').some((r) => r.kind === 'controls' && r.status === 'approved' && r.ref === configHash(now));
+        add('controls-weakened', '1A', 'No control was weakened without approval', !weak.length || okd ? 'pass' : ci || strict ? 'fail' : 'warn',
+          !weak.length ? 'no control was weakened' : okd ? `weakened with approval: ${weak.join(', ')}` : `weakened without approval: ${weak.join(', ')}. A person reviews it and runs: node .niyamsutra/scripts/niyamsutra.mjs approve controls`);
+      }
     }
     // the controls themselves changed in this branch: whoever reviews must know
     const ctl = files.filter((f) => CONTROL_FILES.test(f.file));
@@ -434,7 +464,7 @@ export async function hook(a) {
   if (kind === 'claude-edit') { // Claude Code PreToolUse hook for Write/Edit: evidence, kit scripts, hooks and Claude settings are not editable by the agent
     let p = '';
     try { const j = JSON.parse(fs.readFileSync(0, 'utf8')).tool_input || {}; p = String(j.file_path || j.notebook_path || '').replace(/\\/g, '/'); } catch { return; }
-    if (/(^|\/)\.niyamsutra\/(data\/|scripts\/|budget\.json|\.kit-manifest\.json)|(^|\/)\.git\/niyamsutra\/|(^|\/)\.githooks\/|(^|\/)\.claude\/settings(\.local)?\.json$|(^|\/)\.github\/codeowners$/.test(p.toLowerCase().replace(/^\/+/, ''))) { console.error('NiyamSutra: this path is evidence or a control (.niyamsutra/data, .niyamsutra/scripts, .githooks, .claude/settings). Ask the human to change it, or use the niyamsutra commands.'); process.exit(2); } // (also guards the manifest and CODEOWNERS; names are matched case-insensitively for Windows/macOS)
+    if ((await import('./guard.mjs')).isProtected(p)) { console.error('NiyamSutra: this path is evidence or a control (NiyamSutra config, data and scripts, git hooks, AI tool hook settings, CODEOWNERS). Ask the human to change it, or use the niyamsutra commands.'); process.exit(2); } // (also guards the manifest and CODEOWNERS; names are matched case-insensitively for Windows/macOS)
     { const f = (await import('./guard.mjs')).checkEditPath(p); if (f) { console.error('NiyamSutra guard: ' + f); process.exit(2); } }
     return;
   }
@@ -458,6 +488,7 @@ export async function hook(a) {
       const errs = verify();
       if (errs.length) block('push blocked - the gate report is required and must be fresh:\n- ' + errs.join('\n- ') + '\nRun: node .niyamsutra/scripts/niyamsutra.mjs gate, then commit .niyamsutra/reports');
     }
+    { const t = (await import('./guard.mjs')).protectedWrite(cmd); if (t) block(`${t} is a NiyamSutra control: an agent may read it but not change it. Ask the human.`); }
     { // careful / freeze (guard.mjs): never-allowed commands are blocked, destructive ones ask the person first
       const g = (await import('./guard.mjs')).decide(cmd);
       if (g && g.level === 'deny') block('guard: ' + g.why);

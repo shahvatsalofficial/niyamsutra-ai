@@ -42,6 +42,10 @@ export function checkEditPath(p, st = freezeState()) {
   return allowed.some((d) => inside(d, abs)) ? null : `frozen: edits are limited to ${[st.dir, ...(st.also || [])].join(', ')} (set by ${st.by} at ${st.at}). Ask the human to run: node .niyamsutra/scripts/niyamsutra.mjs guard unfreeze`;
 }
 
+// ---- controls an agent may read but never change (one list for the edit hook and the shell hook) ----
+const PROTECTED = /(^|\/)(\.niyamsutra\/(niyamsutra\.config\.json|data|scripts|budget\.json|\.kit-manifest\.json)|\.git\/niyamsutra|\.githooks|\.claude\/settings(\.local)?\.json|\.cursor\/hooks(\.json)?|\.codex\/(config\.toml|hooks(\.json)?)|\.gemini\/settings\.json|\.agents\/hooks\.json|\.github\/hooks|\.github\/codeowners)(\/|$)/;
+export const isProtected = (p) => PROTECTED.test(path.posix.normalize(String(p).replace(/\\/g, '/')).toLowerCase());
+
 // ---- a small shell lexer: segments of words, with quotes removed ----
 const unheredoc = (s) => s.replace(/<<-?[ \t]*(['"]?)(\w+)\1[^\n]*\n[\s\S]*?\n[ \t]*\2(?=\n|$)/g, '');
 const SEP_WORDS = new Set(['then', 'do', 'else', 'elif', 'fi', 'done', '{', '}']);
@@ -112,6 +116,35 @@ function expand(cmdText, depth = 0) {
   return out;
 }
 export const maskedSegments = (cmd) => expand(cmd).map(masked);
+
+// the protected path a shell command would write, delete or move; null when it only reads
+export function protectedWrite(cmdText) {
+  let cwd = '';
+  const hit = (p) => { const t = String(p || '').replace(/^["']|["']$/g, ''); return t && (isProtected(t) || (cwd && !path.isAbsolute(t) && isProtected(`${cwd}/${t}`))) ? t : null; };
+  for (const sg of expand(cmdText)) {
+    if (sg.interp) { if (/(writeFile|appendFile|unlink|rename|rmSync|open\s*\([^)]*["'][wa]|write_text|os\.remove|shutil|File\.write|file_put_contents)/.test(sg.raw)) { const m = sg.raw.match(/["'`]([^"'`]*(\.niyamsutra|\.githooks|\.claude|\.cursor|\.codex|\.gemini|codeowners)[^"'`]*)["'`]/i); if (m && hit(m[1])) return m[1]; } continue; }
+    for (let i = 0; i < sg.words.length; i++) {
+      const w = sg.words[i];
+      if (w.quoted) continue;
+      const m = w.text.match(/>>?\|?(.*)$/);
+      if (m && hit(m[1] || sg.words[i + 1]?.text)) return m[1] || sg.words[i + 1].text;
+    }
+    const { cmd, args } = head(sg.words);
+    const plain = args.filter((a) => !a.startsWith('-'));
+    if (/^(cd|pushd|set-location|sl)$/.test(cmd)) { cwd = plain[0] || ''; continue; }
+    let targets = [];
+    if (/^(rm|rmdir|rd|del|erase|unlink|shred|truncate|tee|touch|chmod|chown|mv|move|ren|rename|move-item|mi|remove-item|ri|rename-item|rni|set-content|sc|add-content|ac|clear-content|out-file|new-item|ni|tee-object)$/.test(cmd)) targets = args;
+    else if (/^(cp|copy|ln|install|copy-item|cpi|rsync|scp|xcopy|robocopy)$/.test(cmd)) { const d = args.findIndex((a) => /^-destination$/i.test(a)); targets = [d >= 0 ? args[d + 1] : plain[plain.length - 1]]; }
+    else if (cmd === 'sed' && args.some((a) => /^(-[a-zA-Z]*i|--in-place)/.test(a))) targets = args;
+    else if (/^(perl|ruby)$/.test(cmd) && args.some((a) => /^-[a-zA-Z]*i/.test(a))) targets = args;
+    else if (cmd === 'dd') targets = args.filter((a) => a.startsWith('of=')).map((a) => a.slice(3));
+    else if (cmd === 'git' && /^(checkout|restore|rm|mv|clean)$/.test(plain[0] || '')) targets = plain.slice(1);
+    else if ((cmd === 'curl' || cmd === 'wget') ) targets = args.filter((a, i) => /^(-o|--output|-O|--output-document)$/.test(args[i - 1] || ''));
+    const found = targets.map(hit).find(Boolean);
+    if (found) return found;
+  }
+  return null;
+}
 
 // ---- rules ----
 const GIT_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix', '--config-env', '--attr-source']);

@@ -31,7 +31,8 @@
     "prepublishOnly": "node tests/package.mjs",
     "accept:secret-patterns": "node tests/accept/secret-patterns.mjs",
     "accept": "node tests/accept/all.mjs",
-    "accept:guard-bypass": "node tests/accept/guard-bypass.mjs"
+    "accept:guard-bypass": "node tests/accept/guard-bypass.mjs",
+    "accept:self-protect": "node tests/accept/self-protect.mjs"
   },
   "keywords": [
     "agentic-sdlc",
