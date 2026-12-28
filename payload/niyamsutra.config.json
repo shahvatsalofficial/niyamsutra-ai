@@ -51,8 +51,6 @@
   "tests": {
     "exempt": [
       "^\\.niyamsutra/",
-      "^docs?/",
-      "\\.config\\.[a-z]+$",
       "^\\.(github|vscode|githooks)/"
     ]
   },

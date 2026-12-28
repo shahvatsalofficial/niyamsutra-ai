@@ -104,6 +104,14 @@ Variables and computed paths, script files, symlinks and junctions, and tools ot
 
 Every staged or tracked file of any size, build output included. Skipped files are listed with the reason, and a file that could not be read gives NOT_SCANNED, not PASS. [Details](documents/niyamsutra/10-security-and-privacy.md).
 
+## What counts as a test
+
+At least one test that is not skipped and asserts something. Empty or comment-only files do not count, and code under `docs/` or in unknown `*.config.*` files needs a test too.
+
+## Unsafe code in new lines
+
+New SQL or shell commands built from variables, `eval` of computed strings and switched-off certificate checks fail the gate unless a written reason is given. [Details](documents/niyamsutra/09-quality-gate-and-approvals.md).
+
 ## Supported tools
 
 Claude Code, Cursor, GitHub Copilot, Codex and other `AGENTS.md` tools, Antigravity, Gemini CLI, Kiro, Kiro Crew, Windsurf, Cline, Roo Code, Continue, Amazon Q, Augment, JetBrains Junie, Trae, Zed, Aider, Grok Build, OpenCode, Goose, CrewAI, Factory Droid, and your own through `customTools`.

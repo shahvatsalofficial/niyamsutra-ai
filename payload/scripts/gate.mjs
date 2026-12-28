@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, ASD, config, effective, git, gitOk, commits, isAi, AI_RE, AGENT_ENV, readJson, writeJson, readLedger, ledger, currentBranch, ticketOf, read, die, ciText } from './lib.mjs';
 import { RULES } from './secret-rules.mjs';
+import { testProblem, hasOnly, TOOL_CONFIG, unsafeIn, ALLOW_RISK } from './checks.mjs';
 import { lintArtifacts } from './artifact.mjs';
 import { openFindings, openElsewhere } from './review.mjs';
 import { drift, generate } from './gen.mjs';
@@ -282,21 +283,34 @@ export async function run(a) {
   for (const f of files) if (ENV_FILE.test(f.file) && !ENV_OK.test(f.file)) hits.add(`${f.file} environment file must not be committed (use .env.example)`);
   add('secrets', '2B', 'Secret & credential scan', hits.size ? 'fail' : allowed.length ? 'warn' : 'pass', [...hits].join('; ') || (allowed.length ? `allowed with reason: ${[...new Set(allowed)].join('; ')}` : 'no secrets in added lines'));
 
+  // 2A new unsafe lines: high severity fails; old code is left to the security report
+  const risks = new Set(), excused = new Set(), testPath = new RegExp(cfg.tests?.testPattern || TEST_RE, 'i');
+  for (const l of scanLines) {
+    if (KIT.has(l.file) || testPath.test(l.file)) continue;
+    const found = unsafeIn(l.file, l.text), allow = l.text.match(ALLOW_RISK);
+    if (allow && !(allow[1] || '').replace(/(\*\/|-->)\s*$/, '').trim()) { risks.add(`${l.file}:${l.line} suppression without a written reason`); continue; }
+    for (const r of found) (allow ? excused : risks).add(`${l.file}:${l.line} ${r.name}${allow ? ` (allowed: ${allow[1].trim()})` : ''}`);
+  }
+  add('unsafe-code', '2A', 'No new unsafe code', risks.size ? 'fail' : excused.size ? 'warn' : 'pass', [...risks].join('; ') || [...excused].join('; ') || 'no high-severity pattern in added lines');
+
   // 2A tests ship with implementation (added/modified tests count; deleting tests does not)
   if (!a.staged) {
     const codeRe = new RegExp(cfg.tests?.codeExt || CODE_EXT, 'i');
     const testRe = new RegExp(cfg.tests?.testPattern || TEST_RE, 'i');
-    const ex = rx(cfg.tests?.exempt);
+    // the old broad defaults (all of docs/, any *.config.*) hid real code: they are replaced by the known tool-config list
+    const ex = rx((cfg.tests?.exempt || []).filter((x) => x !== '^docs?/' && x !== '\\.config\\.[a-z]+$')).concat(TOOL_CONFIG);
     const ns = nameStatus(sc.spec);
     const impl = files.filter((f) => codeRe.test(f.file) && !testRe.test(f.file) && !ex.some((r) => r.test(f.file)) && !GEN.has(f.file));
     const testsAll = ns.filter((f) => testRe.test(f.file) && !/^\.niyamsutra\//.test(f.file));
     const tests = testsAll.filter((f) => f.status !== 'D');
     if (!impl.length) add('tests', '2A', 'Tests ship with implementation', 'skip', 'no implementation files changed');
     else if (!tests.length) add('tests', '2A', 'Tests ship with implementation', 'fail', `${impl.length} source file(s) changed with ${testsAll.length ? 'only DELETED test files' : 'NO test file'} in the same PR: ${impl.slice(0, 5).map((f) => f.file).join(', ')}`);
+    else if (tests.every((t) => testProblem(t.file, read(path.join(ROOT, t.file)).slice(0, 500000)))) add('tests', '2A', 'Tests ship with implementation', 'fail', `no real test in this change: ${tests.slice(0, 5).map((t) => `${t.file} (${testProblem(t.file, read(path.join(ROOT, t.file)).slice(0, 500000))})`).join('; ')}`);
     else {
+      const weak = tests.flatMap((t) => { const c = read(path.join(ROOT, t.file)).slice(0, 500000), why = testProblem(t.file, c); return [...(why ? [`${t.file}: ${why}`] : []), ...(hasOnly(t.file, c) ? [`${t.file}: .only hides the other tests`] : [])]; });
       const stems = impl.map((f) => path.basename(f.file).replace(/\.[^.]+$/, '').toLowerCase()).filter((s) => s.length > 2);
       const related = !stems.length || tests.some((t) => stems.some((s) => t.file.toLowerCase().includes(s) || read(path.join(ROOT, t.file)).slice(0, 200000).toLowerCase().includes(s)));
-      add('tests', '2A', 'Tests ship with implementation', related ? 'pass' : 'warn', related ? `${impl.length} source / ${tests.length} test file(s)` : `${tests.length} test file(s) changed but none mentions the changed code (${stems.slice(0, 3).join(', ')}): are the tests about this change?`);
+      add('tests', '2A', 'Tests ship with implementation', related && !weak.length ? 'pass' : 'warn', (related ? `${impl.length} source / ${tests.length} test file(s)` : `${tests.length} test file(s) changed but none mentions the changed code (${stems.slice(0, 3).join(', ')}): are the tests about this change?`) + (weak.length ? `; ${weak.slice(0, 5).join('; ')}` : ''));
     }
     if (impl.length) {
       const docs = files.filter((f) => DOC_RE.test(f.file) && !GEN_DOC.test(f.file));

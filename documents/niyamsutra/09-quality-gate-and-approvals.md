@@ -88,3 +88,19 @@ The edit hook and the shell hook use one list: `.niyamsutra/niyamsutra.config.js
 ## What a string check cannot catch
 
 The shell hook reads command text. It cannot follow variables and computed paths, writes made inside script files, symlinks and junctions that point at a control, or tools other than Claude Code that do not run the hook. The CI check above and code review are what catch those.
+
+## What counts as a test
+
+A changed test file counts only when it holds at least one test that is not skipped and has an assertion (JavaScript/TypeScript, Python, Java, C#, Go, PHP, Ruby). Empty, comment-only, all-skipped and always-true files do not count, and the gate names the file and the reason. A `.only` is reported.
+
+Code with an executable extension is source wherever it sits, including `docs/`. Only known tool configs (Vite, Jest, ESLint and so on) need no test; add your own with `tests.exempt`.
+
+## Unsafe code in new lines
+
+The gate fails a new line that builds SQL or a shell command from a variable, calls `eval` on a computed string, or switches certificate checks off. Old code is reported by `security`, not failed. An exception needs a written reason on the same line, and it is listed in the report:
+
+```js
+eval(formula); // niyamsutra-allow-risk: input is validated against a number-only grammar
+```
+
+These are line patterns, not data-flow analysis. Keep your SAST tool in `commands.sast`.

@@ -33,7 +33,9 @@
     "accept": "node tests/accept/all.mjs",
     "accept:guard-bypass": "node tests/accept/guard-bypass.mjs",
     "accept:self-protect": "node tests/accept/self-protect.mjs",
-    "accept:silent-skip": "node tests/accept/silent-skip.mjs"
+    "accept:silent-skip": "node tests/accept/silent-skip.mjs",
+    "accept:real-tests": "node tests/accept/real-tests.mjs",
+    "accept:unsafe-code": "node tests/accept/unsafe-code.mjs"
   },
   "keywords": [
     "agentic-sdlc",
