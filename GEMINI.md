@@ -75,3 +75,8 @@ Last full result: 853 passed, 0 failed (Windows 11, Node 24); 97.15% statements,
 - Merge queue tested with a fake `gh` only.
 - macOS is not tested and not in CI (owner has no Mac). Do not add it back or wait on it.
 - Left out on purpose: cookie import and pair-agent, a hosted knowledge base, vendor crew controller and VMs.
+
+
+Track work in JIRA project `OSC` only. Do not use ClickUp. OpenSSF Gold needs a second unrelated contributor and two-person review. Request review from `vatsalshah-ai` and `vatsalshah12`. Do not claim Gold.
+
+Every terminal command must finish within 1-2 minutes. Split longer work. Stop a hung command at 2 minutes.
