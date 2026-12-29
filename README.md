@@ -132,6 +132,10 @@ One rule engine refuses dangerous commands and writes to protected files in six 
 
 Lock files of all major ecosystems, CycloneDX and SPDX bills of materials, and an honest NOT_COVERED for what was not read.
 
+## Breach radar
+
+`intel` tells you if a package you lock is vulnerable, actively exploited or malicious, and which version fixes it.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

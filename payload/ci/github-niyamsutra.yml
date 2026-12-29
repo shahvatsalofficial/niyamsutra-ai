@@ -161,3 +161,13 @@ jobs:
           if [ -z "$(gh issue list --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
             gh issue create --title "$title" --body "Installed: $have. Published: $latest. Read the changelog, then run the upgrade: npx niyamsutra@$latest init"
           fi
+      - name: Check locked packages against OSV, CISA KEV and EPSS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out=$(node .niyamsutra/scripts/niyamsutra.mjs intel --yes) && rc=0 || rc=$?
+          echo "$out"
+          if [ "$rc" = 0 ] && ! echo "$out" | grep -q "^intel: WARN"; then exit 0; fi
+          title="NiyamSutra dependency alert"
+          num=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$num" ]; then gh issue edit "$num" --body "$out"; else gh issue create --title "$title" --body "$out"; fi

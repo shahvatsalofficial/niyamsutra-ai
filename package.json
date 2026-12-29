@@ -41,7 +41,8 @@
     "accept:report-html": "node tests/accept/report-html.mjs",
     "accept:upgrade-verify": "node tests/accept/upgrade-verify.mjs",
     "accept:agent-hooks": "node tests/accept/agent-hooks.mjs",
-    "accept:ecosystems": "node tests/accept/ecosystems.mjs"
+    "accept:ecosystems": "node tests/accept/ecosystems.mjs",
+    "accept:intel": "node tests/accept/intel.mjs"
   },
   "keywords": [
     "agentic-sdlc",

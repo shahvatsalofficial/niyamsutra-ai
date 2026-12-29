@@ -94,3 +94,7 @@ The checksum proves the file is the one the release lists. It does not prove who
 ## Dependency coverage
 
 `security` reads the lock files of npm, pnpm, yarn, pip, Poetry, uv, Pipenv, Maven, Gradle, NuGet, Composer, Bundler, Cargo, pub, SwiftPM, CocoaPods, Go and the base images of Dockerfiles, and lists native bridges (JNI, P/Invoke, ctypes, FFI, React Native, Capacitor, Electron). A manifest it cannot read is reported NOT_COVERED, never PASS. A `pom.xml` is always marked partial: parent, BOM and transitive versions are not resolved. `security --sbom` writes CycloneDX 1.6 and SPDX 2.3.
+
+## Breach radar
+
+`node .niyamsutra/scripts/niyamsutra.mjs intel --yes` checks the exact locked versions against OSV.dev (including `MAL-` malicious package records), flags CISA Known Exploited Vulnerabilities, ranks by FIRST EPSS and names the fixed version. Only package names, versions and CVE ids leave the machine, each call with a receipt. `intel check <package>@<version> --yes` answers for one package. The gate reads the saved snapshot and never uses the network: a malicious or exploited package fails it; missing or old data is NOT_RUN. The installed weekly workflow opens or updates one issue.

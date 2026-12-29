@@ -293,6 +293,10 @@ export async function run(a) {
     if (allow && !(allow[1] || '').replace(/(\*\/|--!?>)\s*$/, '').trim()) { risks.add(`${l.file}:${l.line} suppression without a written reason`); continue; }
     for (const r of found) (allow ? excused : risks).add(`${l.file}:${l.line} ${r.name}${allow ? ` (allowed: ${allow[1].trim()})` : ''}`);
   }
+  { // known-bad dependencies, from the local snapshot only: the gate never touches the network
+    const intel = await import('./intel.mjs'), comps = intel.locked();
+    if (comps.length) { const r = intel.judge(comps); add('intel', '2B', 'No malicious or exploited dependency', r.status === 'FAIL' ? 'fail' : r.status === 'WARN' ? 'warn' : r.status === 'PASS' ? 'pass' : 'skip', r.status === 'NOT_RUN' ? 'NOT_RUN: ' + r.why : r.findings.slice(0, 3).map((f) => f.package + ' ' + f.id).join('; ') || r.why); }
+  }
   add('unsafe-code', '2A', 'No new unsafe code', risks.size ? 'fail' : excused.size ? 'warn' : 'pass', [...risks].join('; ') || [...excused].join('; ') || 'no high-severity pattern in added lines');
 
   // 2A tests ship with implementation (added/modified tests count; deleting tests does not)
