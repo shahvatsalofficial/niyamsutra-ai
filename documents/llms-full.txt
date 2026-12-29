@@ -1169,6 +1169,7 @@ NiyamSutra - Agentic SDLC kit
   intel [--yes|--offline] | check p@v vulnerable, exploited or malicious packages (OSV, CISA KEV, EPSS); --yes asks the network
   agent-scan [folder|git-url]         poisoned AI agent config: hooks, MCP, rules, skills (read only); --baseline records what you accept
   vet "<install command>" [--yes]     malicious, look-alike or too-new packages before install; --defaults sets a release cooldown
+  eol [--yes]                         runtimes, frameworks and base images at or near end of life; --yes refreshes the data
   secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
   upgrade --bundle <tgz>|--kit <folder>|--git <url> [--commit sha]  upgrade the kit here; downloads are verified first; --rollback undoes
@@ -1311,6 +1312,10 @@ When an agent runs an install command, the hook looks at each named package firs
 ## Database and cloud rules
 
 The gate checks added lines, and `security` checks the whole project, for statements and settings that lose or expose data: drop and truncate, delete or update without WHERE, locking index builds, NOT NULL without a default, plain-text password columns, public database ports, TLS off, ORM drops; and in Terraform, CloudFormation, Bicep, ARM, Kubernetes, Helm and Compose: public storage, open admin ports, wildcard IAM, privileged pods, unencrypted stores. A project without such files shows NOT_APPLICABLE. Suppress one line with `niyamsutra-allow-risk: reason`. These are line patterns, not a parser: they miss some cases and can be wrong. `config.database.engines` overrides engine detection.
+
+## End of life
+
+`eol --yes` reads runtime, framework, database and base-image versions from your manifests and Dockerfiles and compares them with [endoflife.date](https://endoflife.date). Only product names are sent. Ended versions FAIL, versions ending within 180 days WARN (`config.eol`: `warnDays`, `fail`, `maxAgeDays`), unknown products are NOT_COVERED, and missing or old data is NOT_RUN. The installed weekly workflow refreshes it.
 
 ---
 

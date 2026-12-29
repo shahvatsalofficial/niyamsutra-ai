@@ -47,6 +47,7 @@ NiyamSutra - Agentic SDLC kit
   intel [--yes|--offline] | check p@v vulnerable, exploited or malicious packages (OSV, CISA KEV, EPSS); --yes asks the network
   agent-scan [folder|git-url]         poisoned AI agent config: hooks, MCP, rules, skills (read only); --baseline records what you accept
   vet "<install command>" [--yes]     malicious, look-alike or too-new packages before install; --defaults sets a release cooldown
+  eol [--yes]                         runtimes, frameworks and base images at or near end of life; --yes refreshes the data
   secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
   upgrade --bundle <tgz>|--kit <folder>|--git <url> [--commit sha]  upgrade the kit here; downloads are verified first; --rollback undoes

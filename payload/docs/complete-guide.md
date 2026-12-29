@@ -108,6 +108,7 @@ Prefix: `node .niyamsutra/scripts/niyamsutra.mjs` (wrappers: `.niyamsutra\niyams
 | `intel`, `intel check p@v` | To know if a locked package is vulnerable, exploited or malicious | lock files; `--yes` to fetch | Developer, CI | Package names and versions, only with `--yes` |
 | `agent-scan [folder\|url]` | Before opening a repository, and to watch hooks and MCP servers | agent config files | Anyone; `--baseline` a person | Read only; a URL needs `--yes` |
 | `vet "npm install x"` | Before installing a package an agent chose | the install command | Developer, agent hooks | Name and version, with `--yes` or `installGuard.online` |
+| `eol` | To see what stops getting security fixes | manifests, Dockerfiles; `--yes` to refresh | Developer, CI | Product names, only with `--yes` |
 | `secrets test\|rules` | To see which rule matches a value, or what is detected | value or stdin | Anyone | Nothing (value masked) |
 | `release fragment\|plan\|stamp` | End of a branch / at merge time | `--bump patch\|minor\|major --note --version --yes` | Developer; `stamp` HUMAN-ONLY | `changelog.d/*.md`, `CHANGELOG.md`, `VERSION` or `package.json` |
 | `upgrade --kit <dir>\|--git <url\|folder>` | A newer kit exists | `--channel stable\|main --check --yes --ref --force` | Tech lead (applying is HUMAN-ONLY in agent shells) | Refreshes kit files, keeps your edits, runs migrations, then `gen` |

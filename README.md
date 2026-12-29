@@ -152,6 +152,10 @@ Planted mistakes in migrations and infrastructure code are named with file, line
 
 A change that skips tests, drops assertions, lowers limits or silences errors fails the gate and names the line.
 
+## End of life
+
+`eol` warns before your runtime, framework or base image stops getting security fixes.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

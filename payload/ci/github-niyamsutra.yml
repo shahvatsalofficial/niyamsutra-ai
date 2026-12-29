@@ -168,6 +168,7 @@ jobs:
           out=$(node .niyamsutra/scripts/niyamsutra.mjs intel --yes) && rc=0 || rc=$?
           echo "$out"
           if [ "$rc" = 0 ] && ! echo "$out" | grep -q "^intel: WARN"; then exit 0; fi
+          node .niyamsutra/scripts/niyamsutra.mjs eol --yes || true   # niyamsutra-allow-risk: end of life is reported here, not a build failure
           title="NiyamSutra dependency alert"
           num=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
           if [ -n "$num" ]; then gh issue edit "$num" --body "$out"; else gh issue create --title "$title" --body "$out"; fi

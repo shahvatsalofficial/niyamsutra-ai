@@ -46,7 +46,8 @@
     "accept:agent-scan": "node tests/accept/agent-scan.mjs",
     "accept:install-guard": "node tests/accept/install-guard.mjs",
     "accept:rule-packs": "node tests/accept/rule-packs.mjs",
-    "accept:fake-green": "node tests/accept/fake-green.mjs"
+    "accept:fake-green": "node tests/accept/fake-green.mjs",
+    "accept:eol": "node tests/accept/eol.mjs"
   },
   "keywords": [
     "agentic-sdlc",
