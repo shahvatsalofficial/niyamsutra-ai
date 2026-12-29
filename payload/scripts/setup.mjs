@@ -72,7 +72,7 @@ export async function run(a) {
 
   const gen = generate(cfg);
   let removed = [];
-  if (a.prune) removed = [...prune(cfg), ...removeHooks(ROOT, cfg.tools || [])];
+  if (a.prune) { removed = prune(cfg); removed.push(...removeHooks(ROOT, cfg.tools || [])); }
   if (removed.skipped?.length) console.log(`Kept ${removed.skipped.length} file(s) you edited (not deleted): ${removed.skipped.slice(0, 5).join(', ')}`);
   const p2 = probe({ noCli: true });
   console.log(`NiyamSutra setup saved. platform: ${p2.kindLabel} / ${p2.planLabel}; CI: ${cfg.platform.ciLocation || 'not set'}; tools: ${(cfg.tools || []).join(', ')}; documents: ${cfg.docs.format || 'md'}${cfg.docs.dir ? ' in ' + cfg.docs.dir : ''}.
