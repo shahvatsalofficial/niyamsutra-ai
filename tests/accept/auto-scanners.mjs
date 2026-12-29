@@ -29,6 +29,8 @@ try {
   ok(r.run(process.execPath, ['.niyamsutra/scripts/niyamsutra.mjs', 'scanners', '--write', '--yes'], { CLAUDECODE: '1' }).status !== 0 && cfg() === before, 'an agent cannot write them');
   const g = r.ns('gate').stdout.split('\n').filter((l) => /Lint|SAST|Automated tests/.test(l));
   ok(g.length >= 2 && g.every((l) => !l.startsWith('[PASS]')) && g.some((l) => /NOT_RUN/.test(l)), 'a check without a command is NOT_RUN: ' + g.join(' / '));
+  x = r.ns('setup', '--no-gh', '--docs=md');
+  ok(/proposals: [^\n]*go test/.test(x.stdout), 'setup shows the proposals: ' + x.stdout.slice(-700));
   x = r.ns('scanners', '--write', '--yes');
   ok(x.status === 0 && JSON.parse(cfg()).commands.test.toString().includes('go test'), 'a person can write them: ' + x.stdout + x.stderr);
 } finally { r.remove(); }

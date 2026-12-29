@@ -1,6 +1,7 @@
 name: NiyamSutra check
 description: Run the NiyamSutra gate or security report on a pull request, with SARIF and one summary comment.
 author: Vatsal Shah
+# Permissions the job needs: contents: read. Only for comment: true also pull-requests: write.
 inputs:
   mode: { description: gate or security, default: gate }
   fail-on: { description: 'fail, warn or never', default: fail }

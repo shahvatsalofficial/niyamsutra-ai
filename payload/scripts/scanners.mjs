@@ -63,10 +63,14 @@ export function propose(files, rd) {
   return [...out.values()];
 }
 
-export async function run(a) {
-  const files = (git(['ls-files']) || '').split('\n').filter(Boolean);
+// proposals for the checks that have no command yet
+export function pending() {
   const have = config().commands || {};
-  const list = propose(files, (f) => read(path.join(ROOT, f))).filter((p) => ![].concat(have[p.key] || []).filter(Boolean).length);
+  return propose((git(['ls-files']) || '').split('\n').filter(Boolean), (f) => read(path.join(ROOT, f))).filter((p) => ![].concat(have[p.key] || []).filter(Boolean).length);
+}
+
+export async function run(a) {
+  const list = pending();
   if (!list.length) { console.log('scanners: nothing new to propose. Checks without a command stay NOT_RUN.'); return; }
   console.log('Proposed commands (nothing was run or installed):');
   for (const p of list) console.log(`  commands.${p.key.padEnd(8)} ${p.cmd}   (${p.why})`);

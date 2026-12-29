@@ -20,6 +20,11 @@ try {
     ok(printed === j.counts.fail && j.counts.fail > 0, `${tool}: the printed report counts the same (${printed} / ${j.counts.fail})`);
     ok(s.runs[0].results.some((v) => v.locations[0].physicalLocation.artifactLocation.uri === 'migrations/1.sql' && v.locations[0].physicalLocation.region.startLine === 1), tool + ': the finding points at the file and line');
   }
+  r.ns('gate', '--fast', '--json');
+  r.ns('report');
+  const html = fs.readFileSync(path.join(r.dir, '.niyamsutra/reports/niyamsutra-report.html'), 'utf8'), rep = read('niyamsutra-report.json');
+  const all = rep.areas.flatMap((a) => a.checks);
+  ok(+/<b>(\d+)<\/b>fail/.exec(html)[1] === all.filter((c) => c.status === 'fail').length && all.filter((c) => c.status === 'fail').length === read('gate.json').counts.fail, 'HTML and JSON report the same fail count');
   const out = path.join(r.dir, 'out.txt');
   const act = (failOn) => spawnSync(process.execPath, [path.join(root, 'tools/action/run.mjs')], { encoding: 'utf8', env: { ...process.env, INPUT_DIRECTORY: r.dir, INPUT_FAIL_ON: failOn, GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: path.join(r.dir, 'sum.md') } });
   let x = act('fail');
@@ -29,6 +34,7 @@ try {
   ok(act('sometimes').status === 2, 'a wrong input is refused');
 } finally { r.remove(); }
 const yml = fs.readFileSync(path.join(root, 'action.yml'), 'utf8');
+ok(/contents: read/.test(yml) && /pull-requests: write/.test(yml), 'the action states the permissions it needs');
 ok([...yml.matchAll(/uses:\s*(\S+)/g)].every((m) => /@[0-9a-f]{40}$/.test(m[1])), 'every action used is pinned to a commit');
 ok(!/run:.*\$\{\{/.test(yml), 'no expression is expanded inside a shell line');
 docs('GitHub Action', '09-quality-gate-and-approvals');
