@@ -1435,7 +1435,7 @@ The gate stopped **15 of 18** planted problems and wrongly stopped **0 of 2** cl
 | branch name with no ticket | stopped | Branch naming |
 | wrong result, test too weak to notice | **missed** | - |
 | test with nothing to assert | stopped | Tests ship with implementation |
-| test switched off with skip | stopped | Tests ship with implementation |
+| test switched off with skip | stopped | No weakened tests or hidden failures, Tests ship with implementation |
 | SQL built from user input | stopped | No new unsafe code |
 | eval of user input | stopped | No new unsafe code |
 | secret hidden with base64 | **missed** | - |
