@@ -50,7 +50,8 @@
     "accept:eol": "node tests/accept/eol.mjs",
     "accept:leak-response": "node tests/accept/leak-response.mjs",
     "accept:sarif-action": "node tests/accept/sarif-action.mjs",
-    "accept:release-trust": "node tests/accept/release-trust.mjs"
+    "accept:release-trust": "node tests/accept/release-trust.mjs",
+    "accept:auto-scanners": "node tests/accept/auto-scanners.mjs"
   },
   "keywords": [
     "agentic-sdlc",

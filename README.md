@@ -168,6 +168,10 @@ A change that skips tests, drops assertions, lowers limits or silences errors fa
 
 `verify` names any kit file that was changed, removed or added.
 
+## Finding your scanners
+
+`scanners` proposes build, test, lint and scan commands from your own files; checks without one say NOT_RUN.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

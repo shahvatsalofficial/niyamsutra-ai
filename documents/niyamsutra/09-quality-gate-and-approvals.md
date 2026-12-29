@@ -134,3 +134,16 @@ steps:
 ```
 
 `gate`, `security` and `intel` also take `--json` and `--sarif` on their own.
+
+## Finding your scanners
+
+A gate check without a command says NOT_RUN, never PASS. `scanners` reads the project files and proposes commands; a person writes them with `scanners --write --yes`. Nothing is run or installed by looking.
+
+| Stack | Looked for |
+|---|---|
+| Node | scripts, eslint, prettier, typescript, lock file audit |
+| Python | pytest, ruff or flake8, black, mypy, bandit, pip-audit |
+| Go | go build, test, vet; golangci-lint and govulncheck when configured |
+| Java | Maven or Gradle; checkstyle, spotbugs, dependency-check in pom.xml |
+| .NET | build, test, format check, vulnerable packages |
+| Any | semgrep rules in the repository |

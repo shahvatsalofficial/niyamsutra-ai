@@ -413,8 +413,8 @@ export async function run(a) {
       if (!cmds.length) {
         if (k === 'sast' && /semgrep|codeql|sonar|snyk|bandit/i.test(CI)) { add('cmd:sast', '2B', name, 'skip', 'runs as its own CI job'); continue; }
         if (k === 'deps' && /osv-scanner|dependency-review|trivy|snyk|dependabot/i.test(CI)) { add('cmd:deps', '2B', name, 'skip', 'runs as its own CI job'); continue; }
-        if (k === 'test' && ci && !E.allowNoTests) { add('cmd:test', '2B', name, 'fail', 'no test command configured: the gate cannot run in CI without tests (set commands.test; allowNoTests:true only for projects that really have none)'); continue; }
-        add('cmd:' + k, '2B', name, strict ? 'fail' : 'warn', 'not configured (set commands.' + k + ' in .niyamsutra/niyamsutra.config.json)');
+        if (k === 'test' && ci && !E.allowNoTests) { add('cmd:test', '2B', name, 'fail', 'NOT_RUN: no test command configured: the gate cannot run in CI without tests (set commands.test; allowNoTests:true only for projects that really have none)'); continue; }
+        add('cmd:' + k, '2B', name, strict ? 'fail' : 'warn', 'NOT_RUN: not configured (run: niyamsutra scanners, or set commands.' + k + ' in .niyamsutra/niyamsutra.config.json)');
         continue;
       }
       const bad = [];

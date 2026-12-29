@@ -610,6 +610,19 @@ steps:
 
 `gate`, `security` and `intel` also take `--json` and `--sarif` on their own.
 
+## Finding your scanners
+
+A gate check without a command says NOT_RUN, never PASS. `scanners` reads the project files and proposes commands; a person writes them with `scanners --write --yes`. Nothing is run or installed by looking.
+
+| Stack | Looked for |
+|---|---|
+| Node | scripts, eslint, prettier, typescript, lock file audit |
+| Python | pytest, ruff or flake8, black, mypy, bandit, pip-audit |
+| Go | go build, test, vet; golangci-lint and govulncheck when configured |
+| Java | Maven or Gradle; checkstyle, spotbugs, dependency-check in pom.xml |
+| .NET | build, test, format check, vulnerable packages |
+| Any | semgrep rules in the repository |
+
 ---
 
 # Configuration
@@ -1193,6 +1206,7 @@ NiyamSutra - Agentic SDLC kit
   vet "<install command>" [--yes]     malicious, look-alike or too-new packages before install; --defaults sets a release cooldown
   leak [--depth N] [--verify --yes]   a key got out: where it is, how far it went, how to rotate it
   verify [--release <file>]           do the installed kit files still match the install or the release
+  scanners [--write --yes]            propose gate commands from the project's own files; --write is person only
   eol [--yes]                         runtimes, frameworks and base images at or near end of life; --yes refreshes the data
   secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
