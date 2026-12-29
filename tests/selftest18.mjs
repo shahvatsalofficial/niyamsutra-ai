@@ -103,7 +103,7 @@ function unzip(buf) {
   ok(/Pattern: request made to a URL taken from input/.test(rep) && /Pattern: file path built from request input/.test(rep) && /Pattern: errors swallowed/.test(rep), 'SSRF, path traversal and swallowed errors are flagged');
   ok(/Secrets in git history \| FAIL/.test(rep) || /Secrets in git history[^\n]*FAIL/.test(rep), 'a secret removed from the files is still found in history', rep.split('\n').filter((l) => /history/.test(l)).join('\n'));
   const sb = p.has('.niyamsutra/reports/sbom.cdx.json') ? JSON.parse(p.rd('.niyamsutra/reports/sbom.cdx.json')) : null;
-  ok(sb && sb.bomFormat === 'CycloneDX' && sb.specVersion === '1.5' && sb.components.some((c) => c.purl === 'pkg:npm/lodash@4.17.21') && sb.components.find((c) => c.name === 'lodash').hashes[0].alg === 'SHA-512', 'SBOM is CycloneDX with purl and hashes', JSON.stringify(sb).slice(0, 300));
+  ok(sb && sb.bomFormat === 'CycloneDX' && sb.specVersion === '1.6' && sb.components.some((c) => c.purl === 'pkg:npm/lodash@4.17.21') && sb.components.find((c) => c.name === 'lodash').hashes[0].alg === 'SHA-512', 'SBOM is CycloneDX with purl and hashes', JSON.stringify(sb).slice(0, 300));
   ok(/\| Area \| Result \| OWASP 2021 \| STRIDE \| Detail \|/.test(rep) && /A03 Injection/.test(rep) && /## OWASP Top 10 \(2021\) coverage/.test(rep) && /NOT covered by an automated check/.test(rep), 'every row is mapped to OWASP and STRIDE and the coverage table names what is not covered');
   const led = p.A('review', 'list');
   ok(/security: Workflow: script injection/.test(led.out), 'findings were added to the review ledger', led.out.slice(0, 400));

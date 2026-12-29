@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, ASD, write, readCapped } from './lib.mjs';
+import { inventory, cyclonedx, spdx } from './inventory.mjs';
 import { scanText } from './redact.mjs';
 import { stateDir } from './guard.mjs';
 
@@ -92,13 +93,12 @@ export function ciAndDocker(tracked, add) {
 
 // 2. lock files: supply chain facts and the SBOM
 export function supplyChain(tracked, add, a) {
-  const comps = [], bad = [], noInt = [], scripts = [], loose = [];
+  const bad = [], noInt = [], scripts = [], loose = [];
   const lockFiles = tracked.filter((f) => /(^|\/)package-lock\.json$/.test(f));
   for (const f of lockFiles) {
     let j; try { j = JSON.parse(rd(f)); } catch { add('Lock file integrity', 'WARN', f + ' is not valid JSON'); continue; }
     for (const [k, v] of Object.entries(j.packages || {})) {
       if (!k || !v || !v.version) continue; const name = v.name || k.replace(/^.*node_modules\//, '');
-      comps.push({ type: 'library', 'bom-ref': `npm:${name}@${v.version}`, name, version: v.version, purl: `pkg:npm/${name.replace(/^@/, '%40')}@${v.version}`, ...(v.integrity ? { hashes: [{ alg: /^sha512/.test(v.integrity) ? 'SHA-512' : 'SHA-1', content: Buffer.from(v.integrity.replace(/^sha\d+-/, ''), 'base64').toString('hex') }] } : {}), ...(v.license ? { licenses: [{ license: { id: String(v.license).slice(0, 60) } }] } : {}), scope: v.dev ? 'excluded' : 'required' });
       if (v.resolved && /^http:\/\//.test(v.resolved)) bad.push(`${name} over plain http`);
       else if (v.resolved && /^git\+|^github:/.test(v.resolved)) bad.push(`${name} from a git URL`);
       if (v.resolved && !v.integrity && !/^file:/.test(v.resolved)) noInt.push(name);
@@ -107,18 +107,22 @@ export function supplyChain(tracked, add, a) {
   }
   const pk = tracked.filter((f) => /(^|\/)package\.json$/.test(f) && !/node_modules/.test(f));
   for (const f of pk) { let j; try { j = JSON.parse(rd(f)); } catch { continue; } for (const sec of ['dependencies', 'devDependencies', 'optionalDependencies']) for (const [n, v] of Object.entries(j[sec] || {})) if (/^(\*|latest|x|)$/.test(String(v).trim()) || /^(git|https?):|^github:/.test(String(v))) loose.push(`${f}: ${n}@${v || '*'}`); }
-  for (const f of tracked.filter((x) => /(^|\/)requirements[^/]*\.txt$/.test(x))) for (const l of rd(f).split(/\r?\n/)) { const m = /^([A-Za-z0-9_.-]+)\s*==\s*([\w.]+)/.exec(l.trim()); if (m) comps.push({ type: 'library', 'bom-ref': `pypi:${m[1]}@${m[2]}`, name: m[1], version: m[2], purl: `pkg:pypi/${m[1].toLowerCase()}@${m[2]}`, scope: 'required' }); else if (/^[A-Za-z0-9_.-]+\s*($|[<>~!]=?|>)/.test(l.trim()) && !/^-/.test(l.trim())) loose.push(`${f}: ${l.trim().slice(0, 40)} is not pinned with ==`); }
-  for (const f of tracked.filter((x) => /(^|\/)go\.sum$/.test(x))) { const seen = new Set(); for (const l of rd(f).split(/\r?\n/)) { const m = /^(\S+)\s+(v[^\s/]+)(\/go\.mod)?\s+h1:/.exec(l); if (m && !m[3] && !seen.has(m[1] + m[2])) { seen.add(m[1] + m[2]); comps.push({ type: 'library', 'bom-ref': `golang:${m[1]}@${m[2]}`, name: m[1], version: m[2], purl: `pkg:golang/${m[1]}@${m[2]}`, scope: 'required' }); } } }
+  for (const f of tracked.filter((x) => /(^|\/)requirements[^/]*\.txt$/.test(x))) for (const l of rd(f).split(/\r?\n/)) if (!/==/.test(l) && /^[A-Za-z0-9_.-]+\s*($|[<>~!]=?|>)/.test(l.trim()) && !/^-/.test(l.trim())) loose.push(`${f}: ${l.trim().slice(0, 40)} is not pinned with ==`);
   if (!lockFiles.length) add('Lock file integrity', 'INFO', 'no package-lock.json to inspect');
-  else add('Lock file integrity', bad.length ? 'FAIL' : noInt.length ? 'WARN' : 'PASS', bad.length ? `${bad.length} package(s) fetched insecurely: ${bad.slice(0, 3).join(', ')}` : noInt.length ? `${noInt.length} package(s) have no integrity hash, e.g. ${noInt.slice(0, 3).join(', ')}` : `${comps.length} locked package(s), all with integrity hashes over https`);
+  else add('Lock file integrity', bad.length ? 'FAIL' : noInt.length ? 'WARN' : 'PASS', bad.length ? `${bad.length} package(s) fetched insecurely: ${bad.slice(0, 3).join(', ')}` : noInt.length ? `${noInt.length} package(s) have no integrity hash, e.g. ${noInt.slice(0, 3).join(', ')}` : 'locked npm packages all have integrity hashes over https');
   add('Dependency ranges', loose.length ? 'WARN' : 'PASS', loose.length ? `${loose.length} dependency(ies) are not pinned or come from a URL: ${loose.slice(0, 3).join('; ')}` : 'no wildcard, latest or URL dependencies');
   if (scripts.length) add('Install scripts', 'INFO', `${scripts.length} locked package(s) run code at install time (${scripts.slice(0, 5).join(', ')}): review them or install with --ignore-scripts`);
-  add('Dependency inventory', 'INFO', comps.length ? `${comps.length} component(s) known from lock files` + (a.sbom ? '' : '; run with --sbom to write a CycloneDX bill of materials') : 'no supported lock file (package-lock.json, requirements.txt with ==, go.sum)');
-  if (a.sbom && comps.length) {
-    const seen = new Set(), list = comps.filter((c) => !seen.has(c['bom-ref']) && seen.add(c['bom-ref']));
-    const sbom = { bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, metadata: { timestamp: new Date().toISOString(), tools: [{ name: 'niyamsutra security', version: '1.8' }], component: { type: 'application', name: path.basename(ROOT) } }, components: list };
-    const out = path.join(ASD, 'reports', 'sbom.cdx.json'); write(out, JSON.stringify(sbom, null, 2) + '\n');
-    add('Software bill of materials', 'PASS', `${list.length} component(s) written to ${path.relative(ROOT, out).split(path.sep).join('/')} (CycloneDX 1.5)`);
+  const inv = inventory(tracked, rd);
+  const ecos = [...new Set(inv.components.map((x) => x.eco))].map((e) => `${e} ${inv.components.filter((x) => x.eco === e).length}`).join(', ');
+  add('Dependency inventory', 'INFO', inv.components.length ? `${inv.components.length} component(s): ${ecos}` + (a.sbom ? '' : '; run with --sbom to write the bills of materials') : 'no dependency found in any lock file');
+  if (inv.notCovered.length) add('Dependency coverage', 'NOT_SCANNED', 'NOT_COVERED: ' + inv.notCovered.slice(0, 6).map((x) => `${x.file} (${x.why})`).join('; ') + (inv.notCovered.length > 6 ? ` ... +${inv.notCovered.length - 6}` : ''));
+  else if (inv.components.length) add('Dependency coverage', 'PASS', 'every manifest has a lock file that was read');
+  if (inv.bridges.length) add('Native bridges', 'INFO', inv.bridges.length + ' found: ' + [...new Set(inv.bridges.map((x) => `${x.what} (${x.file})`))].slice(0, 8).join('; '));
+  if (a.sbom && inv.components.length) {
+    const now = new Date().toISOString(), app = path.basename(ROOT), dir = path.join(ASD, 'reports');
+    write(path.join(dir, 'sbom.cdx.json'), JSON.stringify(cyclonedx(inv, app, now), null, 2) + '\n');
+    write(path.join(dir, 'sbom.spdx.json'), JSON.stringify(spdx(inv, app, now), null, 2) + '\n');
+    add('Software bill of materials', 'PASS', `${inv.components.length} component(s) written to .niyamsutra/reports/sbom.cdx.json (CycloneDX 1.6) and sbom.spdx.json (SPDX 2.3)`);
   }
 }
 

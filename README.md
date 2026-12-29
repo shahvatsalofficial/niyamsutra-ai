@@ -128,6 +128,10 @@ Upgrades are checked against the release checksum or commit before any code runs
 
 One rule engine refuses dangerous commands and writes to protected files in six agents, before they run. CI stays the real control.
 
+## Dependency coverage
+
+Lock files of all major ecosystems, CycloneDX and SPDX bills of materials, and an honest NOT_COVERED for what was not read.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

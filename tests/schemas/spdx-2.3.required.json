@@ -1,0 +1,56 @@
+{
+  "type": "object",
+  "required": [
+    "spdxVersion",
+    "dataLicense",
+    "SPDXID",
+    "name",
+    "documentNamespace",
+    "creationInfo",
+    "packages"
+  ],
+  "properties": {
+    "spdxVersion": {
+      "const": "SPDX-2.3"
+    },
+    "dataLicense": {
+      "const": "CC0-1.0"
+    },
+    "SPDXID": {
+      "const": "SPDXRef-DOCUMENT"
+    },
+    "creationInfo": {
+      "type": "object",
+      "required": [
+        "created",
+        "creators"
+      ],
+      "properties": {
+        "created": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\dZ$"
+        },
+        "creators": {
+          "type": "array"
+        }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "SPDXID",
+          "name",
+          "downloadLocation"
+        ],
+        "properties": {
+          "SPDXID": {
+            "type": "string",
+            "pattern": "^SPDXRef-[A-Za-z0-9.-]+$"
+          }
+        }
+      }
+    }
+  }
+}

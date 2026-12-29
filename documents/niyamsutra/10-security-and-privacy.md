@@ -90,3 +90,7 @@ An upgrade runs code, so a download is checked first and refused when it does no
 - The changed files are listed, and `upgrade --rollback --yes` puts the previous kit back.
 
 The checksum proves the file is the one the release lists. It does not prove who made the release; npm provenance does (`npm audit signatures`).
+
+## Dependency coverage
+
+`security` reads the lock files of npm, pnpm, yarn, pip, Poetry, uv, Pipenv, Maven, Gradle, NuGet, Composer, Bundler, Cargo, pub, SwiftPM, CocoaPods, Go and the base images of Dockerfiles, and lists native bridges (JNI, P/Invoke, ctypes, FFI, React Native, Capacitor, Electron). A manifest it cannot read is reported NOT_COVERED, never PASS. A `pom.xml` is always marked partial: parent, BOM and transitive versions are not resolved. `security --sbom` writes CycloneDX 1.6 and SPDX 2.3.
