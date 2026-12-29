@@ -122,3 +122,9 @@ The gate checks added lines, and `security` checks the whole project, for statem
 3. To ask the provider whether the key still works, a person runs `leak --verify --yes` (GitHub, GitLab, Stripe, SendGrid and a few more; others are NOT_SUPPORTED).
 
 Reports are saved in `.niyamsutra/reports` and never hold more than the first 4 characters of a value.
+
+## Verify your install
+
+`node .niyamsutra/scripts/niyamsutra.mjs verify` compares the kit's scripts with the record written at install, offline. For a stronger check download `kit-files.sha256.json` from the GitHub release and run `verify --release kit-files.sha256.json`. Releases also carry `SHA256SUMS.txt`, an SBOM and npm provenance (`npm audit signatures`).
+
+What it does not prove: the verifying script is one of the installed files, so someone who can change them can change it too. For a hostile machine, run `verify` from a fresh download of the package.

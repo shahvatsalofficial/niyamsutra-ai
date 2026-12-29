@@ -164,6 +164,10 @@ A change that skips tests, drops assertions, lowers limits or silences errors fa
 
 `uses: shahvatsalofficial/niyamsutra-ai@v0.4.0` runs the gate on a pull request, writes SARIF for the Security tab and can comment one summary.
 
+## Verify your install
+
+`verify` names any kit file that was changed, removed or added.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

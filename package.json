@@ -49,7 +49,8 @@
     "accept:fake-green": "node tests/accept/fake-green.mjs",
     "accept:eol": "node tests/accept/eol.mjs",
     "accept:leak-response": "node tests/accept/leak-response.mjs",
-    "accept:sarif-action": "node tests/accept/sarif-action.mjs"
+    "accept:sarif-action": "node tests/accept/sarif-action.mjs",
+    "accept:release-trust": "node tests/accept/release-trust.mjs"
   },
   "keywords": [
     "agentic-sdlc",

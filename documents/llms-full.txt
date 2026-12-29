@@ -1192,6 +1192,7 @@ NiyamSutra - Agentic SDLC kit
   agent-scan [folder|git-url]         poisoned AI agent config: hooks, MCP, rules, skills (read only); --baseline records what you accept
   vet "<install command>" [--yes]     malicious, look-alike or too-new packages before install; --defaults sets a release cooldown
   leak [--depth N] [--verify --yes]   a key got out: where it is, how far it went, how to rotate it
+  verify [--release <file>]           do the installed kit files still match the install or the release
   eol [--yes]                         runtimes, frameworks and base images at or near end of life; --yes refreshes the data
   secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
@@ -1347,6 +1348,12 @@ The gate checks added lines, and `security` checks the whole project, for statem
 3. To ask the provider whether the key still works, a person runs `leak --verify --yes` (GitHub, GitLab, Stripe, SendGrid and a few more; others are NOT_SUPPORTED).
 
 Reports are saved in `.niyamsutra/reports` and never hold more than the first 4 characters of a value.
+
+## Verify your install
+
+`node .niyamsutra/scripts/niyamsutra.mjs verify` compares the kit's scripts with the record written at install, offline. For a stronger check download `kit-files.sha256.json` from the GitHub release and run `verify --release kit-files.sha256.json`. Releases also carry `SHA256SUMS.txt`, an SBOM and npm provenance (`npm audit signatures`).
+
+What it does not prove: the verifying script is one of the installed files, so someone who can change them can change it too. For a hostile machine, run `verify` from a fresh download of the package.
 
 ---
 
