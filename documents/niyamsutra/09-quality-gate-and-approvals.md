@@ -112,3 +112,25 @@ The gate and maturity reports open with a verdict and fail, warn and pass counts
 ## Faking green
 
 The gate reads the diff for ways of passing by looking away: skipped or focused tests, fewer test cases or assertions across the test files, lowered coverage limits, `@ts-ignore`, `eslint-disable`, `# noqa`, `continue-on-error`, `|| true` and disabled hooks. Moving a test keeps the totals and passes. An exception needs `niyamsutra-allow-risk: reason` and is listed in the report.
+
+## GitHub Action
+
+Try the gate on pull requests without installing anything in the repository (use a released tag or a commit id):
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write   # only for comment: true
+  security-events: write # only for the SARIF upload
+steps:
+  - uses: actions/checkout@v7
+    with: { fetch-depth: 0 }
+  - id: niyam
+    uses: shahvatsalofficial/niyamsutra-ai@v0.4.0
+    with: { mode: gate, fail-on: fail, comment: 'true' }
+  - if: always()
+    uses: github/codeql-action/upload-sarif@v4
+    with: { sarif_file: '${{ steps.niyam.outputs.sarif }}' }
+```
+
+`gate`, `security` and `intel` also take `--json` and `--sarif` on their own.

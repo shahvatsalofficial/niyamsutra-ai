@@ -75,6 +75,7 @@ export const snapshot = () => { try { return JSON.parse(fs.readFileSync(SNAPSHOT
 export const judge = (components = locked()) => assess(snapshot(), components, Date.now(), config().intel?.maxAgeDays ?? 7);
 
 export async function run(a) {
+  if (a.json || a.sarif) { const v = judge(); (await import('./sarif.mjs')).emit(a, 'intel', [{ id: 'intel', name: 'Malicious or exploited dependency', status: { FAIL: 'fail', WARN: 'warn', PASS: 'pass' }[v.status] || 'skip', detail: v.why || '' }]); }
   if (a._[0] === 'check') {
     const spec = String(a._[1] || ''), at = spec.lastIndexOf('@'), eco = String(a.eco && a.eco !== true ? a.eco : 'npm');
     if (at < 1 || !OSV_ECOSYSTEM[eco]) die('usage: intel check <package>@<version> [--eco ' + Object.keys(OSV_ECOSYSTEM).join('|') + '] --yes');

@@ -77,7 +77,23 @@ npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md</c
 <p>The gate and maturity reports open with a verdict and fail, warn and pass counts, then the checks that need action. They filter by status, search, fold long lists, follow your light or dark setting and print cleanly. On a phone each row becomes a card. Each report is one file that loads nothing from the network.</p>
 <h2 id="faking-green">Faking green</h2>
 <p>The gate reads the diff for ways of passing by looking away: skipped or focused tests, fewer test cases or assertions across the test files, lowered coverage limits, <code>@ts-ignore</code>, <code>eslint-disable</code>, <code># noqa</code>, <code>continue-on-error</code>, <code>|| true</code> and disabled hooks. Moving a test keeps the totals and passes. An exception needs <code>niyamsutra-allow-risk: reason</code> and is listed in the report.</p>
-<div class="pager"><a class="prev" href="03-how-to-use.html"><small>Previous</small><strong>How to use it</strong></a><a class="next" href="08-configuration.html"><small>Next</small><strong>Configuration</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#in-one-picture">In one picture</a></li><li><a href="#run-it">Run it</a></li><li><a href="#checks">Checks</a></li><li><a href="#human-approval">Human approval</a></li><li><a href="#human-only-commands">Human-only commands</a></li><li><a href="#reports">Reports</a></li><li><a href="#what-the-command-guard-blocks">What the command guard blocks</a></li><li><a href="#files-an-agent-cannot-change">Files an agent cannot change</a></li><li><a href="#what-a-string-check-cannot-catch">What a string check cannot catch</a></li><li><a href="#what-counts-as-a-test">What counts as a test</a></li><li><a href="#unsafe-code-in-new-lines">Unsafe code in new lines</a></li><li><a href="#html-reports">HTML reports</a></li><li><a href="#faking-green">Faking green</a></li></ul></nav></div>
+<h2 id="github-action">GitHub Action</h2>
+<p>Try the gate on pull requests without installing anything in the repository (use a released tag or a commit id):</p>
+<div class="code"><pre tabindex="0"><code>permissions:
+  contents: read
+  pull-requests: write   # only for comment: true
+  security-events: write # only for the SARIF upload
+steps:
+  - uses: actions/checkout@v7
+    with: { fetch-depth: 0 }
+  - id: niyam
+    uses: shahvatsalofficial/niyamsutra-ai@v0.4.0
+    with: { mode: gate, fail-on: fail, comment: 'true' }
+  - if: always()
+    uses: github/codeql-action/upload-sarif@v4
+    with: { sarif_file: '${{ steps.niyam.outputs.sarif }}' }</code></pre><button class="copy" type="button">Copy</button></div>
+<p><code>gate</code>, <code>security</code> and <code>intel</code> also take <code>--json</code> and <code>--sarif</code> on their own.</p>
+<div class="pager"><a class="prev" href="03-how-to-use.html"><small>Previous</small><strong>How to use it</strong></a><a class="next" href="08-configuration.html"><small>Next</small><strong>Configuration</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#in-one-picture">In one picture</a></li><li><a href="#run-it">Run it</a></li><li><a href="#checks">Checks</a></li><li><a href="#human-approval">Human approval</a></li><li><a href="#human-only-commands">Human-only commands</a></li><li><a href="#reports">Reports</a></li><li><a href="#what-the-command-guard-blocks">What the command guard blocks</a></li><li><a href="#files-an-agent-cannot-change">Files an agent cannot change</a></li><li><a href="#what-a-string-check-cannot-catch">What a string check cannot catch</a></li><li><a href="#what-counts-as-a-test">What counts as a test</a></li><li><a href="#unsafe-code-in-new-lines">Unsafe code in new lines</a></li><li><a href="#html-reports">HTML reports</a></li><li><a href="#faking-green">Faking green</a></li><li><a href="#github-action">GitHub Action</a></li></ul></nav></div>
 </main>
 <footer><div class="wrap">
 <div class="cols">

@@ -444,6 +444,7 @@ export async function run(a) {
     writeJson(ledger('last-gate'), { at: new Date().toISOString(), branch, scope: sc.label, fast, results: res });
     try { console.log(writeReport()); } catch (e) { console.log('report not written: ' + e.message); }
   }
+  if (a.json || a.sarif) (await import('./sarif.mjs')).emit(a, 'gate', res.map(({ id, name, status, detail }) => ({ id, name, status, detail })));
   process.exitCode = fails.length ? 1 : 0;
 }
 

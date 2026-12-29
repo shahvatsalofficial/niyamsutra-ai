@@ -132,6 +132,7 @@ export async function run(a) {
     }
     console.log(`${added} finding(s) added to the review ledger (open until a person resolves, rejects or defers them)`);
   }
+  if (a.json || a.sarif) (await import('./sarif.mjs')).emit(a, 'security', rows.map(([name, r, detail]) => ({ name, status: r === 'FAIL' ? 'fail' : r === 'WARN' ? 'warn' : r === 'PASS' ? 'pass' : 'skip', detail })));
   console.log(md + `\nsaved: ${path.relative(ROOT, out).split(path.sep).join('/')}`);
   process.exitCode = n('FAIL') ? 1 : 0;
 }

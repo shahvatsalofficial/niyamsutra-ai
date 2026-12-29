@@ -160,6 +160,10 @@ A change that skips tests, drops assertions, lowers limits or silences errors fa
 
 `leak` shows where the key is, including old commits and your package, how far it went and where to rotate it.
 
+## GitHub Action
+
+`uses: shahvatsalofficial/niyamsutra-ai@v0.4.0` runs the gate on a pull request, writes SARIF for the Security tab and can comment one summary.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

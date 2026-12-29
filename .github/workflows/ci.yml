@@ -91,6 +91,38 @@ jobs:
         if: always()
         with: { name: "report-screenshots-${{ matrix.os }}", path: shots/ }
 
+  action:
+    name: reusable action on a planted fixture
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Planted fixture
+        shell: bash
+        run: |
+          mkdir -p fixture && cd fixture && git init -q -b main
+          git config user.name ci && git config user.email ci@example.com
+          echo ok > a.txt && git add -A && git commit -qm 'chore: base'
+          git checkout -qb feat/AB-1-x && printf 'DROP TABLE users;\n' > 1.sql && git add -A && git commit -qm 'feat: drop'
+      - id: check
+        uses: ./
+        continue-on-error: true # niyamsutra-allow-risk: the next step asserts that it failed
+        with:
+          directory: fixture
+      - name: It failed and counted the problem
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.check.outcome }}
+          FAILED: ${{ steps.check.outputs.fail }}
+        run: |
+          test "$OUTCOME" = failure
+          test "$FAILED" -ge 1
+
   selftest:
     name: full self-test (${{ matrix.os }})
     strategy:
