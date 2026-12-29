@@ -8,6 +8,7 @@ import readline from 'node:readline/promises';
 import path from 'node:path';
 import { ASD, config, writeJson, die, humanOnly } from './lib.mjs';
 import { ALL, toolIds, generate, prune, detectTools, TOOL_LABEL } from './gen.mjs';
+import { writeHooks } from './adapters.mjs';
 import { PLATFORMS, FACTS, probe } from './platform.mjs';
 
 const CFG = () => path.join(ASD, 'niyamsutra.config.json');
@@ -63,6 +64,7 @@ export async function run(a) {
     const t = picked.ids;
     if (!t.length) die('--tools needs at least one tool (use "agents" for the shared AGENTS.md)');
     cfg.tools = t; ch = true;
+    writeHooks(ROOT, t, (n) => console.log(n));
   }
   if (a.docs !== undefined) { if (!['md', 'md+html'].includes(a.docs)) die('--docs must be md or md+html'); cfg.docs.format = a.docs; ch = true; }
   if (a['docs-dir'] !== undefined) { const d = String(a['docs-dir']); if (d === 'true' || !d || path.isAbsolute(d) || d.split(/[\\/]/).includes('..') || /^\.(git|niyamsutra)([\\/]|$)/.test(d)) die('--docs-dir needs a folder inside the project, for example docs'); cfg.docs.dir = d; ch = true; }

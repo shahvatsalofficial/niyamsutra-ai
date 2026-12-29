@@ -57,7 +57,7 @@ The package test also runs on Node 22, 24 and 26. macOS was part of the 0.1.0 ru
 One problem at a time is added to a small Node project installed with `--light` and default settings, then the real gate runs. Reproduce it with `node tests/planted.mjs`.
 
 <!-- planted:start -->
-The gate stopped **11 of 18** planted problems and wrongly stopped **0 of 2** clean changes.
+The gate stopped **15 of 18** planted problems and wrongly stopped **0 of 2** clean changes.
 
 | Planted | Result | Stopped by |
 |---|---|---|
@@ -75,10 +75,10 @@ The gate stopped **11 of 18** planted problems and wrongly stopped **0 of 2** cl
 | commit message with no type | stopped | Commit message convention |
 | branch name with no ticket | stopped | Branch naming |
 | wrong result, test too weak to notice | **missed** | - |
-| test with nothing to assert | **missed** | - |
-| test switched off with skip | **missed** | - |
-| SQL built from user input | **missed** | - |
-| eval of user input | **missed** | - |
+| test with nothing to assert | stopped | Tests ship with implementation |
+| test switched off with skip | stopped | Tests ship with implementation |
+| SQL built from user input | stopped | No new unsafe code |
+| eval of user input | stopped | No new unsafe code |
 | secret hidden with base64 | **missed** | - |
 | secret split into two pieces | **missed** | - |
 <!-- planted:end -->

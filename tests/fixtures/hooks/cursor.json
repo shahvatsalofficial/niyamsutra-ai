@@ -1,0 +1,26 @@
+{
+  "deny": {
+    "hook_event_name": "beforeShellExecution",
+    "command": "git push --force origin main",
+    "cwd": "."
+  },
+  "safe": {
+    "hook_event_name": "beforeShellExecution",
+    "command": "ls -la",
+    "cwd": "."
+  },
+  "denyWrite": {
+    "hook_event_name": "preToolUse",
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": ".niyamsutra/niyamsutra.config.json"
+    }
+  },
+  "safeWrite": {
+    "hook_event_name": "preToolUse",
+    "tool_name": "Write",
+    "tool_input": {
+      "file_path": "src/app.js"
+    }
+  }
+}

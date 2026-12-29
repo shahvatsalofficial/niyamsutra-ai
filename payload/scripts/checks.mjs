@@ -7,6 +7,8 @@ const stripComments = (t, hash) => {
   const code = t.replace(/\/\*[\s\S]*?\*\//g, '').replace(hash ? /(^|\s)#(?!\{).*$/gm : /(^|[^:'"\\])\/\/.*$/gm, '$1');
   return hash ? code.replace(/("""|''')[\s\S]*?\1/g, '') : code;
 };
+// naming an assert library is not asserting
+const IMPORTS = /^\s*(import\s[^'"\n;]*\{[^}]*\}\s*from\s*['"][^'"\n]*['"];?|(from\s+\S+\s+)?import\b(?!\s*\()[^\n]*|(const|let|var)\s+[^=\n]+=\s*require\([^)\n]*\)\s*;?|using\s+(static\s+)?[\w.]+;|require(_relative)?\s+['"][^\n]*)$/gm;
 const ALWAYS_TRUE = /\bexpect\(\s*(true|1)\s*\)\s*\.\s*(toBe|toEqual)\(\s*(true|1)\s*\)|\bassert(\.ok|True)?\s*\(\s*(true|True|1)\s*\)|\bassert\s+(True|1)\b|\bAssert\.(True|IsTrue)\(\s*true\s*\)|\bassertTrue\(\s*true\s*\)/g;
 const LANG = [
   { ext: /\.(js|jsx|ts|tsx|mjs|cjs|vue|svelte)$/i, assert: /\b(assert\w*|expect|should)\b|\.should\b|\b(ok|equal|strictEqual|deepEqual)\s*\(|\bt\.(is|true|false|equal|same|throws)\b/, cases: /\b(it|test)(\.\w+)*\s*\(/g, skipped: /\b(it|test|describe)\.(skip|todo)\s*\(|\b(xit|xtest|xdescribe)\s*\(/g, only: /\b(it|test|describe)\.only\s*\(/ },
@@ -24,7 +26,8 @@ export function testProblem(file, content) {
   if (!code.trim()) return 'empty or only comments';
   const cases = l.cases ? (code.match(l.cases) || []).length : 0;
   if (cases && (code.match(l.skipped) || []).length >= cases) return 'every test case is skipped';
-  if (!l.assert.test(code.replace(ALWAYS_TRUE, ''))) return l.assert.test(code) ? 'only always-true assertions' : 'no assertion';
+  const body = code.replace(IMPORTS, '');
+  if (!l.assert.test(body.replace(ALWAYS_TRUE, ''))) return l.assert.test(body) ? 'only always-true assertions' : 'no assertion';
   return null;
 }
 export const hasOnly = (file, content) => { const l = LANG.find((x) => x.ext.test(file)); return !!l?.only && l.only.test(stripComments(String(content || ''), l.hash)); };

@@ -26,7 +26,9 @@ await import('./build-diagrams.mjs');
 
 // ---------------------------------------------------------------- generated chapters
 const cell = (s) => String(s).replace(/\|/g, '/').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-function generateChapters() {
+async function generateChapters() {
+  const { hookTable } = await import('./hook-support.mjs');
+  const hooks = await hookTable();
   const help = spawnSync(process.execPath, [path.join(KIT, 'payload/scripts/niyamsutra.mjs'), 'help'], { encoding: 'utf8' }).stdout.replace(/\r\n/g, '\n');
   wr(path.join(MD, '07-cli-reference.md'), `# Command reference
 
@@ -66,6 +68,12 @@ ${Object.entries(TIER_TEXT).map(([k, v]) => `| ${k} | ${cell(v)} |`).join('\n')}
 | Tool | Install flag | Level | Files written | Start a skill |
 |---|---|---|---|---|
 ${TOOL_ORDER.map((t) => `| ${cell(TOOL_CALLS[t].label)} | \`--tools=${t}\` | ${TIER[t] || 'generated'} | ${cell(TOOL_CALLS[t].files)} | \`${cell(TOOL_CALLS[t].call.replace(/\{S_\}/g, 'niyamsutra_workflow').replace(/\{S\}/g, 'niyamsutra-workflow'))}\` |`).join('\n')}
+
+## Blocking hooks
+
+\`init\` writes the hook file of each tool you select and keeps your own hooks. Each result below comes from running the adapter on a recorded payload, not inside the vendor's app. Codex runs a project hook only after you trust it with \`/hooks\`. Where a tool continues after a hook crash, the git hooks and CI are what still stop the change.
+
+${hooks}
 
 Product names belong to their owners. No affiliation or endorsement is implied. Vendors change their file formats; if a command does not appear, ask the tool to read \`.niyamsutra/src/skills/<name>/SKILL.md\`.
 `);
@@ -269,7 +277,7 @@ ${SCRIPT}
 }
 
 // ---------------------------------------------------------------- build
-generateChapters();
+await generateChapters();
 wr(path.join(DOCS, 'style.css'), CSS);
 wr(path.join(DOCS, '.nojekyll'), '');
 

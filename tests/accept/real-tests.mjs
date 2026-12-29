@@ -14,6 +14,7 @@ const BAD = {
   'test_skip.py': '@pytest.mark.skip\ndef test_a():\n    assert x\n', 'test_comment.py': '# nothing here\n', 'ATest.java': '@Disabled @Test void a() { assertEquals(1, x); }',
   'a_test.go': 'func TestA(t *testing.T) { t.Skip("later"); t.Fatal() }',
 };
+Object.assign(BAD, { 'imports-only.test.js': "import assert from 'node:assert';\nimport { k } from '../k.js';\n", 'imports-only_test.py': 'from unittest.mock import assert_called\ndef test_a():\n    run()\n' });
 for (const [f, c] of Object.entries(GOOD)) ok(!testProblem(f, c), `${f} is a real test (${testProblem(f, c)})`);
 for (const [f, c] of Object.entries(BAD)) ok(testProblem(f, c), `${f} does not count`);
 

@@ -350,6 +350,10 @@ if (tools.includes('claude')) {
     }
   }
 }
+{
+  const { writeHooks } = await import(pathToFileURL(path.join(PAY, 'scripts/adapters.mjs')).href);
+  writeHooks(target, tools, (n) => notes.push(n));
+}
 if (tools.includes('aider')) { if (!put('.aider.conf.yml', 'read: [CONVENTIONS.md]\n') && !/CONVENTIONS\.md/.test(readT('.aider.conf.yml'))) notes.push('.aider.conf.yml exists without CONVENTIONS.md: add "read: [CONVENTIONS.md]" or start aider with --read CONVENTIONS.md'); }
 
 // ---------- 7b. 1.1 -> 1.2+ migration: the top-level report is no longer committed (one report per branch) ----------

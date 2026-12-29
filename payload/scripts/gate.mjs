@@ -425,6 +425,41 @@ const dirtyGenerated = () => git(['status', '--porcelain', '--', '.niyamsutra/sr
 const HUMAN_ONLY = /niyamsutra(\.mjs|\.cmd|\.sh)?\s+(approve\b|maturity\s+(mark|unmark)\b|review\s+(reject|defer)\b|guard\s+(unfreeze|careful\s+off)\b|browse\s+(login|reset)\b|browse\s+compare\b[^\n]*--update|queue\s+run\b[^\n]*--yes|release\s+stamp\b|eval\s+lock\b|team\s+init\b|decision\s+redact\b|upgrade\b[^\n]*--yes|export\b[^\n]*--install|second-opinion\b[^\n]*--send-anyway)/i;
 
 // git + Claude Code hooks
+// the one rule engine for an agent's shell command: -> null (allow) | { level: 'deny' | 'ask', why }
+export async function judgeCommand(cmd) {
+  const block = (why) => ({ level: 'deny', why });
+    const s = cmd.replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, '""'); // flags are judged outside quoted text ("... -n flag ..." is fine)
+    const isGit = /\bgit\b/.test(s);
+    if ((await import('./guard.mjs')).maskedSegments(cmd).some((t) => HUMAN_ONLY.test(t))) return block('this command records a HUMAN decision (approve / reject / defer / maturity mark). Ask the human to run it; an agent must not.');
+    if (/niyamsutra/.test(cmd) && /\$[A-Za-z_{(]|`/.test(s)) return block('shell variables / substitution inside a niyamsutra command are not allowed (they hide which command runs).');
+    if (/\bnode\b[^|;&]*(\s-e\b|\s-p\b|--eval|--print|--input-type)/.test(s) && /\.niyamsutra|niyamsutra/.test(cmd)) return block('do not run niyamsutra modules through node -e: use the niyamsutra commands.');
+    if (isGit && /--no-v\w*/.test(s)) return block('--no-verify (also abbreviated) is not allowed. Fix the cause, do not bypass hooks.');
+    if (isGit && /\bcommit\b/.test(s) && s.split(/\s+/).some((x) => /^-[a-zA-Z]*n[a-zA-Z]*$/.test(x))) return block('git commit -n skips the hooks. Not allowed.');
+    if (/\bHUSKY=0\b|\bHUSKY_SKIP_HOOKS\b/.test(cmd)) return block('disabling hooks via environment is not allowed.');
+    if (/core\.hooksPath/.test(cmd) && (isGit || /\brm\b/.test(cmd))) return block('do not change the git hooks path.');
+    if (/(\brm\b|\bmv\b|\bcp\b|\bsed\s+-i|\btee\b|\btruncate\b|chmod\s+-x|git\s+rm|>>?)[^\n;|&]*(\.githooks|\.niyamsutra[\\/]+data|\.niyamsutra[\\/]+scripts|\.niyamsutra[\\/]+budget\.json|\.git[\\/]+niyamsutra|\.niyamsutra[\\/]+\.kit-manifest)/i.test(cmd)) return block('hooks, kit scripts and evidence ledgers are not editable from the shell. Ask the human.');
+    if (isGit && /\bpush\b/.test(s) && (/\s-f\b|--force(?!-with-lease)/.test(s) || /\s\+\S/.test(s))) return block('force push (including +refspec) is not allowed.');
+    if (/\bgh\s+pr\s+merge\b[^\n]*--admin/.test(s)) return block('--admin merge bypasses the controls. Not allowed.');
+    if (isGit && /\bpush\b/.test(s)) {
+      const errs = verify();
+      if (errs.length) return block('push blocked - the gate report is required and must be fresh:\n- ' + errs.join('\n- ') + '\nRun: node .niyamsutra/scripts/niyamsutra.mjs gate, then commit .niyamsutra/reports');
+    }
+    { const t = (await import('./guard.mjs')).protectedWrite(cmd); if (t) return block(`${t} is a NiyamSutra control: an agent may read it but not change it. Ask the human.`); }
+    { // careful / freeze (guard.mjs): never-allowed commands are blocked, destructive ones ask the person first
+      const g = (await import('./guard.mjs')).decide(cmd);
+      if (g && g.level === 'deny') return block('guard: ' + g.why);
+      if (g && g.level === 'ask') return { level: 'ask', why: 'guard (careful): ' + g.why };
+    }
+  return null;
+}
+
+export async function judgeWrite(file) {
+  const g = await import('./guard.mjs'), p = String(file).replace(/\\/g, '/');
+  if (g.isProtected(p)) return { level: 'deny', why: p + ' is evidence or a NiyamSutra control: an agent may not change it. Ask the human.' };
+  const f = g.checkEditPath(p);
+  return f ? { level: 'deny', why: 'guard: ' + f } : null;
+}
+
 export async function hook(a) {
   const kind = a._[0];
   if (kind === 'commit-msg') {
@@ -487,30 +522,11 @@ export async function hook(a) {
   if (kind === 'claude-bash') { // Claude Code PreToolUse hook: exit 2 blocks the command. A convenience guard; CI is the real control.
     let cmd = '';
     try { cmd = JSON.parse(fs.readFileSync(0, 'utf8')).tool_input?.command || ''; } catch { return; }
-    const block = (m) => { console.error('NiyamSutra: ' + m); process.exit(2); };
-    const s = cmd.replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, '""'); // flags are judged outside quoted text ("... -n flag ..." is fine)
-    const isGit = /\bgit\b/.test(s);
-    if ((await import('./guard.mjs')).maskedSegments(cmd).some((t) => HUMAN_ONLY.test(t))) block('this command records a HUMAN decision (approve / reject / defer / maturity mark). Ask the human to run it; an agent must not.');
-    if (/niyamsutra/.test(cmd) && /\$[A-Za-z_{(]|`/.test(s)) block('shell variables / substitution inside a niyamsutra command are not allowed (they hide which command runs).');
-    if (/\bnode\b[^|;&]*(\s-e\b|\s-p\b|--eval|--print|--input-type)/.test(s) && /\.niyamsutra|niyamsutra/.test(cmd)) block('do not run niyamsutra modules through node -e: use the niyamsutra commands.');
-    if (isGit && /--no-v\w*/.test(s)) block('--no-verify (also abbreviated) is not allowed. Fix the cause, do not bypass hooks.');
-    if (isGit && /\bcommit\b/.test(s) && s.split(/\s+/).some((x) => /^-[a-zA-Z]*n[a-zA-Z]*$/.test(x))) block('git commit -n skips the hooks. Not allowed.');
-    if (/\bHUSKY=0\b|\bHUSKY_SKIP_HOOKS\b/.test(cmd)) block('disabling hooks via environment is not allowed.');
-    if (/core\.hooksPath/.test(cmd) && (isGit || /\brm\b/.test(cmd))) block('do not change the git hooks path.');
-    if (/(\brm\b|\bmv\b|\bcp\b|\bsed\s+-i|\btee\b|\btruncate\b|chmod\s+-x|git\s+rm|>>?)[^\n;|&]*(\.githooks|\.niyamsutra[\\/]+data|\.niyamsutra[\\/]+scripts|\.niyamsutra[\\/]+budget\.json|\.git[\\/]+niyamsutra|\.niyamsutra[\\/]+\.kit-manifest)/i.test(cmd)) block('hooks, kit scripts and evidence ledgers are not editable from the shell. Ask the human.');
-    if (isGit && /\bpush\b/.test(s) && (/\s-f\b|--force(?!-with-lease)/.test(s) || /\s\+\S/.test(s))) block('force push (including +refspec) is not allowed.');
-    if (/\bgh\s+pr\s+merge\b[^\n]*--admin/.test(s)) block('--admin merge bypasses the controls. Not allowed.');
-    if (isGit && /\bpush\b/.test(s)) {
-      const errs = verify();
-      if (errs.length) block('push blocked - the gate report is required and must be fresh:\n- ' + errs.join('\n- ') + '\nRun: node .niyamsutra/scripts/niyamsutra.mjs gate, then commit .niyamsutra/reports');
-    }
-    { const t = (await import('./guard.mjs')).protectedWrite(cmd); if (t) block(`${t} is a NiyamSutra control: an agent may read it but not change it. Ask the human.`); }
-    { // careful / freeze (guard.mjs): never-allowed commands are blocked, destructive ones ask the person first
-      const g = (await import('./guard.mjs')).decide(cmd);
-      if (g && g.level === 'deny') block('guard: ' + g.why);
-      if (g && g.level === 'ask') { process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'NiyamSutra guard (careful): ' + g.why + '. Confirm only if you meant it.' } })); }
-    }
+    const v = await judgeCommand(cmd);
+    if (v?.level === 'deny') { console.error('NiyamSutra: ' + v.why); process.exit(2); }
+    if (v?.level === 'ask') process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'NiyamSutra ' + v.why + '. Confirm only if you meant it.' } }));
     return;
   }
+  if (kind === 'agent') { await (await import('./adapters.mjs')).handle(a._[1]); return; }
   die('unknown hook ' + kind);
 }
