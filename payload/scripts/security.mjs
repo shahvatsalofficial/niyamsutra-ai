@@ -115,7 +115,7 @@ export async function run(a) {
   if (!Object.keys(risky).length) add('Risky code patterns', 'PASS', 'none of the heuristics matched');
   // 4b. CI workflows, Dockerfiles, lock files, history, threat model (1.8.0)
   ciAndDocker(tracked, add); supplyChain(tracked, add, a); await iac(tracked, add); threatModel(tracked, add);
-  if (a.history) history(add, Math.min(5000, Math.max(1, +a.history || 300)));
+  if (a.history !== false) history(add, Math.min(5000, Math.max(1, a.history === true || !a.history ? 300 : +a.history || 300)));
   // 5. the running site
   let site = null;
   if (a.url && a.url !== true) { try { site = await headers(String(a.url), a); for (const r of site.rows) add('Site: ' + r[0], r[1], r[2]); } catch (e) { add('Site', 'FAIL', 'could not check ' + a.url + ': ' + e.message.slice(0, 100)); } }

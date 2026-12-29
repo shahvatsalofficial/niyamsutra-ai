@@ -156,6 +156,10 @@ A change that skips tests, drops assertions, lowers limits or silences errors fa
 
 `eol` warns before your runtime, framework or base image stops getting security fixes.
 
+## My key leaked, what now
+
+`leak` shows where the key is, including old commits and your package, how far it went and where to rotate it.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

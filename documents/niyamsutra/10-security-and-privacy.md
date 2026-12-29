@@ -114,3 +114,11 @@ The gate checks added lines, and `security` checks the whole project, for statem
 ## End of life
 
 `eol --yes` reads runtime, framework, database and base-image versions from your manifests and Dockerfiles and compares them with [endoflife.date](https://endoflife.date). Only product names are sent. Ended versions FAIL, versions ending within 180 days WARN (`config.eol`: `warnDays`, `fail`, `maxAgeDays`), unknown products are NOT_COVERED, and missing or old data is NOT_RUN. The installed weekly workflow refreshes it.
+
+## My key leaked, what now
+
+1. Run `node .niyamsutra/scripts/niyamsutra.mjs leak`. It looks at the working tree, build folders, the npm package file list and the last 300 commits (`--depth`), and says how far each key went: local only, pushed, or published artefact.
+2. Rotate the key at the linked provider page first. Cleaning history comes after.
+3. To ask the provider whether the key still works, a person runs `leak --verify --yes` (GitHub, GitLab, Stripe, SendGrid and a few more; others are NOT_SUPPORTED).
+
+Reports are saved in `.niyamsutra/reports` and never hold more than the first 4 characters of a value.
