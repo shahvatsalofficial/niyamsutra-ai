@@ -146,6 +146,8 @@ Before an agent installs a package: malicious is refused, look-alike, brand new 
 
 ## Database and cloud rules
 
+If you have Trivy or Checkov installed, set `security.iacScanner` to `"trivy"` or `"checkov"` and its findings are added to the cloud row. It reads files only. If it cannot run, the row says NOT_RUN.
+
 Planted mistakes in migrations and infrastructure code are named with file, line and the safer form.
 
 ## Faking green

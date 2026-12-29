@@ -1368,6 +1368,8 @@ When an agent runs an install command, the hook looks at each named package firs
 
 ## Database and cloud rules
 
+If you have Trivy or Checkov installed, set `security.iacScanner` to `"trivy"` or `"checkov"` and its findings are added to the cloud row. It reads files only. If it cannot run, the row says NOT_RUN.
+
 The gate checks added lines, and `security` checks the whole project, for statements and settings that lose or expose data: drop and truncate, delete or update without WHERE, locking index builds, NOT NULL without a default, plain-text password columns, public database ports, TLS off, ORM drops; and in Terraform, CloudFormation, Bicep, ARM, Kubernetes, Helm and Compose: public storage, open admin ports, wildcard IAM, privileged pods, unencrypted stores. A project without such files shows NOT_APPLICABLE. Suppress one line with `niyamsutra-allow-risk: reason`. These are line patterns, not a parser: they miss some cases and can be wrong. `config.database.engines` overrides engine detection.
 
 Cloud files read: Terraform (`.tf`, `.tfvars`), CloudFormation, Bicep, ARM, Kubernetes, Helm templates, Compose and serverless files. Google Cloud encrypts disks and databases at rest by default, so it has no unencrypted-store rule.

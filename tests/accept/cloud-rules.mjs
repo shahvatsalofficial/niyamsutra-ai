@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ok, done, docs, planted, fixtureRepo, root } from './_lib.mjs';
+import { external } from '../../payload/scripts/rules/external.mjs';
 import { cloudScan, RULES } from '../../payload/scripts/rules/cloud.mjs';
 
 const CLOUD = {
@@ -93,5 +94,12 @@ try {
   ok(/FAIL\] 2B Cloud and infrastructure safety[^\n]*main\.tf:1 \[gcp\] primitive-role/.test(r.ns('gate', '--fast').stdout), 'cloud findings fail the gate');
   ok(/\| Cloud and infrastructure \| FAIL/.test(r.ns('security', '--fast').stdout), 'the security report lists it');
 } finally { r.remove(); }
+// an outside scanner is an adapter: merged when it runs, NOT_RUN when it does not
+const fake = (stdout) => () => ({ stdout });
+const t = external('trivy', '.', fake(JSON.stringify({ Results: [{ Target: 'main.tf', Misconfigurations: [{ ID: 'AVD-1', Severity: 'HIGH', Title: 'open', CauseMetadata: { StartLine: 3 } }] }] })));
+ok(t.findings[0]?.engine === 'trivy' && t.findings[0].line === 3 && t.findings[0].severity === 'high' && !t.notRun.length, 'trivy results are merged');
+const k = external('checkov', '.', fake(JSON.stringify([{ results: { failed_checks: [{ check_id: 'CKV_1', file_path: '/main.tf', file_line_range: [2, 4], check_name: 'x' }] } }])));
+ok(k.findings[0]?.file === 'main.tf' && k.findings[0].line === 2, 'checkov results are merged');
+ok(external('trivy', '.', fake('')).notRun.length === 1 && external('rm -rf', '.', fake('{}')).notRun.length === 1, 'a missing or unknown scanner is NOT_RUN');
 docs('Database and cloud rules', '10-security-and-privacy');
 done('cloud-rules');

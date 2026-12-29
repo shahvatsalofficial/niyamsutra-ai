@@ -63,6 +63,11 @@ async function iac(tracked, add) {
   const show = (name, r, extra = '') => add(name, !r.applicable ? 'INFO' : r.findings.some((f) => f.severity === 'high') ? 'FAIL' : r.findings.length || extra ? 'WARN' : 'PASS', !r.applicable ? 'NOT_APPLICABLE: no such files' : [r.findings.slice(0, 8).map(say).join('; '), r.findings.length > 8 ? `+${r.findings.length - 8} more` : '', extra].filter(Boolean).join('; ') || 'no finding');
   show('Database safety', dbScan(tracked, rd, config().database?.engines));
   const c = cloudScan(tracked, rd);
+  const name = config().security?.iacScanner;
+  if (name && c.applicable) {
+    const { external } = await import('./rules/external.mjs'), x = external(name, ROOT);
+    c.findings.push(...x.findings); c.notRun.push(...x.notRun);
+  }
   show('Cloud and infrastructure', c, c.notRun.length ? 'NOT_RUN: ' + c.notRun.slice(0, 3).join(', ') : '');
 }
 
