@@ -456,6 +456,8 @@ export async function judgeCommand(cmd) {
     { // careful / freeze (guard.mjs): never-allowed commands are blocked, destructive ones ask the person first
       const g = (await import('./guard.mjs')).decide(cmd);
       if (g && g.level === 'deny') return block('guard: ' + g.why);
+      const vet = await (await import('./vet.mjs')).vetCommand(cmd);
+      if (vet) return vet;
       if (g && g.level === 'ask') return { level: 'ask', why: 'guard (careful): ' + g.why };
     }
   return null;

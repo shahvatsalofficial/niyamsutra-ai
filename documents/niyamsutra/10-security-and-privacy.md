@@ -102,3 +102,7 @@ The checksum proves the file is the one the release lists. It does not prove who
 ## Agent config scanner
 
 Config for AI agents can run commands as soon as a folder is opened. `agent-scan <folder or git url>` reads it without running anything and flags downloads, pipe-to-shell, hidden characters, "ignore previous instructions" text, auto-approve settings, auto-run tasks, MCP servers without a fixed version and secrets in their settings. After a person runs `agent-scan --baseline`, a new or changed hook, MCP server or task fails the gate until it is recorded again. It matches patterns: a clean result is not proof that a repository is safe.
+
+## Install guard
+
+When an agent runs an install command, the hook looks at each named package first: malicious ones are refused; a look-alike of a popular name, a version younger than the cooldown, a new install script, lost provenance, a URL or anything that could not be checked asks a person. Installing from a lock file (`npm ci`) is not questioned. Registry checks cover npm and PyPI and happen only with `vet --yes` or `"installGuard": { "online": true, "cooldownDays": 7, "allow": [] }`; offline, every new package asks. Tools that cannot ask (Codex, Gemini CLI, Copilot) refuse instead. `vet --defaults --write` sets a release cooldown and `ignore-scripts` in `.npmrc`.

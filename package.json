@@ -43,7 +43,8 @@
     "accept:agent-hooks": "node tests/accept/agent-hooks.mjs",
     "accept:ecosystems": "node tests/accept/ecosystems.mjs",
     "accept:intel": "node tests/accept/intel.mjs",
-    "accept:agent-scan": "node tests/accept/agent-scan.mjs"
+    "accept:agent-scan": "node tests/accept/agent-scan.mjs",
+    "accept:install-guard": "node tests/accept/install-guard.mjs"
   },
   "keywords": [
     "agentic-sdlc",
