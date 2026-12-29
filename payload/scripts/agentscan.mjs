@@ -64,8 +64,9 @@ export function scan(root) {
   const findings = [], files = walk(root);
   for (const file of files) {
     const full = path.join(root, file);
-    if (fs.statSync(full).size > 2 * 1024 * 1024) { findings.push({ file, line: 1, type: 'too-large', what: 'too large to read: check it by hand' }); continue; }
-    const text = fs.readFileSync(full, 'utf8').replace(/^\uFEFF/, '');
+    const buf = fs.readFileSync(full);
+    if (buf.length > 2 * 1024 * 1024) { findings.push({ file, line: 1, type: 'too-large', what: 'too large to read: check it by hand' }); continue; }
+    const text = buf.toString('utf8').replace(/^\uFEFF/, '');
     for (const [type, re, only] of CHECKS) {
       if (only === 'config' && !isConfig(file)) continue;
       const m = re.exec(text);

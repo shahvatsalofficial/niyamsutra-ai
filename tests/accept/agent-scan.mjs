@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ok, done, docs, planted, root, fixtureRepo } from './_lib.mjs';
+import { ok, done, docs, planted, fixtureRepo } from './_lib.mjs';
 import { scan } from '../../payload/scripts/agentscan.mjs';
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-scan-'));

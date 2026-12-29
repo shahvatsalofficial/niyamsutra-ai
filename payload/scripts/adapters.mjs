@@ -89,12 +89,11 @@ export function writeHooks(root, tools, note = () => {}) {
   const done = [];
   for (const t of Object.values(ADAPTERS).filter((x) => x.install.some((i) => tools.includes(i)))) {
     const file = path.join(root, t.file);
-    let have = {};
-    if (fs.existsSync(file)) {
-      try { have = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { note(t.file + ' is not plain JSON: left untouched. Add the NiyamSutra hook by hand: ' + JSON.stringify(t.config())); continue; }
-    }
+    let have = {}, before = null;
+    try { before = fs.readFileSync(file, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+    if (before !== null) { try { have = JSON.parse(before); } catch { note(t.file + ' is not plain JSON: left untouched. Add the NiyamSutra hook by hand: ' + JSON.stringify(t.config())); continue; } }
     const next = JSON.stringify(merge(have, t.config()), null, 2) + '\n';
-    if (fs.existsSync(file) && JSON.stringify(have) === JSON.stringify(JSON.parse(next))) continue;
+    if (before !== null && JSON.stringify(have) === JSON.stringify(JSON.parse(next))) continue;
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, next);
     done.push(t.file);

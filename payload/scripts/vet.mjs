@@ -71,7 +71,7 @@ export async function vetPackage(p, { get, now = Date.now(), cooldownDays = 7, a
   if (!get) why.push('registry not checked (offline)');
   else try {
     if (p.eco === 'npm') {
-      const d = await get(`https://registry.npmjs.org/${p.name.replace('/', '%2F')}`);
+      const d = await get(`https://registry.npmjs.org/${p.name.replace(/\//g, '%2F')}`);
       const version = d.versions?.[p.version] ? p.version : d['dist-tags']?.[p.version || 'latest'];
       const v = d.versions?.[version];
       if (!v) throw new Error('version not found');
@@ -125,7 +125,9 @@ export async function vetCommand(command) {
 
 export async function run(a) {
   if (a.defaults) {
-    const f = path.join(ROOT, '.npmrc'), have = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
+    const f = path.join(ROOT, '.npmrc');
+    let have = '';
+    try { have = fs.readFileSync(f, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     const add = [['ignore-scripts', 'true'], ['min-release-age', '7']].filter(([k]) => !new RegExp(`^\\s*${k}\\s*=`, 'm').test(have)).map((x) => x.join('='));
     if (!add.length) return console.log('.npmrc already has both settings');
     if (!a.write) return console.log('would add to .npmrc (run with --write): ' + add.join(', '));
