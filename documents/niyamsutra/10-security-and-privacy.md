@@ -98,3 +98,7 @@ The checksum proves the file is the one the release lists. It does not prove who
 ## Breach radar
 
 `node .niyamsutra/scripts/niyamsutra.mjs intel --yes` checks the exact locked versions against OSV.dev (including `MAL-` malicious package records), flags CISA Known Exploited Vulnerabilities, ranks by FIRST EPSS and names the fixed version. Only package names, versions and CVE ids leave the machine, each call with a receipt. `intel check <package>@<version> --yes` answers for one package. The gate reads the saved snapshot and never uses the network: a malicious or exploited package fails it; missing or old data is NOT_RUN. The installed weekly workflow opens or updates one issue.
+
+## Agent config scanner
+
+Config for AI agents can run commands as soon as a folder is opened. `agent-scan <folder or git url>` reads it without running anything and flags downloads, pipe-to-shell, hidden characters, "ignore previous instructions" text, auto-approve settings, auto-run tasks, MCP servers without a fixed version and secrets in their settings. After a person runs `agent-scan --baseline`, a new or changed hook, MCP server or task fails the gate until it is recorded again. It matches patterns: a clean result is not proof that a repository is safe.

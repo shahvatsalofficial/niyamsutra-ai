@@ -43,7 +43,7 @@ export function checkEditPath(p, st = freezeState()) {
 }
 
 // ---- controls an agent may read but never change (one list for the edit hook and the shell hook) ----
-const PROTECTED = /(^|\/)(\.niyamsutra\/(niyamsutra\.config\.json|data|scripts|budget\.json|\.kit-manifest\.json)|\.git\/niyamsutra|\.githooks|\.claude\/settings(\.local)?\.json|\.cursor\/hooks(\.json)?|\.codex\/(config\.toml|hooks(\.json)?)|\.gemini\/settings\.json|\.agents\/hooks\.json|\.github\/hooks|\.github\/codeowners)(\/|$)/;
+const PROTECTED = /(^|\/)(\.niyamsutra\/(niyamsutra\.config\.json|data|scripts|budget\.json|agent-baseline\.json|\.kit-manifest\.json)|\.git\/niyamsutra|\.githooks|\.claude\/settings(\.local)?\.json|\.cursor\/hooks(\.json)?|\.codex\/(config\.toml|hooks(\.json)?)|\.gemini\/settings\.json|\.agents\/hooks\.json|\.github\/hooks|\.github\/codeowners)(\/|$)/;
 export const isProtected = (p) => PROTECTED.test(path.posix.normalize(String(p).replace(/\\/g, '/')).toLowerCase());
 
 // ---- a small shell lexer: segments of words, with quotes removed ----

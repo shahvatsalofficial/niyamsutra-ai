@@ -297,6 +297,10 @@ export async function run(a) {
     const intel = await import('./intel.mjs'), comps = intel.locked();
     if (comps.length) { const r = intel.judge(comps); add('intel', '2B', 'No malicious or exploited dependency', r.status === 'FAIL' ? 'fail' : r.status === 'WARN' ? 'warn' : r.status === 'PASS' ? 'pass' : 'skip', r.status === 'NOT_RUN' ? 'NOT_RUN: ' + r.why : r.findings.slice(0, 3).map((f) => f.package + ' ' + f.id).join('; ') || r.why); }
   }
+  { // hooks, MCP servers and tasks run on someone's machine: new or changed ones need a person
+    const changed = (await import('./agentscan.mjs')).changedSinceBaseline(ROOT);
+    add('agent-config', '1A', 'No unreviewed agent hook or MCP server', changed === null ? 'skip' : changed.length ? 'fail' : 'pass', changed === null ? 'no baseline: a person runs `agent-scan --baseline` to record the accepted hooks and MCP servers' : changed.length ? `new or changed in ${changed.join(', ')}: a person reviews it (agent-scan), then: agent-scan --baseline` : 'as recorded');
+  }
   add('unsafe-code', '2A', 'No new unsafe code', risks.size ? 'fail' : excused.size ? 'warn' : 'pass', [...risks].join('; ') || [...excused].join('; ') || 'no high-severity pattern in added lines');
 
   // 2A tests ship with implementation (added/modified tests count; deleting tests does not)

@@ -136,6 +136,10 @@ Lock files of all major ecosystems, CycloneDX and SPDX bills of materials, and a
 
 `intel` tells you if a package you lock is vulnerable, actively exploited or malicious, and which version fixes it.
 
+## Agent config scanner
+
+`agent-scan` checks a repository for poisoned hooks, MCP servers and rules before you open it, and runs nothing from it.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).
