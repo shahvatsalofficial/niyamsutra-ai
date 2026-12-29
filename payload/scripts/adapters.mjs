@@ -100,3 +100,27 @@ export function writeHooks(root, tools, note = () => {}) {
   }
   return done;
 }
+
+// prune: take only our entries out of the hook files of tools that are no longer selected
+const ours = (x) => JSON.stringify(x).includes('niyamsutra.mjs hook agent');
+const strip = (v) => {
+  if (Array.isArray(v)) return v.filter((x) => !ours(x));
+  if (!v || typeof v !== 'object') return v;
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, strip(x)]).filter(([k, x]) => !(ours(v[k]) && x && typeof x === 'object' && !Object.keys(x).length)));
+};
+export function removeHooks(root, tools) {
+  const removed = [];
+  for (const t of Object.values(ADAPTERS).filter((x) => !x.install.some((i) => tools.includes(i)))) {
+    const file = path.join(root, t.file);
+    let have;
+    try { have = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { continue; } // missing, or the user's own format: left alone
+    if (!ours(have)) continue;
+    const left = strip(have);
+    if (Object.keys(left).every((k) => k === 'version')) {
+      fs.rmSync(file);
+      for (let d = path.dirname(file); d !== path.resolve(root); d = path.dirname(d)) { try { fs.rmdirSync(d); } catch { break; } }
+    } else fs.writeFileSync(file, JSON.stringify(left, null, 2) + '\n');
+    removed.push(t.file);
+  }
+  return removed;
+}

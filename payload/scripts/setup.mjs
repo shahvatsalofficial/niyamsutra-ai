@@ -6,9 +6,9 @@
 //         [--ci=repo|central|none] [--declare=branchProtection,secretScanning,...] [--deny=...] [--tools=cursor,claude,...] [--docs=md|md+html] [--docs-dir=docs] [--prune]
 import readline from 'node:readline/promises';
 import path from 'node:path';
-import { ASD, config, writeJson, die, humanOnly } from './lib.mjs';
+import { ASD, ROOT, config, writeJson, die, humanOnly } from './lib.mjs';
 import { ALL, toolIds, generate, prune, detectTools, TOOL_LABEL } from './gen.mjs';
-import { writeHooks } from './adapters.mjs';
+import { writeHooks, removeHooks } from './adapters.mjs';
 import { PLATFORMS, FACTS, probe } from './platform.mjs';
 
 const CFG = () => path.join(ASD, 'niyamsutra.config.json');
@@ -72,7 +72,7 @@ export async function run(a) {
 
   const gen = generate(cfg);
   let removed = [];
-  if (a.prune) removed = prune(cfg);
+  if (a.prune) removed = [...prune(cfg), ...removeHooks(ROOT, cfg.tools || [])];
   if (removed.skipped?.length) console.log(`Kept ${removed.skipped.length} file(s) you edited (not deleted): ${removed.skipped.slice(0, 5).join(', ')}`);
   const p2 = probe({ noCli: true });
   console.log(`NiyamSutra setup saved. platform: ${p2.kindLabel} / ${p2.planLabel}; CI: ${cfg.platform.ciLocation || 'not set'}; tools: ${(cfg.tools || []).join(', ')}; documents: ${cfg.docs.format || 'md'}${cfg.docs.dir ? ' in ' + cfg.docs.dir : ''}.
