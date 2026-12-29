@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+for (const k of ['CODEX_SANDBOX', 'CODEX_THREAD_ID', 'OPENCODE', 'CLINE_ACTIVE', 'AI_AGENT']) delete process.env[k];
 process.env.NIYAMSUTRA_HUMAN = '1'; // the tests play the person; pipes are not a terminal
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

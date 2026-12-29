@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 // Tests decide for themselves when they run as an AI agent; the shell that started them must not.
 const REAL_TEST = "import assert from 'node:assert';\nassert.equal(typeof assert, 'function');\n";
 for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT']) delete process.env[k];
+for (const k of ['CODEX_SANDBOX', 'CODEX_THREAD_ID', 'OPENCODE', 'CLINE_ACTIVE', 'AI_AGENT']) delete process.env[k];
 process.env.NIYAMSUTRA_HUMAN = '1'; // the tests play the person; pipes are not a terminal
 for (const k of Object.keys(process.env)) if (/^(CI$|GITHUB_|RUNNER_)/.test(k)) delete process.env[k]; // a CI runner's own variables must not reach the test repositories
 
