@@ -57,6 +57,15 @@ async function headers(url, a) {
   return { status: r.status, rows };
 }
 
+async function iac(tracked, add) {
+  const { dbScan } = await import('./rules/db.mjs'), { cloudScan } = await import('./rules/cloud.mjs'), { say } = await import('./rules/pack.mjs');
+  const rd = (f) => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { return ''; } };
+  const show = (name, r, extra = '') => add(name, !r.applicable ? 'INFO' : r.findings.some((f) => f.severity === 'high') ? 'FAIL' : r.findings.length || extra ? 'WARN' : 'PASS', !r.applicable ? 'NOT_APPLICABLE: no such files' : [r.findings.slice(0, 8).map(say).join('; '), r.findings.length > 8 ? `+${r.findings.length - 8} more` : '', extra].filter(Boolean).join('; ') || 'no finding');
+  show('Database safety', dbScan(tracked, rd, config().database?.engines));
+  const c = cloudScan(tracked, rd);
+  show('Cloud and infrastructure', c, c.notRun.length ? 'NOT_RUN: ' + c.notRun.slice(0, 3).join(', ') : '');
+}
+
 export async function run(a) {
   const cfg = config();
   const rows = []; // [area, result, detail]
@@ -105,7 +114,7 @@ export async function run(a) {
   for (const [name, hits] of Object.entries(risky)) add('Pattern: ' + name, 'WARN', `${hits.length} place(s), for example ${hits.slice(0, 4).join(', ')} (heuristic: look, do not assume)`);
   if (!Object.keys(risky).length) add('Risky code patterns', 'PASS', 'none of the heuristics matched');
   // 4b. CI workflows, Dockerfiles, lock files, history, threat model (1.8.0)
-  ciAndDocker(tracked, add); supplyChain(tracked, add, a); threatModel(tracked, add);
+  ciAndDocker(tracked, add); supplyChain(tracked, add, a); await iac(tracked, add); threatModel(tracked, add);
   if (a.history) history(add, Math.min(5000, Math.max(1, +a.history || 300)));
   // 5. the running site
   let site = null;

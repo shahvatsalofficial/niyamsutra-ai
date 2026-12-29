@@ -285,6 +285,19 @@ export async function run(a) {
   for (const f of files) if (ENV_FILE.test(f.file) && !ENV_OK.test(f.file)) hits.add(`${f.file} environment file must not be committed (use .env.example)`);
   add('secrets', '2B', 'Secret & credential scan', hits.size ? 'fail' : allowed.length ? 'warn' : 'pass', [...hits].join('; ') || (allowed.length ? `allowed with reason: ${[...new Set(allowed)].join('; ')}` : 'no secrets in added lines'));
 
+  { // database and cloud rules, judged on added lines only; old code is the security report's job
+    const added = new Set(scanLines.map((l) => l.file + ':' + l.line));
+    const changed = [...new Set(scanLines.map((l) => l.file))].filter((f) => !KIT.has(f));
+    const tracked = (git(['ls-files']) || '').split('\n').filter(Boolean), rd = (f) => read(path.join(ROOT, f));
+    const { dbScan } = await import('./rules/db.mjs'), { cloudScan } = await import('./rules/cloud.mjs'), { say } = await import('./rules/pack.mjs');
+    const report = (id, name, applicable, found, extra = '') => {
+      const mine = found.filter((f) => added.has(f.file + ':' + f.line));
+      add(id, '2B', name, !applicable ? 'skip' : mine.some((f) => f.severity === 'high') ? 'fail' : mine.length || extra ? 'warn' : 'pass', !applicable ? 'NOT_APPLICABLE: no such files in this project' : [mine.slice(0, 5).map(say).join('; '), extra].filter(Boolean).join('; ') || 'no finding in the added lines');
+    };
+    const db = dbScan(tracked, rd, cfg.database?.engines), cloud = cloudScan(tracked, rd);
+    report('database', 'Database safety', db.applicable, db.findings.filter((f) => changed.includes(f.file)));
+    report('cloud', 'Cloud and infrastructure safety', cloud.applicable, cloud.findings.filter((f) => changed.includes(f.file)), cloud.notRun.length ? 'NOT_RUN: ' + cloud.notRun.slice(0, 3).join(', ') : '');
+  }
   // 2A new unsafe lines: high severity fails; old code is left to the security report
   const risks = new Set(), excused = new Set(), testPath = new RegExp(cfg.tests?.testPattern || TEST_RE, 'i');
   for (const l of scanLines) {

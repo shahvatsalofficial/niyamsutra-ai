@@ -106,3 +106,7 @@ Config for AI agents can run commands as soon as a folder is opened. `agent-scan
 ## Install guard
 
 When an agent runs an install command, the hook looks at each named package first: malicious ones are refused; a look-alike of a popular name, a version younger than the cooldown, a new install script, lost provenance, a URL or anything that could not be checked asks a person. Installing from a lock file (`npm ci`) is not questioned. Registry checks cover npm and PyPI and happen only with `vet --yes` or `"installGuard": { "online": true, "cooldownDays": 7, "allow": [] }`; offline, every new package asks. Tools that cannot ask (Codex, Gemini CLI, Copilot) refuse instead. `vet --defaults --write` sets a release cooldown and `ignore-scripts` in `.npmrc`.
+
+## Database and cloud rules
+
+The gate checks added lines, and `security` checks the whole project, for statements and settings that lose or expose data: drop and truncate, delete or update without WHERE, locking index builds, NOT NULL without a default, plain-text password columns, public database ports, TLS off, ORM drops; and in Terraform, CloudFormation, Bicep, ARM, Kubernetes, Helm and Compose: public storage, open admin ports, wildcard IAM, privileged pods, unencrypted stores. A project without such files shows NOT_APPLICABLE. Suppress one line with `niyamsutra-allow-risk: reason`. These are line patterns, not a parser: they miss some cases and can be wrong. `config.database.engines` overrides engine detection.

@@ -44,7 +44,8 @@
     "accept:ecosystems": "node tests/accept/ecosystems.mjs",
     "accept:intel": "node tests/accept/intel.mjs",
     "accept:agent-scan": "node tests/accept/agent-scan.mjs",
-    "accept:install-guard": "node tests/accept/install-guard.mjs"
+    "accept:install-guard": "node tests/accept/install-guard.mjs",
+    "accept:rule-packs": "node tests/accept/rule-packs.mjs"
   },
   "keywords": [
     "agentic-sdlc",

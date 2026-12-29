@@ -144,6 +144,10 @@ Lock files of all major ecosystems, CycloneDX and SPDX bills of materials, and a
 
 Before an agent installs a package: malicious is refused, look-alike, brand new or unchecked asks you.
 
+## Database and cloud rules
+
+Planted mistakes in migrations and infrastructure code are named with file, line and the safer form.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).
