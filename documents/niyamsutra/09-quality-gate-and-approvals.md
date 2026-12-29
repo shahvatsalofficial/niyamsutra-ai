@@ -147,3 +147,15 @@ A gate check without a command says NOT_RUN, never PASS. `scanners` reads the pr
 | Java | Maven or Gradle; checkstyle, spotbugs, dependency-check in pom.xml |
 | .NET | build, test, format check, vulnerable packages |
 | Any | semgrep rules in the repository |
+
+## Safe fixes
+
+`fix` shows what it would change and writes nothing. `fix --apply [id]` writes on a clean tree and prints how to undo each fix. It never edits application code.
+
+| Id | Fix |
+|---|---|
+| secret-files | stop tracking `.env` and key files, add them to `.gitignore` (rotate what was in them) |
+| workflow-permissions | add a read-only token to workflows without a permissions block |
+| lockfile-install | `npm install` becomes `npm ci` when there is a lock file |
+| pin-actions | pin actions to commit ids (`--yes`: asks GitHub) |
+| leaked-key | never automatic: rotate first (see `leak`) |

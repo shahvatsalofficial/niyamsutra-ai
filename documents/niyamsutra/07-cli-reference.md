@@ -50,6 +50,7 @@ NiyamSutra - Agentic SDLC kit
   leak [--depth N] [--verify --yes]   a key got out: where it is, how far it went, how to rotate it
   verify [--release <file>]           do the installed kit files still match the install or the release
   scanners [--write --yes]            propose gate commands from the project's own files; --write is person only
+  fix [--apply [id]] [--yes]          mechanical fixes with a preview; --yes lets it look up action commits
   eol [--yes]                         runtimes, frameworks and base images at or near end of life; --yes refreshes the data
   secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version

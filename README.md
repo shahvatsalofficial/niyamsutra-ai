@@ -172,6 +172,10 @@ A change that skips tests, drops assertions, lowers limits or silences errors fa
 
 `scanners` proposes build, test, lint and scan commands from your own files; checks without one say NOT_RUN.
 
+## Safe fixes
+
+`fix` previews mechanical fixes (tracked secret files, workflow permissions, pinned actions, `npm ci`) and applies them when you ask.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

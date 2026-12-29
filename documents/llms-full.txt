@@ -623,6 +623,18 @@ A gate check without a command says NOT_RUN, never PASS. `scanners` reads the pr
 | .NET | build, test, format check, vulnerable packages |
 | Any | semgrep rules in the repository |
 
+## Safe fixes
+
+`fix` shows what it would change and writes nothing. `fix --apply [id]` writes on a clean tree and prints how to undo each fix. It never edits application code.
+
+| Id | Fix |
+|---|---|
+| secret-files | stop tracking `.env` and key files, add them to `.gitignore` (rotate what was in them) |
+| workflow-permissions | add a read-only token to workflows without a permissions block |
+| lockfile-install | `npm install` becomes `npm ci` when there is a lock file |
+| pin-actions | pin actions to commit ids (`--yes`: asks GitHub) |
+| leaked-key | never automatic: rotate first (see `leak`) |
+
 ---
 
 # Configuration
@@ -1207,6 +1219,7 @@ NiyamSutra - Agentic SDLC kit
   leak [--depth N] [--verify --yes]   a key got out: where it is, how far it went, how to rotate it
   verify [--release <file>]           do the installed kit files still match the install or the release
   scanners [--write --yes]            propose gate commands from the project's own files; --write is person only
+  fix [--apply [id]] [--yes]          mechanical fixes with a preview; --yes lets it look up action commits
   eol [--yes]                         runtimes, frameworks and base images at or near end of life; --yes refreshes the data
   secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
