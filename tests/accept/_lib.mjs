@@ -33,6 +33,7 @@ export function done(name) {
 
 // like the self-tests: a throwaway fixture is driven as a person would; a test that needs an agent shell sets CLAUDECODE itself
 for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT']) delete process.env[k];
+process.env.NIYAMSUTRA_HUMAN = '1'; // the tests play the person; pipes are not a terminal
 
 // a fresh project with the kit installed, committed on main; returns helpers
 // a CI runner's own event must not change what the fixture's gate looks at

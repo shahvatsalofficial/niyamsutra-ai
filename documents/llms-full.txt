@@ -635,6 +635,12 @@ A gate check without a command says NOT_RUN, never PASS. `scanners` reads the pr
 | pin-actions | pin actions to commit ids (`--yes`: asks GitHub) |
 | leaked-key | never automatic: rotate first (see `leak`) |
 
+## Who counts as an agent
+
+Approvals are refused when an agent marker is set (`CLAUDECODE`, `CODEX_SANDBOX`, `CURSOR_AGENT` and others; add your own in `hitl.agentEnv`), when a parent process is an agent CLI, or when the shell is not interactive. A person scripting without a terminal can set `NIYAMSUTRA_HUMAN=1`; it never lifts a marker. In Git Bash on Windows, use `winpty` if your terminal is reported as not interactive.
+
+The "Agent Hooks" open contract was looked at (December 2026): it is pre-1.0 and several projects share the name, so it is not supported yet.
+
 ---
 
 # Configuration

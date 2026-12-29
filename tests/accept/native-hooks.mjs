@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ok, done, docs, planted, root, fixtureRepo } from './_lib.mjs';
+import { agentReason } from '../../payload/scripts/lib.mjs';
+import { judgeCommand } from '../../payload/scripts/gate.mjs';
 import { ADAPTERS } from '../../payload/scripts/adapters.mjs';
 import { fixtures, hookTable } from '../../tools/hook-support.mjs';
 
@@ -34,5 +36,12 @@ try {
   ok(h.length === 2 && h[0].command === 'my-own-hook', 'the user hook is kept and ours is added once: ' + JSON.stringify(h));
 } finally { r.remove(); }
 ok(fs.readFileSync(path.join(root, 'documents/niyamsutra/11-ai-tools.md'), 'utf8').replace(/\r/g, '').includes(await hookTable()), 'the support table is the one generated from adapter results (run the site builder)');
+// who counts as an agent
+const who = (o) => agentReason({ env: {}, tty: true, names: () => ['bash'], extra: [], ...o });
+ok(who({}) === '' && who({ env: { CODEX_SANDBOX: '1' } }) && who({ env: { MY_BOT: '1' }, extra: ['MY_BOT'] }), 'markers and configured markers mean agent');
+ok(who({ tty: false }) && who({ tty: false, env: { NIYAMSUTRA_HUMAN: '1' } }) === '', 'an unknown non-interactive shell is an agent unless a person says otherwise');
+ok(who({ tty: false, env: { NIYAMSUTRA_HUMAN: '1', CLAUDECODE: '1' } }), 'the override never lifts a real agent marker');
+ok(who({ names: () => ['pwsh.exe', 'codex.exe'] }) && !who({ names: () => ['claude.exe', 'Cursor.exe'] }), 'an agent parent process counts; a desktop app does not');
+ok((await judgeCommand('NIYAMSUTRA_HUMAN=1 node .niyamsutra/scripts/niyamsutra.mjs baseline'))?.level === 'deny', 'an agent cannot set the override');
 docs('Blocking hooks', '11-ai-tools');
 done('native-hooks');

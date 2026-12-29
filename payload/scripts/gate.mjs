@@ -462,6 +462,7 @@ export async function judgeCommand(cmd) {
     if ((await import('./guard.mjs')).maskedSegments(cmd).some((t) => HUMAN_ONLY.test(t))) return block('this command records a HUMAN decision (approve / reject / defer / maturity mark). Ask the human to run it; an agent must not.');
     if (/niyamsutra/.test(cmd) && /\$[A-Za-z_{(]|`/.test(s)) return block('shell variables / substitution inside a niyamsutra command are not allowed (they hide which command runs).');
     if (/\bnode\b[^|;&]*(\s-e\b|\s-p\b|--eval|--print|--input-type)/.test(s) && /\.niyamsutra|niyamsutra/.test(cmd)) return block('do not run niyamsutra modules through node -e: use the niyamsutra commands.');
+    if (/(\$env:|\b)NIYAMSUTRA_HUMAN\s*=|Env:\\?NIYAMSUTRA_HUMAN/i.test(s)) return block('NIYAMSUTRA_HUMAN is for a person at their own terminal. An agent may not set it.');
     if (isGit && /--no-v\w*/.test(s)) return block('--no-verify (also abbreviated) is not allowed. Fix the cause, do not bypass hooks.');
     if (isGit && /\bcommit\b/.test(s) && s.split(/\s+/).some((x) => /^-[a-zA-Z]*n[a-zA-Z]*$/.test(x))) return block('git commit -n skips the hooks. Not allowed.');
     if (/\bHUSKY=0\b|\bHUSKY_SKIP_HOOKS\b/.test(cmd)) return block('disabling hooks via environment is not allowed.');

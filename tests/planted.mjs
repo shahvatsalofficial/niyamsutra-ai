@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 for (const k of Object.keys(process.env)) if (/^(CI$|GITHUB_|RUNNER_|CLAUDECODE|CLAUDE_CODE_ENTRYPOINT|NIYAMSUTRA_|CURSOR_AGENT|GEMINI_CLI|KIRO_AGENT|CODEX_AGENT)/.test(k)) delete process.env[k];
+process.env.NIYAMSUTRA_HUMAN = '1'; // the tests play the person; pipes are not a terminal
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOC = path.join(KIT, 'documents/niyamsutra/14-testing-and-proof.md');
 const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra-planted-')));
