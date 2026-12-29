@@ -27,4 +27,4 @@ try {
   ok(!/\| Workflow[^|]*\| (WARN|FAIL)/.test(out), 'fresh install: zero workflow warnings');
 } finally { r.remove(); }
 docs('CI templates', '13-ci-cd-and-releases');
-done('ci-pins');
+done('ci-hardening');

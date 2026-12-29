@@ -21,4 +21,4 @@ ok(install('codex').status === 0, 'init --tools=codex works');
 const bad = install('cursr');
 ok(bad.status === 1 && /did you mean cursor\?/.test(bad.stderr), 'a wrong name exits 1 and suggests the closest');
 docs('Supported tools', '02-quick-start');
-done('tool-ids');
+done('codex-tool');

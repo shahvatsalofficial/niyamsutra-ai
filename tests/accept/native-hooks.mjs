@@ -35,4 +35,4 @@ try {
 } finally { r.remove(); }
 ok(fs.readFileSync(path.join(root, 'documents/niyamsutra/11-ai-tools.md'), 'utf8').replace(/\r/g, '').includes(await hookTable()), 'the support table is the one generated from adapter results (run the site builder)');
 docs('Blocking hooks', '11-ai-tools');
-done('agent-hooks');
+done('native-hooks');

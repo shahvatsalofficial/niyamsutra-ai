@@ -53,4 +53,4 @@ try {
   ok(/intel/.test(r.ns('egress', 'list').stdout), 'each call leaves an egress receipt');
 } finally { r.remove(); fs.rmSync(trap, { recursive: true, force: true }); }
 docs('Breach radar', '10-security-and-privacy');
-done('intel');
+done('breach-intel');

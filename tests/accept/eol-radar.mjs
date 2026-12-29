@@ -26,4 +26,4 @@ try {
   ok(!/eol/.test(r.ns('egress', 'list').stdout.replace('nothing has left', '')), 'nothing was sent');
 } finally { r.remove(); }
 docs('End of life', '10-security-and-privacy');
-done('eol');
+done('eol-radar');

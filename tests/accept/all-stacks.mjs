@@ -59,4 +59,4 @@ try {
   ok(fs.existsSync(path.join(r.dir, '.niyamsutra/reports/sbom.cdx.json')) && fs.existsSync(path.join(r.dir, '.niyamsutra/reports/sbom.spdx.json')), 'both bills of materials are written');
 } finally { r.remove(); }
 docs('Dependency coverage', '10-security-and-privacy');
-done('ecosystems');
+done('all-stacks');

@@ -29,6 +29,9 @@ const cell = (s) => String(s).replace(/\|/g, '/').replace(/</g, '&lt;').replace(
 async function generateChapters() {
   const { hookTable } = await import('./hook-support.mjs');
   const hooks = await hookTable();
+  const { RULES: cloudRules } = await import('../payload/scripts/rules/cloud.mjs');
+  const sec = path.join(MD, '10-security-and-privacy.md');
+  wr(sec, rd(sec).replace(/\r\n/g, '\n').replace(/(<!-- cloud-rules:start -->\n)[\s\S]*?(<!-- cloud-rules:end -->)/, (_, a, b) => a + ['| Rule | Cloud or tool | Safer form |', '|---|---|---|', ...cloudRules.map((r) => `| ${r.id} | ${r.engine} | ${cell(r.fix)} |`)].join('\n') + '\n' + b));
   const help = spawnSync(process.execPath, [path.join(KIT, 'payload/scripts/niyamsutra.mjs'), 'help'], { encoding: 'utf8' }).stdout.replace(/\r\n/g, '\n');
   wr(path.join(MD, '07-cli-reference.md'), `# Command reference
 

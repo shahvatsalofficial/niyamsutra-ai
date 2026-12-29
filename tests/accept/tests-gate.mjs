@@ -34,4 +34,4 @@ try {
   ok(!/FAIL[^\n]*Tests ship/.test(gate()), 'a known tool config needs no test');
 } finally { r.remove(); }
 docs('What counts as a test', '09-quality-gate-and-approvals');
-done('real-tests');
+done('tests-gate');

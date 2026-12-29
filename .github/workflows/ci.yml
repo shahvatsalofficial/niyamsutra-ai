@@ -86,7 +86,7 @@ jobs:
         env:
           NIYAMSUTRA_VISUAL: '1'
         run: |
-          mkdir -p shots && NIYAMSUTRA_SHOTS="$PWD/shots" node tests/accept/report-html.mjs
+          mkdir -p shots && NIYAMSUTRA_SHOTS="$PWD/shots" node tests/accept/report-mobile.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "report-screenshots-${{ matrix.os }}", path: shots/ }

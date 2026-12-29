@@ -34,4 +34,4 @@ try {
   ok(/ignore-scripts=true/.test(x2.stdout) && /min-release-age=7/.test(x2.stdout), 'safe defaults are written on request');
 } finally { r.remove(); }
 docs('Install guard', '10-security-and-privacy');
-done('install-guard');
+done('install-shield');

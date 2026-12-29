@@ -59,4 +59,4 @@ if (!pw) {
   } finally { await browser.close(); fs.rmSync(dir, { recursive: true, force: true }); }
 }
 docs('HTML reports', '09-quality-gate-and-approvals');
-done('report-html');
+done('report-mobile');

@@ -11,13 +11,13 @@ const K8S = 'https://kubernetes.io/docs/concepts/security/pod-security-standards
 const r = (id, engine, severity, files, re, fix, link, when) => ({ id, engine, severity, files, re, fix, link, when });
 const around = (lines, line, n) => lines.slice(Math.max(0, line - 1 - n), line + n).join('\n');
 // 0.0.0.0/0 that reaches an admin or database port, in an inbound rule
-const ADMIN = /\b(from_port|FromPort|to_port|ToPort|port|ports|destinationPortRange|DestinationPortRange)\b["']?\s*[:=]\s*\[?\s*["']?(22|3389|3306|5432|1433|27017|6379|9200|0|-1|\*)["']?(?![\d])/;
+const ADMIN = /\b(from_port|FromPort|to_port|ToPort|port|ports|destination_?[Pp]ort_?[Rr]ange|DestinationPortRange)\b["']?\s*[:=]\s*\[?\s*["']?(22|3389|3306|5432|1433|27017|6379|9200|0|-1|\*)["']?(?![\d])/;
 
 export const RULES = [
   r('public-bucket', 'aws', 'high', ANY, /\bacl\b\s*[:=]\s*["']public-read(-write)?["']|AccessControl["']?\s*:\s*["']?PublicRead|block_public_(acls|policy)\s*=\s*false|BlockPublic(Acls|Policy)["']?\s*:\s*["']?false/i, 'keep the bucket private and block public access', AWS),
   r('public-blob', 'azure', 'high', ANY, /allow(_nested_items_to_be_public|BlobPublicAccess|_blob_public_access)["']?\s*[:=]\s*["']?true|publicAccess["']?\s*:\s*["'](Blob|Container)["']/, 'turn public blob access off', AZ),
   r('public-storage', 'gcp', 'high', ANY, /["']?\b(member|members)["']?\s*[:=]\s*\[?\s*["']all(Users|AuthenticatedUsers)["']/, 'grant named principals, not allUsers', GCP),
-  r('open-admin-port', 'network', 'high', ANY, /0\.0\.0\.0\/0|["']::\/0["']|sourceAddressPrefix["']?\s*[:=]\s*["']\*["']|sourceRanges["']?\s*:\s*\[?\s*["']0\.0\.0\.0\/0/, 'allow admin and database ports only from your own addresses', AWS,
+  r('open-admin-port', 'network', 'high', ANY, /0\.0\.0\.0\/0|["']::\/0["']|source_?[Aa]ddress_?[Pp]refix["']?\s*[:=]\s*["']\*["']|sourceRanges["']?\s*:\s*\[?\s*["']0\.0\.0\.0\/0/, 'allow admin and database ports only from your own addresses', AWS,
     (m, t, line, lines) => { const near = around(lines, line, 8); return ADMIN.test(near) && !/\begress\b|SecurityGroupEgress|Outbound/i.test(around(lines, line, 4)); }),
   r('wildcard-iam', 'aws', 'high', ANY, /["']?\bActions?["']?\s*[:=]\s*\[?\s*["']\*["']|["']?\bactions["']?\s*=\s*\[\s*["']\*["']/i, 'name the actions and resources the role needs', AWS, (m, t, line, lines) => !/Deny/.test(around(lines, line, 3))),
   r('wildcard-role', 'azure', 'high', ARM, /actions["']?\s*:\s*\[\s*["']\*["']/, 'use a built-in role with less than *', AZ),
@@ -25,6 +25,7 @@ export const RULES = [
   r('privileged-pod', 'kubernetes', 'high', ANY, /\bprivileged["']?\s*[:=]\s*true|\bhost(Network|PID|IPC)["']?\s*:\s*true|allowPrivilegeEscalation["']?\s*:\s*true|\bSYS_ADMIN\b/, 'drop privileged mode and host namespaces', K8S),
   r('docker-socket', 'compose', 'high', YAML, /\/var\/run\/docker\.sock/, 'do not mount the Docker socket into a container', 'https://docs.docker.com/engine/security/'),
   r('unencrypted-store', 'aws', 'high', ANY, /\b(storage_encrypted|encrypted|at_rest_encryption_enabled)\s*=\s*false|\b(StorageEncrypted|Encrypted|AtRestEncryptionEnabled)["']?\s*:\s*["']?false/, 'turn encryption at rest on', AWS),
+  r('unencrypted-store-azure', 'azure', 'high', ANY, /(infrastructure_encryption_enabled|encryption_at_host_enabled|encryptionAtHost)["']?\s*[:=]\s*["']?false/, 'turn infrastructure and host encryption on', AZ),
   r('insecure-transport', 'azure', 'high', ANY, /(supportsHttpsTrafficOnly|https_traffic_only_enabled|enable_https_traffic_only)["']?\s*[:=]\s*["']?false|minimumTlsVersion["']?\s*[:=]\s*["']TLS1_[01]["']/, 'require HTTPS and TLS 1.2 or newer', AZ),
   r('unencrypted-transport', 'gcp', 'high', ANY, /require_ssl\s*=\s*false|requireSsl["']?\s*:\s*false|ssl_mode\s*=\s*["']ALLOW_UNENCRYPTED/, 'require TLS to the database', GCP),
 ];

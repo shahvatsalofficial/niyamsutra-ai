@@ -45,4 +45,4 @@ try {
   ok(x.status === 1, 'an agent cannot record the baseline');
 } finally { r.remove(); }
 docs('Agent config scanner', '10-security-and-privacy');
-done('agent-scan');
+done('agent-config-scan');
