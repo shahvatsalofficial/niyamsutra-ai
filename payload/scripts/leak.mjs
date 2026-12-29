@@ -55,6 +55,15 @@ async function live(id, value) {
   } catch { return 'UNKNOWN'; }
 }
 
+// asked without any credential: an answer means anyone can read the repository
+async function publicRepo() {
+  const m = /github\.com[:/]([\w.-]+)\/([\w.-]+?)(\.git)?\s*$/.exec(git(['remote', 'get-url', 'origin']) || '');
+  if (!m) return false;
+  const url = target(`https://api.github.com/repos/${m[1]}/${m[2]}`);
+  egress({ kind: 'leak-verify', target: url, why: 'niyamsutra leak --verify: is the repository public' });
+  try { return (await fetch(url, { headers: { 'user-agent': 'niyamsutra' }, signal: AbortSignal.timeout(15000) })).ok; } catch { return false; }
+}
+
 const walk = (dir, out = []) => {
   let list = [];
   try { list = fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }); } catch { return out; }
@@ -122,6 +131,7 @@ export async function run(a) {
     humanOnly('leak --verify');
   }
   const res = collect(depth);
+  if (a.verify && res.findings.some((f) => /pushed/.test(f.exposure)) && await publicRepo()) for (const f of res.findings) f.exposure = f.exposure.replace('pushed', 'pushed, public repo');
   for (const f of res.findings) { if (a.verify) f.live = await live(f.rule, f.value); delete f.value; }
   const md = render(res, depth), dir = path.join(ASD, 'reports');
   write(path.join(dir, `leak-${today()}.md`), md);

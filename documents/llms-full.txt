@@ -1377,7 +1377,7 @@ Cloud files read: Terraform (`.tf`, `.tfvars`), CloudFormation, Bicep, ARM, Kube
 
 ## My key leaked, what now
 
-1. Run `node .niyamsutra/scripts/niyamsutra.mjs leak`. It looks at the working tree, build folders, the npm package file list and the last 300 commits (`--depth`), and says how far each key went: local only, pushed, or published artefact.
+1. Run `node .niyamsutra/scripts/niyamsutra.mjs leak`. It looks at the working tree, build folders, the npm package file list and the last 300 commits (`--depth`), and says how far each key went: local only, pushed, or published artefact. `--verify --yes` also tells whether the pushed repository is public.
 2. Rotate the key at the linked provider page first. Cleaning history comes after.
 3. To ask the provider whether the key still works, a person runs `leak --verify --yes` (GitHub, GitLab, Stripe, SendGrid and a few more; others are NOT_SUPPORTED).
 
