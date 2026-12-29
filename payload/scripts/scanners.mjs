@@ -42,7 +42,7 @@ export function propose(files, rd) {
   if (at(/^go\.mod$/)) {
     add('build', 'go build ./...', 'go.mod'); add('test', 'go test ./...', 'go.mod'); add('static', 'go vet ./...', 'go.mod');
     if (at(/^\.golangci\.ya?ml$/)) add('lint', 'golangci-lint run', 'golangci config');
-    if (/golang\.org\/x\/vuln/.test(rd('go.mod'))) add('deps', 'govulncheck ./...', 'govulncheck in go.mod');
+    if (/(^|\s)golang\.org\/x\/vuln[\s/]/m.test(rd('go.mod'))) add('deps', 'govulncheck ./...', 'govulncheck in go.mod');
   }
   if (at(/^pom\.xml$/)) {
     const mvn = at(/^mvnw$/) ? './mvnw' : 'mvn', pom = rd('pom.xml');

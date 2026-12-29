@@ -35,7 +35,7 @@ export function kind(file, text) {
   if (/(^|\/)(docker-)?compose[\w.-]*\.ya?ml$/i.test(file)) return 'compose';
   if (/(^|\/)serverless\.ya?ml$/i.test(file)) return 'serverless';
   if (/AWSTemplateFormatVersion|["']?Type["']?\s*:\s*["']?AWS::/.test(text)) return 'cloudformation';
-  if (/schema\.management\.azure\.com/.test(text)) return 'arm';
+  if (/["']https?:\/\/schema\.management\.azure\.com\//.test(text)) return 'arm';
   if (/^apiVersion:\s*\S/m.test(text) && /^kind:\s*\S/m.test(text)) return 'kubernetes';
   if (/(^|\/)templates\/.*\.(ya?ml|tpl)$/i.test(file) && /\{\{/.test(text)) return 'helm';
   return '';

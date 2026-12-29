@@ -82,7 +82,8 @@ export function collect(depth) {
   const tracked = new Set((git(['ls-files']) || '').split('\n').filter(Boolean)), pack = packed(), inPack = new Set(pack.files);
   for (const file of new Set([...tracked, ...walk(''), ...pack.files])) {
     let text;
-    try { const abs = path.join(ROOT, file); if (fs.statSync(abs).size > 2 << 20) continue; text = fs.readFileSync(abs, 'utf8'); } catch { continue; }
+    let fd;
+    try { fd = fs.openSync(path.join(ROOT, file), 'r'); if (fs.fstatSync(fd).size > 2 << 20) continue; text = fs.readFileSync(fd, 'utf8'); } catch { continue; } finally { if (fd !== undefined) fs.closeSync(fd); }
     text.split('\n').forEach((l, i) => { for (const h of hits(l)) add(h, { file, line: i + 1, tracked: tracked.has(file), artefact: inPack.has(file) || BUILD.test(file) }); });
   }
   const log = spawnSync('git', ['log', '--all', '-p', '-U0', '--no-color', '--no-ext-diff', '--diff-filter=AM', '-n', String(depth), '--format=@@@%h'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
