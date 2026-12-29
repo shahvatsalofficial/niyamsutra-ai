@@ -11,7 +11,7 @@ try {
   r.put('tests/a.test.js', TEST); r.put('package.json', '{\n "scripts": { "test": "node --test" },\n "c8": { "lines": 90 }\n}\n'); r.put('src/a.js', 'export const a = 1;\n');
   r.git('add', '-A'); r.git('commit', '-qm', 'chore: base');
   let n = 0;
-  const branch = (files) => { r.git('checkout', '-q', 'main'); r.git('checkout', '-qb', 'feat/AB-' + (++n) + '-x'); for (const [f, s] of Object.entries(files)) { if (s === null) fs.rmSync(path.join(r.dir, f)); else r.put(f, s); } r.git('add', '-A'); r.git('commit', '-qm', 'feat(a): change'); return gate(); };
+  const branch = (files) => { r.git('checkout', '-qf', 'main'); r.git('checkout', '-qb', 'feat/AB-' + (++n) + '-x'); for (const [f, s] of Object.entries(files)) { if (s === null) fs.rmSync(path.join(r.dir, f)); else r.put(f, s); } r.git('add', '-A'); r.git('commit', '-qm', 'feat(a): change'); return gate(); };
   const TRICKS = {
     'skipped test': [{ 'tests/a.test.js': TEST.replace("test('b'", "test.skip('b'") }, /a\.test\.js:4 test skipped/],
     'removed test': [{ 'tests/a.test.js': TEST.split('\n').slice(0, 3).join('\n') + '\n' }, /a\.test\.js 1 fewer test cases/],

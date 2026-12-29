@@ -131,7 +131,7 @@ export function history(add, n) {
   const r = spawnSync('git', ['log', '-p', '-U0', '--no-color', '--no-ext-diff', '--diff-filter=AM', '-n', String(n), '--format=@@%h'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
   if (r.status !== 0) { add('Secrets in git history', 'NOT_SCANNED', 'could not read git history'); return; }
   const hits = []; let commit = '', file = '', buf = [];
-  const SK = /(^|\/)node_modules(\/|$)/;
+  const SK = /(^|\/)(node_modules|\.niyamsutra\/(scripts|src|ci|docs|\.kit-manifest\.json))(\/|$)/; // the kit's own example keys are not the project's
   const flush = () => { if (buf.length && file && !SK.test(file)) for (const h of scanText(buf.join('\n'), file)) if (/^Secret:/.test(h.kind)) hits.push(`${commit} ${file} ${h.kind}`); buf = []; };
   for (const l of r.stdout.split('\n')) {
     if (l.startsWith('@@') && !l.startsWith('@@ ')) { flush(); commit = l.slice(2).trim(); file = ''; }

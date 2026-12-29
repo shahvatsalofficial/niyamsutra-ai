@@ -35,6 +35,9 @@ export function done(name) {
 for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT']) delete process.env[k];
 
 // a fresh project with the kit installed, committed on main; returns helpers
+// a CI runner's own event must not change what the fixture's gate looks at
+for (const k of Object.keys(process.env)) if (/^(GITHUB_|RUNNER_)/.test(k)) delete process.env[k];
+
 export function fixtureRepo(extra = []) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-acc-'));
   const run = (cmd, args, env = {}) => spawnSync(cmd, args, { cwd: dir, encoding: 'utf8', maxBuffer: 64 << 20, env: { ...process.env, CLAUDECODE: '', CI: '', NIYAMSUTRA_INSTALL_NO_TERMINAL: '1', ...env } });

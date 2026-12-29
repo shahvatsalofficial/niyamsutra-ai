@@ -13,7 +13,7 @@ import { RULES } from './secret-rules.mjs';
 import { egress } from './egress.mjs';
 
 const BUILD = /(^|\/)(dist|build|out|public|_site|\.next)\//;
-const SKIP = /(^|\/)(node_modules|\.git|\.niyamsutra|vendor)(\/|$)/;
+const SKIP = /(^|\/)(node_modules|\.git|vendor|\.niyamsutra\/(scripts|src|ci|docs|reports|\.kit-manifest\.json))(\/|$)/;
 const ALLOW = /niyamsutra-allow-secret:\s*\S.{4,}/;
 
 export function hits(line) {
