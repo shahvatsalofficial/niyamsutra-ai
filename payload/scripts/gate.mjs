@@ -298,6 +298,13 @@ export async function run(a) {
     report('database', 'Database safety', db.applicable, db.findings.filter((f) => changed.includes(f.file)));
     report('cloud', 'Cloud and infrastructure safety', cloud.applicable, cloud.findings.filter((f) => changed.includes(f.file)), cloud.notRun.length ? 'NOT_RUN: ' + cloud.notRun.slice(0, 3).join(', ') : '');
   }
+  { // 2A: did the change get green by looking away?
+    const { fakeGreen } = await import('./fakegreen.mjs');
+    const diff = git(['-c', 'core.quotepath=off', 'diff', '-U0', '--no-color', '--no-ext-diff', ...sc.spec]) || '';
+    const re = new RegExp(cfg.tests?.testPattern || TEST_RE, 'i');
+    const fg = fakeGreen(diff, (f) => re.test(f), (f) => KIT.has(f));
+    add('fake-green', '2A', 'No weakened tests or hidden failures', fg.findings.length ? 'fail' : fg.excused.length ? 'warn' : 'pass', [...fg.findings, ...fg.excused].slice(0, 8).join('; ') || 'nothing was skipped, removed or silenced');
+  }
   // 2A new unsafe lines: high severity fails; old code is left to the security report
   const risks = new Set(), excused = new Set(), testPath = new RegExp(cfg.tests?.testPattern || TEST_RE, 'i');
   for (const l of scanLines) {

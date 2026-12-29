@@ -148,6 +148,10 @@ Before an agent installs a package: malicious is refused, look-alike, brand new 
 
 Planted mistakes in migrations and infrastructure code are named with file, line and the safer form.
 
+## Faking green
+
+A change that skips tests, drops assertions, lowers limits or silences errors fails the gate and names the line.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

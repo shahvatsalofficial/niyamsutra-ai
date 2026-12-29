@@ -584,6 +584,10 @@ These are line patterns, not data-flow analysis. Keep your SAST tool in `command
 
 The gate and maturity reports open with a verdict and fail, warn and pass counts, then the checks that need action. They filter by status, search, fold long lists, follow your light or dark setting and print cleanly. On a phone each row becomes a card. Each report is one file that loads nothing from the network.
 
+## Faking green
+
+The gate reads the diff for ways of passing by looking away: skipped or focused tests, fewer test cases or assertions across the test files, lowered coverage limits, `@ts-ignore`, `eslint-disable`, `# noqa`, `continue-on-error`, `|| true` and disabled hooks. Moving a test keeps the totals and passes. An exception needs `niyamsutra-allow-risk: reason` and is listed in the report.
+
 ---
 
 # Configuration
