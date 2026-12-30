@@ -1,14 +1,14 @@
 {
  "date": "2026-12-31",
  "os": "win32",
- "commit": "b835f28a154b70cb5ec1a9679600a9cf883be04c",
+ "commit": "58df2cd46cb949dc1607c6c21a005cc932bdd3bb",
  "tools": {
   "niyamsutra": "0.3.0"
  },
  "install": {
   "options": "--tools=claude --light",
   "files": 251,
-  "bytes": 1509135
+  "bytes": 1509841
  },
  "total": {
   "cases": 78,

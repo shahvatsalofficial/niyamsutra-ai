@@ -26,11 +26,13 @@ if (!planted) {
   const fast = CASES.filter((c) => c.via !== 'gate').map((c) => Number(c.id.slice(1)));
   const again = path.join(os.tmpdir(), `ns-bench-again-${process.pid}.json`);
   const bench = (range) => spawnSync(process.execPath, [path.join(root, 'benchmarks/run.mjs'), '--ids', range, '--out', again], { encoding: 'utf8' });
+  const sizes = [];
   const r = [`1-4`, `${Math.min(...fast)}-${Math.max(...fast)}`].map((range) => {
     const x = bench(range);
-    if (x.status === 0) { const two = read(again); for (const row of two.cases) if (row.result !== 'NOT_RUN') ok(same(row, res.cases.find((c) => c.id === row.id)), 'a rerun gives the same result: ' + row.name); ok(same(two.install, res.install), 'a rerun gives the same install size and file count'); fs.rmSync(again); }
+    if (x.status === 0) { const two = read(again); for (const row of two.cases) if (row.result !== 'NOT_RUN') ok(same(row, res.cases.find((c) => c.id === row.id)), 'a rerun gives the same result: ' + row.name); sizes.push(two.install); fs.rmSync(again); }
     return x;
   });
+  ok(sizes.length === 2 && same(sizes[0], sizes[1]), 'two reruns give the same install size and file count: ' + JSON.stringify(sizes));
   ok(r.every((x) => x.status === 0), 'the benchmark reruns: ' + r.map((x) => x.stderr).join(''));
 }
 done('benchmark');

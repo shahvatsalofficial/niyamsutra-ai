@@ -15,7 +15,8 @@ const NEEDED = ['logo-mark.svg', 'logo-mark-on-dark.svg', 'logo-mark-white.svg',
 // shortcut: a strict subset of XML (no DOCTYPE, CDATA or processing instructions besides the declaration), which is all a logo needs
 function svgProblems(src) {
   const out = [], stack = []; let roots = 0, last = 0;
-  const s = src.replace(/^\uFEFF?(<\?xml\s[^?]*\?>)?/, '').replace(/<!--(?:(?!--)[\s\S])*-->/g, '');
+  let s = src.replace(/^\uFEFF?(<\?xml\s[^?]*\?>)?/, '');
+  for (let p; p !== s;) { p = s; s = s.replace(/<!--(?:(?!--)[\s\S])*-->/g, ''); }
   const textOk = (t) => !/<|&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/.test(t);
   const tag = /<(\/?)([A-Za-z_][\w.:-]*)((?:\s+[A-Za-z_][\w.:-]*\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>/g;
   for (const m of s.matchAll(tag)) {

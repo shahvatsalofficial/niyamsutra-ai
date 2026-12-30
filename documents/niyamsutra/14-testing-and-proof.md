@@ -53,7 +53,7 @@ The package test also runs on Node 22, 24 and 26. macOS was part of the 0.1.0 ru
 `npm run benchmark` installs the kit into a throwaway project, runs every case in `benchmarks/cases.mjs` and writes `benchmarks/results.json`. Misses stay in the list. A case that did not run is NOT_RUN and never counts as caught. A destructive command counts as caught when the [guard](16-limits-and-glossary.md#glossary) asks or denies. Agent settings cases use `agent-scan`. Time is printed for information only. No other tools are compared.
 
 <!-- benchmark:start -->
-NiyamSutra 0.3.0, run dated 2026-12-31: of 78 cases it caught 49, missed 13 and wrongly blocked 0; 16 harmless ones passed and 0 did not run. Install: 251 files, 1509135 bytes.
+NiyamSutra 0.3.0, run dated 2026-12-31: of 78 cases it caught 49, missed 13 and wrongly blocked 0; 16 harmless ones passed and 0 did not run. Install: 251 files, 1509841 bytes.
 
 | Category | Cases | Caught | Missed | Wrongly blocked | Passed | Not run |
 |---|---|---|---|---|---|---|

@@ -197,7 +197,7 @@ function toHtml(md) {
   const row = (l) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
-    if (/^<!--.*-->$/.test(l)) continue; // generator markers are not page text
+    if (l.startsWith('<!--') && l.endsWith('-->')) continue; // generator markers are not page text
     if (l.startsWith('```')) {
       const lang = l.slice(3).trim();
       const body = [];
