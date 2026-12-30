@@ -53,7 +53,8 @@
     "accept:sarif-action": "node tests/accept/sarif-action.mjs",
     "accept:release-trust": "node tests/accept/release-trust.mjs",
     "accept:auto-scanners": "node tests/accept/auto-scanners.mjs",
-    "accept:safe-fix": "node tests/accept/safe-fix.mjs"
+    "accept:safe-fix": "node tests/accept/safe-fix.mjs",
+    "accept:offline-trust": "node tests/accept/offline-trust.mjs"
   },
   "keywords": [
     "agentic-sdlc",

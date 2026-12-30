@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { ROOT, ASD, git, write, today, die, humanOnly } from './lib.mjs';
 import { RULES } from './secret-rules.mjs';
-import { egress } from './egress.mjs';
+import { netFetch } from './net.mjs';
 
 const BUILD = /(^|\/)(dist|build|out|public|_site|\.next)\//;
 const SKIP = /(^|\/)(node_modules|\.git|vendor|\.niyamsutra\/(scripts|src|ci|docs|reports|\.kit-manifest\.json))(\/|$)/;
@@ -48,9 +48,8 @@ async function live(id, value) {
   const v = VERIFY[id];
   if (!v) return 'NOT_SUPPORTED';
   const url = target(v[0]);
-  egress({ kind: 'leak-verify', target: url, bytes: value.length, why: 'niyamsutra leak --verify: the key is sent to its own provider' });
   try {
-    const r = await fetch(url, { headers: { ...v[1](value), 'user-agent': 'niyamsutra' }, redirect: 'error', signal: AbortSignal.timeout(15000) });
+    const r = await netFetch(url, { headers: { ...v[1](value), 'user-agent': 'niyamsutra' }, redirect: 'error', signal: AbortSignal.timeout(15000) }, { kind: 'leak-verify', bytes: value.length, why: 'niyamsutra leak --verify: the key is sent to its own provider' });
     return r.ok ? 'LIVE' : r.status === 401 || r.status === 403 ? 'REJECTED' : 'UNKNOWN';
   } catch { return 'UNKNOWN'; }
 }
@@ -60,8 +59,7 @@ async function publicRepo() {
   const m = /github\.com[:/]([\w.-]+)\/([\w.-]+?)(\.git)?\s*$/.exec(git(['remote', 'get-url', 'origin']) || '');
   if (!m) return false;
   const url = target(`https://api.github.com/repos/${m[1]}/${m[2]}`);
-  egress({ kind: 'leak-verify', target: url, why: 'niyamsutra leak --verify: is the repository public' });
-  try { return (await fetch(url, { headers: { 'user-agent': 'niyamsutra' }, signal: AbortSignal.timeout(15000) })).ok; } catch { return false; }
+  try { return (await netFetch(url, { headers: { 'user-agent': 'niyamsutra' }, signal: AbortSignal.timeout(15000) }, { kind: 'leak-verify', why: 'niyamsutra leak --verify: is the repository public' })).ok; } catch { return false; }
 }
 
 const walk = (dir, out = []) => {

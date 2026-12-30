@@ -17,7 +17,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { ROOT, ASD, read, die, config, humanOnly } from './lib.mjs';
-import { egress } from './egress.mjs';
+import { allow } from './net.mjs';
 
 const parse = (v) => { const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(v).trim()); return m ? [+m[1], +m[2], +m[3]] : null; };
 const cmp = (a, b) => { const x = parse(a), y = parse(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
@@ -99,7 +99,7 @@ export async function run(a) {
     const unsafe = !!a['unsafe-ref'], pin = value(a.commit).toLowerCase();
     if (pin && !/^[0-9a-f]{40}$/.test(pin)) die('--commit must be the full 40-character commit id');
     if (!unsafe && (channel === 'main' || (ref && !/^(v?\d+\.\d+\.\d+|[0-9a-f]{40})$/i.test(ref)))) die((ref || 'the main branch') + ' can move under you: use a release tag vX.Y.Z or a commit id, or --unsafe-ref (a person only)');
-    if (!localRepo) egress({ kind: 'git-clone', target: src, bytes: 0, why: 'niyamsutra upgrade (' + (ref || channel) + ')' });
+    if (!localRepo) allow(src, { kind: 'git-clone', why: 'niyamsutra upgrade (' + (ref || channel) + ')' });
     if (!ref && channel === 'stable') {
       const lr = spawnSync('git', ['ls-remote', '--tags', '--refs', '--', src], { encoding: 'utf8' });
       if (lr.status) die('could not list the release tags: ' + (lr.stderr || '').trim().split('\n').pop());

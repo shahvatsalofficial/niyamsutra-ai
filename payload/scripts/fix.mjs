@@ -7,8 +7,8 @@
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, read, write, git, die } from './lib.mjs';
-import { egress } from './egress.mjs';
 import { hits } from './leak.mjs';
+import { allow } from './net.mjs';
 
 const SECRET_FILE = /(^|\/)(\.env(\.(?!example|sample|template)[\w.-]+)?|id_rsa|id_ed25519|[^/]+\.(pem|p12|pfx|keystore|jks))$/i;
 const WORKFLOW = /^\.github\/workflows\/[^/]+\.ya?ml$/i;
@@ -17,7 +17,7 @@ const USES = /^(\s*-?\s*uses:\s*)([\w.-]+\/[\w.-]+)((?:\/[\w./-]+)?)@([^\s#]+)(\
 // tag or branch -> commit, from the action's own repository
 export function lookup(repo, ref) {
   const url = `https://github.com/${repo}`;
-  egress({ kind: 'fix-pin', target: url, why: 'niyamsutra fix: commit of ' + ref });
+  allow(url, { kind: 'fix-pin', why: 'niyamsutra fix: commit of ' + ref });
   const r = spawnSync('git', ['ls-remote', url, `refs/tags/${ref}`, `refs/tags/${ref}^{}`, `refs/heads/${ref}`], { encoding: 'utf8', timeout: 30000 });
   const lines = String(r.stdout || '').trim().split('\n').filter(Boolean);
   return (lines.find((l) => l.endsWith('^{}')) || lines[0] || '').split(/\s/)[0];

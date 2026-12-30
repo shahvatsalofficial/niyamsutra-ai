@@ -178,6 +178,10 @@ A change that skips tests, drops assertions, lowers limits or silences errors fa
 
 `fix` previews mechanical fixes (tracked secret files, workflow permissions, pinned actions, `npm ci`) and applies them when you ask.
 
+## Offline and privacy
+
+Nothing leaves your machine unless a command is told to, and each call off the machine leaves a receipt. `NIYAMSUTRA_OFFLINE=1` stops them all. `offline export` / `import` carry advisory data to a machine with no network. Full list: the security and privacy page.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

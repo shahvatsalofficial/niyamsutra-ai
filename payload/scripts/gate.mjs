@@ -13,6 +13,7 @@ import { openFindings, openElsewhere } from './review.mjs';
 import { drift, generate } from './gen.mjs';
 import { writeReport, verify } from './report.mjs';
 import { run as docsRun } from './docs.mjs';
+import { netFetch } from './net.mjs';
 
 export const CODE_EXT = '\\.(js|jsx|ts|tsx|mjs|cjs|py|java|kt|kts|cs|go|rb|php|rs|swift|scala|vue|svelte|dart|c|cc|cpp|h|hpp|sql|ex|exs|lua|r|pl|groovy|m|mm|zig|clj|erl|hs|ml|fs|vb)$';
 export const TEST_RE = '(^|/)(tests?|__tests__|spec|specs|e2e|cypress|playwright|androidTest|UITests?)/|\\.(test|spec)\\.[a-z]+$|_(test|spec)\\.[a-z]+$|(^|/)test_[^/]+\\.[a-z]+$|(Tests?|Spec)\\.(java|kt|cs|swift|php|scala|groovy)$';
@@ -181,7 +182,7 @@ async function prReview() {
   try { ev = JSON.parse(fs.readFileSync(e.GITHUB_EVENT_PATH, 'utf8')); } catch { return null; }
   const pr = ev.pull_request;
   if (!pr) return null;
-  const r = await fetch(`${e.GITHUB_API_URL || 'https://api.github.com'}/repos/${e.GITHUB_REPOSITORY}/pulls/${pr.number}/reviews?per_page=100`, { headers: { Authorization: `Bearer ${e.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' } });
+  const r = await netFetch(`${e.GITHUB_API_URL || 'https://api.github.com'}/repos/${e.GITHUB_REPOSITORY}/pulls/${pr.number}/reviews?per_page=100`, { headers: { Authorization: `Bearer ${e.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' } }, { kind: 'gate-review', why: 'who approved this pull request' });
   if (!r.ok) return { error: 'GitHub API ' + r.status };
   const latest = {};
   for (const v of await r.json()) if (['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(v.state)) latest[v.user?.login] = v;

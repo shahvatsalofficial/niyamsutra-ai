@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, ARTIFACTS, config, git, read, die, rel } from './lib.mjs';
 import { scanText } from './redact.mjs';
+import { netFetch } from './net.mjs';
 
 // ---- deploy check -------------------------------------------------------------------------------------------------
 export function deploycheck(a) {
@@ -67,7 +68,7 @@ export function drift(a) {
 export async function linkcheck(a) {
   const ops = await import('./ops.mjs');
   const url = ops.urlOf(a); ops.consent(a, url, 'linkcheck');
-  const r = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'niyamsutra-ops/1' } }).catch((e) => die('could not load the page: ' + e.message));
+  const r = await netFetch(url, { signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'niyamsutra-ops/1' } }).catch((e) => die('could not load the page: ' + e.message));
   const html = await r.text(); const origin = new URL(url).origin;
   const hrefs = [...new Set([...html.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"'#]+)[^"']*["']/gi)].map((m) => { try { return new URL(m[1].trim(), url).href; } catch { return ''; } }).filter((h) => /^https?:/.test(h)))];
   const same = hrefs.filter((h) => new URL(h).origin === origin).slice(0, Math.min(200, +a.limit || 40));

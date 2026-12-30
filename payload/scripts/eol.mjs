@@ -6,8 +6,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, ASD, read, write, git, config } from './lib.mjs';
-import { egress } from './egress.mjs';
 import { inventory } from './inventory.mjs';
+import { netFetch } from './net.mjs';
 
 export const SNAPSHOT = () => path.join(ASD, 'reports', 'eol-snapshot.json');
 const IMAGES = { node: 'nodejs', python: 'python', ruby: 'ruby', php: 'php', golang: 'go', postgres: 'postgresql', mysql: 'mysql', mariadb: 'mariadb', mongo: 'mongodb', redis: 'redis', nginx: 'nginx', ubuntu: 'ubuntu', debian: 'debian', alpine: 'alpine', 'eclipse-temurin': 'eclipse-temurin' };
@@ -69,8 +69,7 @@ export async function run(a) {
     const products = {};
     for (const p of [...new Set(list.map((x) => x.product).filter(Boolean))]) {
       const url = `https://endoflife.date/api/${p}.json`;
-      egress({ kind: 'eol', target: url, bytes: 0, why: 'niyamsutra eol: product name' });
-      const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
+      const r = await netFetch(url, { signal: AbortSignal.timeout(20000) }, { kind: 'eol', why: 'niyamsutra eol: product name' });
       if (r.status === 404) continue;
       if (!r.ok) throw new Error('endoflife.date answered ' + r.status);
       products[p] = (await r.json()).map((c) => ({ cycle: c.cycle, eol: c.eol, latest: c.latest }));

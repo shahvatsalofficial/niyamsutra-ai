@@ -150,3 +150,24 @@ Reports are saved in `.niyamsutra/reports` and never hold more than the first 4 
 `node .niyamsutra/scripts/niyamsutra.mjs verify` compares the kit's scripts with the record written at install, offline. For a stronger check download `kit-files.sha256.json` from the GitHub release and run `verify --release kit-files.sha256.json`. Releases also carry `SHA256SUMS.txt`, an SBOM and npm provenance (`npm audit signatures`).
 
 What it does not prove: the verifying script is one of the installed files, so someone who can change them can change it too. For a hostile machine, run `verify` from a fresh download of the package.
+
+## Offline and privacy
+
+No telemetry, no account. Nothing leaves your machine unless a command is told to (`--yes`, `--online`, a URL you give, or your config). Each call off the machine writes a receipt first (`egress list`). `NIYAMSUTRA_OFFLINE=1` or `"net": { "offline": true }` stops them all.
+
+| Call | When | What is sent |
+|---|---|---|
+| intel | `intel --yes` | package names, versions, CVE ids (OSV, CISA, FIRST) |
+| eol | `eol --yes` | product names (endoflife.date) |
+| vet | `vet --yes` or `installGuard.online` | package name and version |
+| leak-verify | `leak --verify --yes` | the key, to its own provider; the repository address |
+| fix-pin | `fix --yes` | action repository names |
+| http-probe | `canary`, `security --url` | a request to your URL |
+| gate-review | CI on a pull request with a token | asks GitHub who approved |
+| tracker-push | `artifact push --yes` | the document you push |
+| gh | `merge`, `queue`, branch protection, `--online` reports | GitHub CLI calls |
+| git-clone | `upgrade`, `agent-scan <url>` | the address you give |
+
+`deploycheck` and `linkcheck` also open the URL you give them.
+
+`offline` shows how old the fetched advisory and end-of-life data is (WARN past its limit). `offline export <file>` writes it as one bundle with a checksum and date; `offline import <file>` uses it on a machine with no network. The kit ships rules, not advisory data.

@@ -9,8 +9,8 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, ASD, config, git, write, today, die, safeOut, readCapped } from './lib.mjs';
 import { scanFile } from './redact.mjs';
-import { egress } from './egress.mjs';
 import { RISKY_PLUS, ciAndDocker, supplyChain, history, threatModel, trend, mapArea, coverage } from './securityplus.mjs';
+import { netFetch } from './net.mjs';
 
 const SKIP = /(^|\/)\.niyamsutra\/\.kit-manifest\.json$|(^|\/)(node_modules|\.git|\.niyamsutra\/(data|reports|exports|scripts|src|docs|ci)|tests?\/fixtures?)\/|(.*\.(png|jpe?g|gif|ico|pdf|zip|gz|woff2?|ttf|mp4))$/i;
 const RISKY = [
@@ -36,8 +36,8 @@ async function headers(url, a) {
   const u = new URL(url);
   if (!/^https?:$/.test(u.protocol) || u.username || u.password) die('--url must be http(s) without credentials');
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname);
-  if (!local) { if (!a.yes) die(`this sends a request to ${u.origin}. Add --yes to allow it (an egress receipt is written first).`); egress({ kind: 'http-probe', target: u.href, why: 'security headers' }); }
-  const r = await fetch(u.href, { redirect: 'manual', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'niyamsutra-security/1' } });
+  if (!local) { if (!a.yes) die(`this sends a request to ${u.origin}. Add --yes to allow it (an egress receipt is written first).`); }
+  const r = await netFetch(u.href, { redirect: 'manual', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'niyamsutra-security/1' } }, { kind: 'http-probe', why: 'security headers' });
   const rows = [];
   for (const [h, name, sev, why, httpsOnly] of HEADERS) {
     if (httpsOnly && u.protocol !== 'https:') { rows.push([name, 'N/A', 'only meaningful over https']); continue; }

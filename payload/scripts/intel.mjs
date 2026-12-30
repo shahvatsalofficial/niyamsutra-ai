@@ -7,8 +7,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, ASD, read, write, die, git, config } from './lib.mjs';
-import { egress } from './egress.mjs';
 import { inventory } from './inventory.mjs';
+import { netFetch } from './net.mjs';
 
 export const OSV_ECOSYSTEM = { npm: 'npm', pypi: 'PyPI', maven: 'Maven', nuget: 'NuGet', composer: 'Packagist', gem: 'RubyGems', cargo: 'crates.io', pub: 'Pub', swift: 'SwiftURL', golang: 'Go' };
 export const SNAPSHOT = () => path.join(ASD, 'reports', 'intel-snapshot.json');
@@ -64,8 +64,7 @@ export const line = (f) => `${f.package}  ${f.id}${f.cve && f.cve !== f.id ? ' '
 
 const getter = async (url, body) => {
   const data = body ? JSON.stringify(body) : undefined;
-  egress({ kind: 'intel', target: url.split('?')[0], bytes: data ? data.length : 0, why: 'niyamsutra intel: package names, versions and CVE ids' });
-  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : {}, body: data, signal: AbortSignal.timeout(30000) });
+  const r = await netFetch(url, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : {}, body: data, signal: AbortSignal.timeout(30000) }, { kind: 'intel', bytes: data ? data.length : 0, why: 'niyamsutra intel: package names, versions and CVE ids' });
   if (!r.ok) throw new Error(`${new URL(url).host} answered ${r.status}`);
   return r.json();
 };

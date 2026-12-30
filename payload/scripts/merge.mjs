@@ -5,6 +5,7 @@
 // Needs the gh CLI logged in. Pair with: few people with Write access + niyamsutra-main-watch.yml (detects bypass).
 import { spawnSync } from 'node:child_process';
 import { die } from './lib.mjs';
+import { allow } from './net.mjs';
 
 const REQUIRED = ['NiyamSutra Gate', 'Secret scan', 'SAST (Semgrep)'];
 
@@ -12,7 +13,7 @@ export async function run(a) {
   const pr = a._[0];
   if (!pr || !/^\d+$/.test(String(pr))) die('usage: merge <PR number> [--yes] [--checks "NiyamSutra Gate,Secret scan"]');
   // NIYAMSUTRA_GH_JS is a test seam: a node script that stands in for the gh CLI (used by tests/selftest.mjs)
-  const gh = (x) => (process.env.NIYAMSUTRA_GH_JS ? spawnSync(process.execPath, [process.env.NIYAMSUTRA_GH_JS, ...x], { encoding: 'utf8' }) : spawnSync('gh', x, { encoding: 'utf8' }));
+  const gh = (x) => (process.env.NIYAMSUTRA_GH_JS ? spawnSync(process.execPath, [process.env.NIYAMSUTRA_GH_JS, ...x], { encoding: 'utf8' }) : (allow('https://github.com', { kind: 'gh', why: 'gh ' + x.slice(0, 2).join(' ') }), spawnSync('gh', x, { encoding: 'utf8' })));
   const v = gh(['pr', 'view', String(pr), '--json', 'state,author,reviews,statusCheckRollup,isDraft,mergeable,title,headRefOid']);
   if (v.status) die('gh failed (installed and logged in? run: gh auth login): ' + (v.stderr || '').trim());
   const j = JSON.parse(v.stdout);

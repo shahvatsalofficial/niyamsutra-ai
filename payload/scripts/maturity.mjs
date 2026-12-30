@@ -15,6 +15,7 @@ import { review } from './projectreview.mjs';
 import { verify, TOPICS } from './report.mjs';
 import { scan } from './quality.mjs';
 import { CODE_EXT, TEST_RE } from './gate.mjs';
+import { allow, online } from './net.mjs';
 
 const OUT = process.env.NIYAMSUTRA_OUT ? path.resolve(process.env.NIYAMSUTRA_OUT) : path.join(ASD, 'reports');
 const STATE_F = path.join(OUT, 'maturity-state.json');
@@ -32,7 +33,7 @@ function platform(noGh) {
   const p = { host, url, private: null, protection: 'unknown', plan: host };
   const m = url.match(/github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?\/?$/);
   if (host === 'github' && m && !noGh) {
-    const gh = (a) => spawnSync('gh', a, { encoding: 'utf8' });
+    const gh = (a) => (allow('https://github.com', { kind: 'gh', why: 'gh ' + a.slice(0, 2).join(' ') }), spawnSync('gh', a, { encoding: 'utf8' }));
     const v = gh(['api', `repos/${m[1]}/${m[2]}`, '--jq', '.private']);
     if (v.status === 0) {
       p.private = v.stdout.trim() === 'true';
@@ -465,7 +466,7 @@ export async function run(a) {
   if (a._[0] === 'unmark') { delete prev.manual[a._[1]]; writeJson(STATE_F, prev); console.log('unmarked ' + a._[1]); return; }
 
   const F = facts();
-  const P = platform(!!a['no-gh']);
+  const P = platform(!!a['no-gh'] || !online(a)); // GitHub is asked only with --online or config net.online
   if (cfg.platform?.kind) P.host = cfg.platform.kind;
   const items = checks(F, P, cfg).map((c) => { let r; try { r = c.run(); } catch (e) { r = ['missing', 'check failed: ' + e.message]; } return Array.isArray(r) ? { ...c, state: r[0], evidence: r[1] } : { ...c, state: r.state, evidence: r.evidence, details: r.details }; });
   const stateItems = track(items, prev, prev.manual || {}, now);

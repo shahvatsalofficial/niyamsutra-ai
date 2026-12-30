@@ -7,8 +7,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, die, config } from './lib.mjs';
-import { egress } from './egress.mjs';
 import { lex } from './guard.mjs';
+import { netFetch } from './net.mjs';
 
 export const POPULAR = {
   npm: 'react react-dom lodash express axios chalk commander debug typescript eslint prettier webpack vite jest mocha next vue angular moment dayjs uuid dotenv cors body-parser mongoose sequelize prisma zod yup rxjs redux tailwindcss postcss babel-core esbuild rollup nodemon ts-node cross-env rimraf glob minimist yargs inquirer ora semver ws socket.io jsonwebtoken bcrypt passport multer sharp puppeteer playwright cheerio node-fetch request bluebird async underscore classnames styled-components'.split(' '),
@@ -97,8 +97,7 @@ export async function vetPackage(p, { get, now = Date.now(), cooldownDays = 7, a
 }
 
 const getter = async (url, body) => {
-  egress({ kind: 'vet', target: url, bytes: body ? JSON.stringify(body).length : 0, why: 'niyamsutra vet: package name and version' });
-  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : {}, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) });
+  const r = await netFetch(url, { method: body ? 'POST' : 'GET', headers: body ? { 'content-type': 'application/json' } : {}, body: body && JSON.stringify(body), signal: AbortSignal.timeout(8000) }, { kind: 'vet', bytes: body ? JSON.stringify(body).length : 0, why: 'niyamsutra vet: package name and version' });
   if (!r.ok) throw new Error(`${new URL(url).host} answered ${r.status}`);
   return r.json();
 };

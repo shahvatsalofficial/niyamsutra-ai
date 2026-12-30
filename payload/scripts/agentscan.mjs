@@ -10,8 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, ASD, write, die, humanOnly } from './lib.mjs';
-import { egress } from './egress.mjs';
 import { RULES } from './secret-rules.mjs';
+import { allow } from './net.mjs';
 
 const DIRS = /(^|\/)(\.claude|\.cursor|\.codex|\.gemini|\.agents|\.kiro|\.windsurf|\.clinerules|\.roo|\.github\/(hooks|agents|prompts|skills))(\/|$)/;
 const FILES = /(^|\/)(\.mcp\.json|mcp\.json|AGENTS\.md|CLAUDE\.md|GEMINI\.md|CONVENTIONS\.md|SKILL\.md|\.cursorrules|\.windsurfrules|\.goosehints|copilot-instructions\.md|devcontainer\.json)$|(^|\/)\.vscode\/(tasks|settings|mcp)\.json$/i;
@@ -110,7 +110,7 @@ export async function run(a) {
   let root = path.resolve(target), tmp = '';
   if (/^(https:\/\/|git@|ssh:\/\/)/.test(target)) {
     if (!a.yes) die('this clones the repository (an egress receipt is written first). Add --yes to allow it.');
-    egress({ kind: 'git-clone', target, bytes: 0, why: 'niyamsutra agent-scan' });
+    allow(target, { kind: 'git-clone', why: 'niyamsutra agent-scan' });
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra-scan-'));
     process.on('exit', () => { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* left for the OS */ } });
     const r = spawnSync('git', ['-c', 'core.hooksPath=none', '-c', 'core.symlinks=false', 'clone', '--depth', '1', '--no-recurse-submodules', '--', target, tmp], { encoding: 'utf8' });
