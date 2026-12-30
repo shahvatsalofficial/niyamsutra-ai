@@ -1,7 +1,5 @@
 // Database rule packs: a bad and a clean case per rule; no database files is NOT_APPLICABLE.
-import fs from 'node:fs';
-import path from 'node:path';
-import { ok, done, docs, planted, fixtureRepo, root } from './_lib.mjs';
+import { ok, done, docs, planted, fixtureRepo } from './_lib.mjs';
 import { dbScan, RULES } from '../../payload/scripts/rules/db.mjs';
 
 const DB = {
