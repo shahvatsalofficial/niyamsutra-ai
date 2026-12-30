@@ -60,14 +60,15 @@ export const RULES = [
     (m) => !/CharSet\s*=|MarshalAs|StringMarshalling/.test(m[0])),
 ];
 
-const SKIP = /(^|\/)(node_modules|vendor|Pods|\.niyamsutra|dist|build|tests?|__tests__|fixtures|\.github)\/|\.min\.js$/i;
+const SKIP_DIRS = new Set(['node_modules', 'vendor', 'pods', '.niyamsutra', 'dist', 'build', 'test', 'tests', '__tests__', 'fixtures', '.github']);
+const skipped = (f) => f.toLowerCase().endsWith('.min.js') || f.toLowerCase().split('/').slice(0, -1).some((d) => SKIP_DIRS.has(d));
 const BRIDGE = /addJavascriptInterface|android\.webkit|MIXED_CONTENT|MixedContentMode|[aA]llow(File|UniversalAccess)|WebSettings|<manifest\b|WKScriptMessage|openURL|open url:|allowNavigation|<widget\b|BrowserWindow|ipcMain|ipcRenderer|WebView|addJavaScriptChannel|JavascriptChannel|postMessage|addEventListener\s*\(\s*["']message|onmessage|GetString(UTF)?Chars|DllImport|LibraryImport/;
 // -> { applicable, findings }
 export function bridgeScan(files, read) {
   const findings = [];
   let applicable = false;
   for (const f of files) {
-    if (SKIP.test(f) || !RULES.some((x) => x.files.test(f))) continue;
+    if (skipped(f) || !RULES.some((x) => x.files.test(f))) continue;
     const text = read(f);
     // shortcut: files over 1 MiB (generated bundles) are skipped; report them as NOT_RUN if real sources ever get that big
     if (text.length > 1 << 20 || !BRIDGE.test(text)) continue;

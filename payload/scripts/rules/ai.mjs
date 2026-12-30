@@ -8,7 +8,10 @@ export const NOTE = 'AI application checks are pattern checks: they can miss cas
 
 const JS = /\.([cm]?[jt]sx?|vue|svelte)$/i, PY = /\.py$/i, CODE = /\.([cm]?[jt]sx?|vue|svelte|py)$/i, ENV = /(^|\/)\.env[\w.-]*$/i;
 const SKIP = /(^|\/)(node_modules|vendor|\.niyamsutra|dist|build|\.next|tests?|__tests__|fixtures)\/|\.min\.js$/i;
-const USES = /(\bfrom\s*|\brequire\(\s*|\bimport\(?\s*)["'](openai|@anthropic-ai\/[\w-]+|@google\/(generative-ai|genai)|ai|@ai-sdk\/[\w-]+|@?langchain(\/[\w-]+)*|cohere-ai|@mistralai\/[\w-]+|ollama|groq-sdk|replicate|@aws-sdk\/client-bedrock-runtime)["']|^\s*(from|import)\s+(openai|anthropic|google\.generativeai|google\s+import\s+genai|langchain\w*|llama_index|litellm|cohere|mistralai|ollama|groq|replicate)\b|api\.(openai|anthropic|mistral|cohere|groq)\.(com|ai)|generativelanguage\.googleapis\.com|\binvoke_model\(/m;
+const USES = /(\bfrom\s*|\brequire\(\s*|\bimport\(?\s*)["'](openai|@anthropic-ai\/[\w-]+|@google\/(generative-ai|genai)|ai|@ai-sdk\/[\w-]+|@?langchain(\/[\w-]+)*|cohere-ai|@mistralai\/[\w-]+|ollama|groq-sdk|replicate|@aws-sdk\/client-bedrock-runtime)["']|^\s*(from|import)\s+(openai|anthropic|google\.generativeai|google\s+import\s+genai|langchain\w*|llama_index|litellm|cohere|mistralai|ollama|groq|replicate)\b|\binvoke_model\(/m;
+
+const HOSTS = new Set(['api.openai.com', 'api.anthropic.com', 'api.mistral.ai', 'api.cohere.com', 'api.cohere.ai', 'api.groq.com', 'generativelanguage.googleapis.com']);
+const usesModel = (t) => USES.test(t) || [...t.matchAll(/\/\/([\w.-]+)/g)].some((m) => HOSTS.has(m[1].toLowerCase()));
 
 // where a model reply or user text enters a file
 const MODEL = /\.(chat\.completions|completions|messages|responses)\.(create|stream|parse)\(|\b(generateText|streamText|generateObject)\(|\bgenerate_?[cC]ontent\(|\.choices\[0\]|\.output_text\b|\binvoke_model\(|\b(llm|model|chain|agent|chat)\.(a?invoke|predict|complete|generate)\(|\b(llm|model|ai|gpt|claude|assistant)_?(reply|response|output|answer|Reply|Response|Output|Answer)\b/;
@@ -18,7 +21,7 @@ const CLEAN = /\b(escapeHtml|escape_html|DOMPurify|sanitize\w*|sanitise\w*|shlex
 // blank out plain string contents, keep what is interpolated
 const code = (s) => s.replace(/(\b[rR]?[fF][rR]?)?("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|`(?:\\.|[^`\\])*`/g, (m, f) =>
   m[0] === '`' ? (m.match(/\$\{[^}]*\}/g) || []).join(' ') : f ? (m.match(/\{[^}]*\}/g) || []).join(' ') : '""');
-const uses = (expr, src, names) => { const c = code(expr); return !CLEAN.test(c) && (src.test(c) || [...names].some((n) => new RegExp(`(?<![\\w$.])${n.replace(/\$/g, '\\$')}(?![\\w$])`).test(c))); };
+const uses = (expr, src, names) => { const c = code(expr); return !CLEAN.test(c) && (src.test(c) || [...names].some((n) => new RegExp(`(?<![\\w$.])${n.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}(?![\\w$])`).test(c))); };
 
 const ASSIGN = /^[ \t]*(?:export\s+)?(?:(?:const|let|var)\s+)?(\{[^}=]*\}|\[[^\]=]*\]|[A-Za-z_$][\w$]*)[ \t]*(?::[ \t]*[\w.<>[\] |]+)?=(?![=>])[ \t]*\n?[ \t]*(.*)$/gm;
 const LOOP = /\bfor\s*(?:await\s*)?\(?\s*(?:const\s+|let\s+)?([A-Za-z_$][\w$]*)\s+(?:of|in)\s+([^):\n]+)/g;
@@ -119,7 +122,7 @@ const literal = RULES[RULES.length - 1];
 // -> { applicable, findings, note }
 export function aiScan(files, read) {
   const texts = files.filter((f) => !SKIP.test(f) && (CODE.test(f) || ENV.test(f))).map((f) => [f, read(f)]).filter(([, t]) => t.length < 1 << 20);
-  const applicable = texts.some(([f, t]) => CODE.test(f) && USES.test(t));
+  const applicable = texts.some(([f, t]) => CODE.test(f) && usesModel(t));
   const findings = [];
   if (applicable) for (const [f, t] of texts) {
     const rules = inBrowser(f, t) ? RULES : RULES.filter((x) => x !== literal);

@@ -37,7 +37,7 @@ try {
   r.put('SECURITY.md', 'mine\n');
   vex.vulnerabilities[0].analysis = { state: 'not_affected' };
   r.put('.niyamsutra/reports/cra/vex.cdx.json', JSON.stringify(vex));
-  x = cra('2026-09-14T00:00:00Z');
+  cra('2026-09-14T00:00:00Z');
   ok(fs.readFileSync(at('SECURITY.md'), 'utf8') === 'mine\n', 'SECURITY.md is never overwritten');
   ok(json('vex.cdx.json').vulnerabilities[0].analysis.state === 'not_affected', 'the VEX analysis is kept');
   ok(/Aware: 2026-09-12T08:00:00\.000Z/.test(text('reporting-checklist.md')), 'the awareness time is kept');

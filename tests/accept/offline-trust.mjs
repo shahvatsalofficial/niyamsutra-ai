@@ -18,7 +18,7 @@ const r = fixtureRepo(['--no-ci']);
 try {
   const blocked = () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '');
   r.run(process.execPath, ['-e', "fetch('https://example.com').catch(() => {})"], env);
-  ok(blocked().split('\n').includes('example.com'), 'the harness sees a connection that the program swallows');
+  ok(blocked().split('\n').some((h) => h === 'example.com'), 'the harness sees a connection that the program swallows');
   fs.rmSync(log, { force: true });
   r.put('package.json', '{"name":"x","dependencies":{"left-pad":"1.3.0"}}\n');
   r.put('package-lock.json', '{"lockfileVersion":3,"packages":{"node_modules/left-pad":{"version":"1.3.0"}}}\n');
