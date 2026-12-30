@@ -33,9 +33,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Syntax check every script
-        shell: bash
-        run: |
-          find . -name '*.mjs' -not -path './ready/*' -not -path './node_modules/*' -print0 | xargs -0 -n1 node --check
+        run: node tools/check-syntax.mjs
       - name: Pack, install the tarball, drive the command line
         run: node tests/package.mjs
 
@@ -92,6 +90,11 @@ jobs:
         env:
           NIYAMSUTRA_VISUAL: '1'
         run: NIYAMSUTRA_SHOTS="$PWD/shots" node tests/accept/faq.mjs
+      - name: Brand, theme and report mark in a browser
+        shell: bash
+        env:
+          NIYAMSUTRA_VISUAL: '1'
+        run: NIYAMSUTRA_SHOTS="$PWD/shots" node tests/accept/site-brand.mjs && node tests/accept/theme.mjs && node tests/accept/report-brand.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "report-screenshots-${{ matrix.os }}", path: shots/ }

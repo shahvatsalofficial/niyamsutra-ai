@@ -7,22 +7,31 @@
 <meta name="description" content="One rulebook for Claude Code, Cursor, Copilot, Codex and more: shared rules and skills, a CI quality gate, human approvals and evidence. Free, zero dependencies.">
 <meta name="author" content="Vatsal Shah">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiyamSutra AI">
 <meta property="og:title" content="NiyamSutra AI: agentic SDLC governance for AI coding agents">
 <meta property="og:description" content="One rulebook for Claude Code, Cursor, Copilot, Codex and more: shared rules and skills, a CI quality gate, human approvals and evidence. Free, zero dependencies.">
 <meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/">
 <meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
 <link rel="stylesheet" href="style.css">
-<script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script>try{if(localStorage.theme==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0D1321'}}catch{}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"NiyamSutra AI","alternateName":"niyamsutra","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, Linux","softwareVersion":"0.3.0","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/","downloadUrl":"https://www.npmjs.com/package/niyamsutra","codeRepository":"https://github.com/shahvatsalofficial/niyamsutra-ai","license":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Vatsal Shah","url":"https://shahvatsal.com"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is NiyamSutra AI?","acceptedAnswer":{"@type":"Answer","text":"A free kit for teams that code with AI. It gives your AI tools one set of rules. It checks each change and records who approved it."}},{"@type":"Question","name":"What do I need to install it?","acceptedAnswer":{"@type":"Answer","text":"Node.js 22 or newer and git. The kit has no npm dependencies."}},{"@type":"Question","name":"Which AI coding tools does it work with?","acceptedAnswer":{"@type":"Answer","text":"It has 23 built in, such as Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro. Support levels differ. Some layouts are experimental and were not opened in the real tool."}},{"@type":"Question","name":"Does it send my code anywhere?","acceptedAnswer":{"@type":"Answer","text":"No, not on its own. There is no telemetry or account. Data leaves only when a command or your settings tell it to. Your AI tool has its own data rules."}},{"@type":"Question","name":"Does it prove my software is secure?","acceptedAnswer":{"@type":"Answer","text":"No. It is not a certification, a sandbox or a security audit. It runs checks and records who accepted the result."}},{"@type":"Question","name":"Can an AI agent get past the checks?","acceptedAnswer":{"@type":"Answer","text":"Yes, it can try. Hooks on its machine can be skipped. Use CI with branch protection and required reviews as the real control."}},{"@type":"Question","name":"Can an AI agent approve its own work?","acceptedAnswer":{"@type":"Answer","text":"No, not from a shell it detects as an agent. But detection is not proof of identity. Also require reviews on your code host."}},{"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The licence is Apache-2.0. Your AI tools and your CI service may still cost money."}}]}]}</script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>NiyamSutra AI</a>
+<a class="brand ns-brand" href="index.html"><img src="favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
 <button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
 <details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
 <li><a href="niyamsutra/html/00-start-here.html">Docs</a></li>
@@ -45,6 +54,8 @@
 <span class="p">[PASS]</span> 1A Branch naming - ok
 <span class="p">[PASS]</span> 1A Commit message convention - 1 commit(s) ok
 <span class="p">[PASS]</span> 2B Secret &amp; credential scan - no secrets in added lines
+<span class="p">[PASS]</span> 2A No weakened tests or hidden failures - nothing was skipped, r...
+<span class="p">[PASS]</span> 2A No new unsafe code - no high-severity pattern in added lines
 <span class="f">[FAIL]</span> 2A Tests ship with implementation - 1 source file(s) changed wit...
 <span class="p">[PASS]</span> 2C AI review findings dispositioned - no open findings
 <span class="p">[PASS]</span> 2B Automated tests - ok
@@ -140,16 +151,18 @@ GATE FAILED: 1 check(s). No bypass: fix them.</code></pre></div>
 </div></div>
 </main>
 <footer><div class="wrap">
+<a class="brand ns-brand" href="index.html"><img src="favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
 <div class="cols">
 <div><p>Learn</p><ul><li><a href="niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
-<div><p>Check</p><ul><li><a href="samples/index.html">Real output</a></li><li><a href="niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="llms.txt">llms.txt</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="samples/index.html">Real output</a></li><li><a href="niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="brand/index.html">Brand</a></li><li><a href="llms.txt">llms.txt</a></li></ul></div>
 <div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
 <div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
 </div>
 <p class="legal">NiyamSutra AI 0.3.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
 <script>
-document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'#0D1321':'#FFFFFF';try{localStorage.theme=n}catch{}};
+document.querySelector('.theme').addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));
 const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
 for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});

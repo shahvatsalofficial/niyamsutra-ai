@@ -7,15 +7,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { grouped } from './skill-groups.mjs';
+import { diagram } from './site/tokens.mjs';
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(KIT, 'documents');
 const W = 400;
 
-const THEMES = {
-  '': { ink: '#16213a', soft: '#4d5a73', line: '#cdd4e1', paper: '#ffffff', tint: '#f3f5fa', thread: '#c2570c', threadTint: '#fdf0e6', blue: '#2a5bd7', blueTint: '#e9effd', pass: '#0f7a4f', passTint: '#e5f5ee', fail: '#b3261e', failTint: '#fdecea', mute: '#aab3c5' },
-  '-dark': { ink: '#e9edf6', soft: '#a9b4ca', line: '#33415f', paper: '#131b2e', tint: '#19233a', thread: '#f0933f', threadTint: '#33241a', blue: '#7ea2ff', blueTint: '#1b2846', pass: '#5fd0a1', passTint: '#132f27', fail: '#ff8f80', failTint: '#371d20', mute: '#596583' },
-};
+const THEMES = { '': diagram.light, '-dark': diagram.dark };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 let C; // the theme being drawn

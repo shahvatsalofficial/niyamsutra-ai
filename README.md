@@ -1,11 +1,11 @@
-# NiyamSutra AI
-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shahvatsalofficial/niyamsutra-ai/main/documents/brand/logo-horizontal-dark.svg">
     <img alt="NiyamSutra AI" width="420" src="https://raw.githubusercontent.com/shahvatsalofficial/niyamsutra-ai/main/documents/brand/logo-horizontal-light.svg">
   </picture>
 </p>
+
+# NiyamSutra AI: agentic SDLC governance for AI coding agents
 
 **One rulebook for every AI coding agent.** An open-source agentic SDLC governance kit: the same rules and skills in Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI, Kiro and more; one quality gate on the laptop and in CI; a named person approves; evidence is kept.
 
@@ -28,6 +28,8 @@ npx niyamsutra gate                          # the same checks CI will run
 Needs Node.js 22 or newer and git. No dependencies, no server, no account, no telemetry.
 
 Only want the 8 core skills, without the gate? In Claude Code run `/plugin marketplace add shahvatsalofficial/niyamsutra-ai`, then `/plugin install niyamsutra@niyamsutra`. For other tools: `npx skills add shahvatsalofficial/niyamsutra-ai`.
+
+Run the pull request checks on your own machine with `npm run check:all`. Logo files and colours: [brand page](https://shahvatsalofficial.github.io/niyamsutra-ai/brand/). The site is light on first visit, and HTML reports make no network request.
 
 ## See it
 

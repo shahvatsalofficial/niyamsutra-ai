@@ -62,7 +62,21 @@
     "accept:access-control": "node tests/accept/access-control.mjs",
     "accept:brand": "node tests/accept/brand.mjs",
     "accept:faq": "node tests/accept/faq.mjs",
-    "accept:error-help": "node tests/accept/error-help.mjs"
+    "accept:error-help": "node tests/accept/error-help.mjs",
+    "accept:repo-meta": "node tests/accept/repo-meta.mjs",
+    "accept:quality-checks": "node tests/accept/quality-checks.mjs",
+    "accept:dependabot": "node tests/accept/dependabot.mjs",
+    "accept:coverage-floor": "node tests/accept/coverage-floor.mjs",
+    "accept:check-all": "node tests/accept/check-all.mjs",
+    "accept:benchmark": "node tests/accept/benchmark.mjs",
+    "accept:site-brand": "node tests/accept/site-brand.mjs",
+    "accept:theme": "node tests/accept/theme.mjs",
+    "accept:report-brand": "node tests/accept/report-brand.mjs",
+    "repo-meta": "node tools/repo-meta.mjs",
+    "check:all": "node tools/check-all.mjs",
+    "check:coverage": "node tools/check-coverage.mjs",
+    "check:dependabot-settings": "node tools/check-dependabot-settings.mjs",
+    "benchmark": "node benchmarks/run.mjs"
   },
   "keywords": [
     "agentic-sdlc",

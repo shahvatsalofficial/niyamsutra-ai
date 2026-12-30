@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NiyamSutra Developer Guide</title>
 <style>
 :root{--bg:#f6f7f9;--fg:#15171a;--card:#fff;--mut:#5b6470;--line:#e3e6ea;--acc:#2457d6;--code:#eef1f5;--ok:#0a7d3b;--warn:#a15c00;--bad:#c4261d}
@@ -20,7 +20,26 @@ table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px;display
 .flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14px}.flow i{color:var(--mut);font-style:normal}
 details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}summary{cursor:pointer;font-weight:600}
 </style><style>@media (max-width:44rem){body{overflow-wrap:anywhere}main,body>div{max-width:100%}table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-wrap:normal}pre{overflow-x:auto;max-width:100%}img,svg{max-width:100%;height:auto}nav a,summary{display:inline-block;min-height:44px;padding:.65rem 0}}</style>
-</head><body><div class="layout">
+<!--ns--><link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<meta property="og:title" content="NiyamSutra AI">
+<style>:root{--bg: #F7F8FC; --fg: #16213A; --card: #FFFFFF; --mut: #4d5a73; --line: #dde2ec; --acc: #1f4bc0; --code: #F7F8FC; --on: #FFFFFF; --pass: #08672f; --ok: #08672f; --fail: #b3231b; --bad: #b3231b; --warn: #854b00; --skip: #535b66;}:root[data-theme=dark]{color-scheme:dark;--bg: #111a2d; --fg: #E9EDF6; --card: #131b2e; --mut: #a9b4ca; --line: #273350; --acc: #9db8ff; --code: #111a2d; --on: #0D1321; --pass: #3ddc84; --ok: #3ddc84; --fail: #ff7b72; --bad: #ff7b72; --warn: #f5b041; --skip: #a9b2bd;}
+.ns-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1150px;margin:0 auto;padding:8px 16px}.ns-bar .ns-brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--fg);font-weight:750;text-decoration:none}.ns-bar img{width:30px;height:30px}
+.ns-bar button{min-height:44px;padding:0 12px;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.step:before,.tabs button[aria-pressed=true],.filters button[aria-pressed=true]{color:var(--on)!important}:root[data-theme=dark] :is(.t,.tag){color:var(--on)}.t.High{background:var(--bad)}@media print{.ns-bar button{display:none}.ns-bar img{filter:grayscale(1)}}</style>
+<script>try{if(localStorage.theme==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0D1321'}}catch{}</script><!--/ns-->
+</head><body>
+<!--ns--><header class="ns-bar"><a class="brand ns-brand" href="../index.html"><img src="../favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a><button type="button" class="ns-theme">Light / dark</button></header><!--/ns--><div class="layout">
 <aside>
 <b>Start</b><a href="#what">1. What it is</a><a href="#prereq">2. Prerequisites</a><a href="#install">3. Install</a><a href="#setup">4. First-time setup</a>
 <b>Use</b><a href="#where">5. Where to find results</a><a href="#daily">6. Daily workflow</a><a href="#prompts">7. Prompts per tool</a><a href="#levels">8. Levels 1A-3C in depth</a>
@@ -46,7 +65,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 <div class="card info"><b>Mental model:</b> agents draft and write. Scripts check. A named human decides. Git keeps the proof. Nothing in the kit calls an AI API or sends data anywhere unless you run <code>artifact push --yes</code>.</div>
 
 <h2 id="prereq">2. Prerequisites</h2>
-<table><tr><th>Item</th><th>Need</th><th>Why / notes</th></tr>
+<table tabindex=0><tr><th>Item</th><th>Need</th><th>Why / notes</th></tr>
 <tr><td>Node.js 22 or newer</td><td><span class="tag req">REQUIRED</span></td><td>All kit scripts are plain Node (no <code>npm install</code>). Check: <code>node -v</code>. Uses built-in <code>fetch</code> (Node 22+).</td></tr>
 <tr><td>Git 2.30+</td><td><span class="tag req">REQUIRED</span></td><td>Gate reads branches, diffs and history. Project must be a git repo. On Windows use Git for Windows (hooks run in its sh).</td></tr>
 <tr><td>At least one AI coding tool</td><td><span class="tag req">REQUIRED</span></td><td>Claude Code, Cursor, Kiro, Antigravity, Copilot, Windsurf or any <code>AGENTS.md</code>-aware tool. The kit works without any, but then it is only a gate.</td></tr>
@@ -62,7 +81,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 
 <h2 id="install">3. Install</h2>
 <p>Run from the kit folder (<code>niyamsutra-ai</code>), pointing at your project:</p>
-<pre><code># Windows (cmd or PowerShell)
+<pre tabindex=0><code># Windows (cmd or PowerShell)
 install.cmd C:\work\myproject --tracker=jira --key=ABC --url=https://yourco.atlassian.net --owners=@lead1,@lead2
 
 # macOS / Linux / Git Bash
@@ -70,14 +89,14 @@ install.cmd C:\work\myproject --tracker=jira --key=ABC --url=https://yourco.atla
 
 # anywhere
 node install.mjs /work/myproject</code></pre>
-<table><tr><th>Option</th><th>Effect</th></tr>
+<table tabindex=0><tr><th>Option</th><th>Effect</th></tr>
 <tr><td><code>--tracker=jira|redmine</code> <code>--key=</code> <code>--url=</code></td><td>Tracker for <code>artifact push</code>. Redmine switches branch names to <code>type/123-name</code> (numeric ticket id).</td></tr>
 <tr><td><code>--owners=@a,@b</code></td><td>Writes <code>.github/CODEOWNERS</code> (only if the file does not exist).</td></tr>
 <tr><td><code>--tools=claude,cursor,...</code></td><td>Generate for these tools only. Default all 16: claude, cursor, kiro, antigravity, copilot, windsurf, agents, cline, roo, continue, amazonq, augment, trae, junie, zed, aider.</td></tr>
 <tr><td><code>--no-hooks</code> / <code>--no-ci</code></td><td>Skip git hooks / GitHub workflow, PR template, CODEOWNERS. <code>--no-git-config</code> writes hook files but does not run <code>git config core.hooksPath</code>.</td></tr>
 <tr><td><code>--profile=strict|standard</code></td><td><b>strict</b> turns every control on (see 14b and the <code>strict</code> config key). Default standard.</td></tr><tr><td><code>--force</code></td><td>Overwrite files you may have edited (config, constitution, workflow). Use with care.</td></tr></table>
 <h3>Or copy and paste (no installer)</h3><p>The kit contains ready-made folders in <code>ready/</code>: <code>ready/all-in-one/</code> (every tool) and <code>ready/by-tool/&lt;tool&gt;/</code> (one tool + <code>.niyamsutra</code>). Turn on hidden files, copy the <b>contents</b> into your project root, then run <code>git config core.hooksPath .githooks</code> and <code>node .niyamsutra/scripts/niyamsutra.mjs doctor</code>. If you already have a <code>CLAUDE.md</code>/<code>AGENTS.md</code>/<code>GEMINI.md</code>, paste only the block between <code>NIYAMSUTRA:BEGIN</code> and <code>NIYAMSUTRA:END</code>; if you have <code>.claude/settings.json</code>, merge the <code>hooks</code> entry. The installer does these merges for you and also detects your stack, so prefer it when you can. Rebuild the folders after changing the kit: <code>node tools/build-ready.mjs</code>.</p><h3>What the installer changes in your project</h3>
-<table><tr><th>Path</th><th>What</th><th>If it exists</th></tr>
+<table tabindex=0><tr><th>Path</th><th>What</th><th>If it exists</th></tr>
 <tr><td><code>.niyamsutra/</code></td><td>Kit: scripts, source rules/skills/agents/templates, config, docs, ledgers</td><td>scripts/docs/ci refreshed; <code>src/</code> and config kept</td></tr>
 <tr><td><code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>GEMINI.md</code>, <code>.github/copilot-instructions.md</code></td><td>One marked block <code>NIYAMSUTRA:BEGIN ... NIYAMSUTRA:END</code></td><td>Your text outside the block is kept</td></tr>
 <tr><td><code>.claude/settings.json</code></td><td>Claude Code hook: blocks <code>git push</code> without a fresh report and blocks <code>--no-verify</code></td><td>Merged into your existing settings</td></tr><tr><td><code>.clinerules .roo .continue .amazonq .augment .trae .junie .rules CONVENTIONS.md .aider.conf.yml</code></td><td>Rules for Cline, Roo, Continue, Amazon Q, Augment, Trae, Junie, Zed, Aider</td><td>Overwritten on <code>gen</code> (marked blocks in single files)</td></tr><tr><td><code>.claude/ .cursor/ .kiro/ .agents/ .windsurf/ .github/prompts/</code></td><td>Generated rules, skills, agents, commands (files prefixed <code>niyamsutra-</code>)</td><td>Overwritten on every <code>gen</code> (do not hand-edit)</td></tr>
@@ -101,7 +120,7 @@ node install.mjs /work/myproject</code></pre>
 </ol>
 
 <h2 id="where">5. Where to find results</h2>
-<table><tr><th>You want...</th><th>Look here</th></tr>
+<table tabindex=0><tr><th>You want...</th><th>Look here</th></tr>
 <tr><td><b>Overall status of 1A-3C (HTML)</b></td><td><code>.niyamsutra/reports/niyamsutra-report.html</code> = latest run (git-ignored, open in any browser; same data as <code>.json</code>). The <b>committed</b> copy is per branch: <code>.niyamsutra/reports/branches/&lt;branch&gt;-&lt;hash&gt;/niyamsutra-report.html|json</code> (two PRs never edit the same file). Refresh: run the gate, or <code>node .niyamsutra/scripts/niyamsutra.mjs report</code>.</td></tr>
 <tr><td>Result of the last gate run</td><td>Terminal output, and <code>.niyamsutra/data/last-gate.json</code> (git-ignored). The report reads this file, so run the full <b>gate before report</b>.</td></tr>
 <tr><td>CI result</td><td>GitHub &rarr; Actions &rarr; the run &rarr; jobs <i>NiyamSutra Gate, Secret scan, SAST (Semgrep), Dependency review</i>; the HTML report is attached as artifact <code>niyamsutra-report</code>. Weekly 3C: artifact <code>niyamsutra-quality-report</code>.</td></tr>
@@ -118,13 +137,13 @@ node install.mjs /work/myproject</code></pre>
 <li><b>Branch</b> from main: <code>git checkout -b feature/ABC-123-short-name</code>. The ticket id in the branch name is how artifacts, approvals and findings are linked.</li>
 <li><b>Ask the AI to run the workflow:</b> "Use niyamsutra-workflow for ABC-123". It runs BA &rarr; Architect &rarr; Developer &rarr; QA and creates artifacts in <code>.niyamsutra/artifacts/ABC-123/</code>.</li>
 <li><b>You read each artifact</b> (it must not be a rubber stamp). Fix by asking the AI, or edit the file. Then approve:
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs artifact lint
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs artifact lint
 node .niyamsutra/scripts/niyamsutra.mjs approve artifact --file .niyamsutra/artifacts/ABC-123/story-login.md --reviewer "First Last"</code></pre></li>
 <li><b>Code + tests together.</b> The developer agent implements in small steps. Commits: <code>feat(auth): add login throttle</code> and trailer <code>Co-Authored-By: &lt;tool&gt;</code> (most tools add it; if yours does not, add <code>AI-Assisted: yes</code>).</li>
 <li><b>PR-ready:</b> "Use niyamsutra-pr-ready". It runs <code>gate</code>, fixes causes, never bypasses. You can run it yourself any time: <code>node .niyamsutra/scripts/niyamsutra.mjs gate</code>.</li>
 <li><b>AI review:</b> "Use niyamsutra-review" (records findings) then "Use niyamsutra-review-disposition". Every finding ends resolved / rejected (reason) / deferred (ticket).</li>
 <li><b>Human approval of code</b> (you, after reading the diff and tests):
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs approve code --reviewer "First Last"
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs approve code --reviewer "First Last"
 git add .niyamsutra/data .niyamsutra/artifacts &amp;&amp; git commit -m "chore: record approvals for ABC-123"   # commit it yourself, no AI trailer</code></pre></li>
 <li><b>Push and open the PR.</b> The pre-push hook runs the full gate. Fill the PR template. CI repeats everything; required reviewers approve; merge.</li>
 <li><b>Docs and release notes:</b> "Use niyamsutra-release-notes".</li>
@@ -134,7 +153,7 @@ git add .niyamsutra/data .niyamsutra/artifacts &amp;&amp; git commit -m "chore: 
 <div class="card warn"><b>Order matters for approvals.</b> Approval is tied to <code>HEAD</code>. If an agent adds a commit after you approve, the gate says "newer than approval". Review again and re-approve. Do not approve first and let the agent keep working.</div>
 
 <h2 id="prompts">7. What to type in each AI tool</h2>
-<table><tr><th>Tool</th><th>How skills are used</th><th>Example</th></tr>
+<table tabindex=0><tr><th>Tool</th><th>How skills are used</th><th>Example</th></tr>
 <!--TOOLS:BEGIN-->
 <tr><td>Claude Code</td><td><code>CLAUDE.md, .claude/skills, .claude/agents</code><br>Open the project folder in Claude Code, type / and pick the skill, or write its name. A push guard hook is installed in .claude/settings.json.</td><td><code>/niyamsutra-testgen</code><br><span class="mut">install: <code>--tools=claude</code></span></td></tr>
 <tr><td>Cursor</td><td><code>.cursor/rules, .cursor/commands, .cursor/skills, .cursor/agents</code><br>Type / in Agent chat to pick a command or skill. Rules in .cursor/rules apply automatically.</td><td><code>/niyamsutra-testgen</code><br><span class="mut">install: <code>--tools=cursor</code></span></td></tr>
@@ -163,7 +182,7 @@ git add .niyamsutra/data .niyamsutra/artifacts &amp;&amp; git commit -m "chore: 
 </table>
 <p>Slash-command and steering behaviour differs by tool version. If a command does not appear, ask the tool to "read <code>.niyamsutra/src/skills/&lt;name&gt;/SKILL.md</code> and follow it": the content is identical.</p>
 <h3>Ready-made prompts</h3>
-<pre><code>New feature:      "Use niyamsutra-workflow for ABC-123. Stop for my approval after the story and after the design."
+<pre tabindex=0><code>New feature:      "Use niyamsutra-workflow for ABC-123. Stop for my approval after the story and after the design."
 Only the code:    "Use niyamsutra-codegen for task ABC-123-2. Tests in the same change. Run the gate."
 Bug:              "Use niyamsutra-debug. Reproduce, write the failing test first, fix root cause."
 Tests only:       "Use niyamsutra-testgen for the changed files and the acceptance criteria in ABC-123."
@@ -187,7 +206,7 @@ Release notes:    "Use niyamsutra-release-notes for commits since the last tag."
 
 <details open><summary>1C Standardized AI-generated work artifacts</summary>
 <p><b>Kit:</b> 21 templates: epic, story, acceptance-criteria, task, subtask, defect, change-request, test-case, estimate, worklog, standup, release-notes + requirements, tech-design, adr, api-contract, impl-plan, test-plan, review-notes, tech-doc, constitution-check. <code>artifact new</code> creates the skeleton, <code>artifact lint</code> rejects unfilled or missing sections, <code>artifact push</code> sends to Jira/Redmine.</p>
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs artifact new --type defect --title "Login fails on Safari" --ticket ABC-130 --by claude-code
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs artifact new --type defect --title "Login fails on Safari" --ticket ABC-130 --by claude-code
 # AI fills every &lt;FILL&gt; ...
 node .niyamsutra/scripts/niyamsutra.mjs artifact lint
 node .niyamsutra/scripts/niyamsutra.mjs artifact push .niyamsutra/artifacts/ABC-130/defect-login-fails-on-safari.md          # dry run
@@ -206,7 +225,7 @@ node .niyamsutra/scripts/niyamsutra.mjs artifact push .niyamsutra/artifacts/ABC-
 
 <details open><summary>2C AI-assisted review disposition</summary>
 <p><b>Kit:</b> a ledger. Categories: logic, architecture, coding-standard, security, performance, error-handling, test-coverage, duplicate-dead-code, dependency-license, documentation. States: open &rarr; resolved | rejected (reason &ge; 10 chars) | deferred (ticket + reason). Any open finding fails the gate.</p>
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs review add --category security --severity high --file src/a.ts --line 40 --summary "No rate limit"
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs review add --category security --severity high --file src/a.ts --line 40 --summary "No rate limit"
 node .niyamsutra/scripts/niyamsutra.mjs review import --file findings.json     # array of {category,severity,file,line,summary}
 node .niyamsutra/scripts/niyamsutra.mjs review resolve F-001
 node .niyamsutra/scripts/niyamsutra.mjs review reject  F-002 --reason "Handled by API gateway policy GW-12"
@@ -228,7 +247,7 @@ node .niyamsutra/scripts/niyamsutra.mjs review list --open</code></pre>
 
 <h2 id="cmds">9. Command reference</h2>
 <p>Run as <code>node .niyamsutra/scripts/niyamsutra.mjs &lt;cmd&gt;</code>, or the wrappers <code>.niyamsutra\niyamsutra.cmd</code> (Windows) / <code>.niyamsutra/niyamsutra.sh</code>. Exit code 1 = failure.</p>
-<table><tr><th>Command</th><th>What</th></tr>
+<table tabindex=0><tr><th>Command</th><th>What</th></tr>
 <tr><td><code>gen [--check]</code></td><td>Regenerate all tool files from <code>.niyamsutra/src</code>. <code>--check</code> only reports drift (exit 1).</td></tr>
 <tr><td><code>gate</code></td><td>Full gate on the branch vs base; also writes the report. Flags: <code>--fast</code> (no tool commands), <code>--staged</code> (only staged changes, used by pre-commit), <code>--strict</code> (unconfigured/missing tool = FAIL), <code>--ci</code> (missing tool = FAIL; auto when env <code>CI</code> set).</td></tr>
 <tr><td><code>artifact new --type T --title "..." [--ticket K-1] [--by tool]</code></td><td>Create from template (ticket defaults from branch).</td></tr>
@@ -241,14 +260,14 @@ node .niyamsutra/scripts/niyamsutra.mjs review list --open</code></pre>
 <tr><td><code>doctor</code></td><td>Setup health check.</td></tr>
 <tr><td><code>protect [--branch main] [--reviewers 2] [--apply]</code></td><td>GitHub branch protection (prints unless <code>--apply</code>).</td></tr></table>
 <h3>Environment variables</h3>
-<table><tr><th>Name</th><th>Use</th></tr>
+<table tabindex=0><tr><th>Name</th><th>Use</th></tr>
 <tr><td><code>NIYAMSUTRA_BASE</code></td><td>Base ref for diffs, e.g. <code>origin/develop</code>. Else auto: CI base branch, config <code>pr.base</code>, origin/main, origin/master, main, master.</td></tr>
 <tr><td><code>NIYAMSUTRA_ROOT</code></td><td>Project root override (rare).</td></tr>
 <tr><td><code>NIYAMSUTRA_TRACKER_TOKEN</code>, <code>NIYAMSUTRA_TRACKER_USER</code></td><td>Tracker API access. Never commit.</td></tr>
 <tr><td><code>NIYAMSUTRA_COVERAGE_THRESHOLD</code></td><td>Set by the gate for your coverage command (number).</td></tr></table>
 
 <h2 id="config">10. Config reference (<code>.niyamsutra/niyamsutra.config.json</code>)</h2>
-<table><tr><th>Key</th><th>Default</th><th>Meaning</th></tr>
+<table tabindex=0><tr><th>Key</th><th>Default</th><th>Meaning</th></tr>
 <tr><td><code>tools</code></td><td>all 7</td><td>Which tools <code>gen</code> writes for.</td></tr>
 <tr><td><code>tracker.kind / baseUrl / projectKey / ticketPattern</code></td><td>none</td><td>Jira: baseUrl <code>https://co.atlassian.net</code>, key <code>ABC</code>. Redmine: baseUrl, projectKey = project identifier.</td></tr>
 <tr><td><code>branches.pattern / protected</code></td><td>type/KEY-1-name; main, master, develop</td><td>Regex; protected branches skip the name check.</td></tr>
@@ -263,7 +282,7 @@ node .niyamsutra/scripts/niyamsutra.mjs review list --open</code></pre>
 <tr><td><code>required.skills</code></td><td>the 10 library skills</td><td>Checked by report 1B.</td></tr></table>
 
 <h2 id="files">11. Files and git policy</h2>
-<table><tr><th>Path</th><th>Commit?</th><th>Edit by hand?</th></tr>
+<table tabindex=0><tr><th>Path</th><th>Commit?</th><th>Edit by hand?</th></tr>
 <tr><td><code>.niyamsutra/src/**</code> (constitution, skills, agents, templates)</td><td>Yes</td><td><b>Yes</b> - this is the source of truth</td></tr>
 <tr><td><code>.niyamsutra/niyamsutra.config.json</code></td><td>Yes</td><td>Yes</td></tr>
 <tr><td><code>.niyamsutra/scripts, docs, ci, niyamsutra.sh/.cmd</code></td><td>Yes</td><td>No (replaced on upgrade)</td></tr>
@@ -291,7 +310,7 @@ node .niyamsutra/scripts/niyamsutra.mjs review list --open</code></pre>
 <p>Always run the <b>full gate</b> first, then <code>report</code>. CI does both in order.</p>
 
 <h2 id="roles">14. Who does what</h2>
-<table><tr><th>Person</th><th>Does</th></tr>
+<table tabindex=0><tr><th>Person</th><th>Does</th></tr>
 <tr><td>Developer</td><td>Branch per ticket; drives the AI through the workflow; reads and approves artifacts; reviews diff + tests; <code>approve code</code>; closes review findings; logs escapes.</td></tr>
 <tr><td>Reviewer / code owner</td><td>GitHub review (required). Checks the findings table, tests quality, the approver's claim. Should not be the same person if <code>independentReviewer</code> is on.</td></tr>
 <tr><td>Tech lead / admin</td><td>Owns the constitution; sets config, CODEOWNERS, branch protection; reads the weekly 3C report; decides thresholds.</td></tr>
@@ -299,7 +318,7 @@ node .niyamsutra/scripts/niyamsutra.mjs review list --open</code></pre>
 <tr><td>AI agents</td><td>Draft, code, test, review. Never approve, never push to tracker unasked, never bypass the gate.</td></tr></table>
 
 <h2 id="security">14b. Security model: what is enforced, and by what</h2>
-<table><tr><th>Control</th><th>Strength</th><th>Why</th></tr>
+<table tabindex=0><tr><th>Control</th><th>Strength</th><th>Why</th></tr>
 <tr><td>CI gate + branch protection (public or paid repos)</td><td>Strong</td><td>The platform blocks the merge; the gate in CI runs the BASE branch scripts, so a PR cannot weaken its own gate.</td></tr>
 <tr><td>GitHub PR review read by CI</td><td>Strong for the approval itself</td><td>A person cannot type another user's review into a file. On Free private repos it is a red/green check, not a blocker.</td></tr>
 <tr><td>Git hooks, Claude Code hook</td><td>Convenience</td><td>Skippable (<code>--no-verify</code>, other shells, other tools). They catch honest mistakes early.</td></tr>
@@ -310,12 +329,12 @@ node .niyamsutra/scripts/niyamsutra.mjs review list --open</code></pre>
 <p><b>Human-only commands</b> (an AI agent must never run them): <code>approve code|artifact</code>, <code>review reject|defer</code>, <code>maturity mark</code>. Claude Code blocks them; in other tools the rules say so. Everything an agent may do: create and lint artifacts, record findings, resolve findings with a real commit, run the gate, fix.</p>
 <h2 id="newin14">14b. Platform questions, tools you use, project review, documents</h2>
 <p><b>Everything in one place (stages, commands, reports, conditions): <a href="complete-guide.html">complete-guide.html</a> / complete-guide.md. Every scan check and how it is detected: <a href="scan-guide.html">scan-guide.html</a>.</b></p>
-<table><tr><th>Feature</th><th>Command</th><th>What it does</th></tr>
+<table tabindex=0><tr><th>Feature</th><th>Command</th><th>What it does</th></tr>
 <tr><td>Platform and tool questions</td><td><code>setup</code></td><td>Saves where the code is hosted (GitHub Free / Team / Enterprise, GitLab, Azure, Bitbucket, other), the plan, where CI is defined, which platform controls are on, which AI tools you use, and the document format. Interactive in a terminal; flags for scripts and AI tools (they must ask you first). Unknown platform facts show as UNKNOWN in the scan, not as missing.</td></tr>
 <tr><td>Only your tools</td><td><code>setup --tools=cursor,claude [--prune]</code></td><td>Rule/skill files are generated only for the listed tools. <code>--prune</code> deletes the generated files of the others (never your own text; shared files only lose the kit block). The installer detects tools already in the repo.</td></tr>
 <tr><td>Project review</td><td><code>project-review</code></td><td>Which documents exist, their format and tools, real commit/branch conventions (with suggestions), logo and colours. Writes <code>.niyamsutra/reports/project-review.md</code> and a block in the project context.</td></tr>
 <tr><td>Documents</td><td><code>doc types | new | lint | html | list</code></td><td>Technical, Architecture, Functional, Flow, API, Data model, User guide, Runbook, Onboarding at level 1/2/3. Never created without type, level and title. Markdown by default; <code>doc html</code> adds a single themed HTML page (project logo/colours, else default).</td></tr></table>
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs setup --platform=github --plan=enterprise-cloud --ci=central --declare=branchProtection,requiredChecks,secretScanning
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs setup --platform=github --plan=enterprise-cloud --ci=central --declare=branchProtection,requiredChecks,secretScanning
 node .niyamsutra/scripts/niyamsutra.mjs project-review
 node .niyamsutra/scripts/niyamsutra.mjs doc new --type architecture --level 2 --title "Checkout" --html
 node .niyamsutra/scripts/niyamsutra.mjs doc lint docs/checkout-architecture.md
@@ -353,14 +372,14 @@ node .niyamsutra/scripts/niyamsutra.mjs doc html docs/checkout-architecture.md -
 <h2 id="maturity">15. Maturity scan of an existing codebase</h2>
 <p>For a project that already exists (brownfield) run, after installing the kit:</p>
 <p><b>No install yet?</b> From the kit folder: <code>scan.cmd &lt;project&gt;</code> / <code>./scan.sh &lt;project&gt;</code> / <code>node scan.mjs &lt;project&gt;</code> scans any folder (any language, git or not) and writes <code>&lt;project&gt;/.niyamsutra/reports/niyamsutra-maturity.html</code> only (<code>--out dir</code> to write elsewhere). Kit-related items show MISSING until installed.</p>
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs maturity            # scan + report (alias: scan)
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs maturity            # scan + report (alias: scan)
 node .niyamsutra/scripts/niyamsutra.mjs maturity --no-gh    # skip the GitHub CLI platform probe
 node .niyamsutra/scripts/niyamsutra.mjs maturity --min-level 2   # exit 1 if below level 2 (use in CI)
 node .niyamsutra/scripts/niyamsutra.mjs maturity mark 2B.protection done --note "enforced by org policy"   # things a scan cannot see
 node .niyamsutra/scripts/niyamsutra.mjs maturity unmark 2B.protection</code></pre>
 <p><b>Result:</b> <code>.niyamsutra/reports/niyamsutra-maturity.html</code> (+ <code>.json</code>). Contains: level reached (0-3; a level counts at 80% of its weighted checks), score per level, the platform detected, "what changed since the last scan", a prioritised <b>Do next</b> list, and 46 checks grouped 1A-3C. Every check shows DONE / PARTIAL / MISSING / N/A, the evidence found, the next step, the command to run, and the GitHub Free workaround.</p>
 <p><b>Completed / updated tracking:</b> state is saved in <code>.niyamsutra/reports/maturity-state.json</code> (commit it). Each re-scan compares with the last one: a check that becomes done is stamped <b>COMPLETED</b> with its date (kept), one that moves between states is <b>UPDATED</b> (history of the last 20 changes is kept), one that was done and went backwards is <b>REGRESSED</b>, new checks are <b>NEW</b>. Unchanged scans write no noise. Manual marks are shown as "manual" with who and why, and the auto result is shown next to it.</p>
-<table><tr><th>Area</th><th>What the scan looks at (examples)</th></tr>
+<table tabindex=0><tr><th>Area</th><th>What the scan looks at (examples)</th></tr>
 <tr><td>1A</td><td>constitution topics, project context filled, rule files in sync, linter/formatter config committed, git hooks active, CODEOWNERS, README/CONTRIBUTING, PR template</td></tr>
 <tr><td>1B</td><td>required skills, 6 roles, AI tools present in the repo but not managed</td></tr>
 <tr><td>1C</td><td>templates, artifacts valid, tracker configured, artifacts logged in the tracker</td></tr>
@@ -373,7 +392,7 @@ node .niyamsutra/scripts/niyamsutra.mjs maturity unmark 2B.protection</code></pr
 
 <h2 id="free">16. Using the kit on GitHub Free</h2>
 <p>The scan detects the plan when the GitHub CLI is installed and logged in (<code>gh auth login</code>): public vs private, and whether branch protection is available. Without <code>gh</code> it shows "plan unknown" and lists the workarounds anyway. Facts used (verify on your plan, GitHub changes pricing): on <b>Free + private repo</b> there is no branch protection or required reviewers, no CodeQL code scanning, no secret scanning/push protection, no dependency-review action (all need GitHub Advanced Security), and Actions gives 2,000 minutes/month (Windows 2x, macOS 10x). <b>Public repos</b> have all of these free. Dependabot alerts and updates are free everywhere.</p>
-<table><tr><th>Need</th><th>Not on Free private</th><th>Free workaround the kit provides</th></tr>
+<table tabindex=0><tr><th>Need</th><th>Not on Free private</th><th>Free workaround the kit provides</th></tr>
 <tr><td>Required reviewers + required checks</td><td>Branch protection</td><td>(1) Make the repo public if allowed. (2) <code>.github/workflows/niyamsutra-main-watch.yml</code>: every push to main must belong to a PR with an approving review, else an issue is opened and the run fails (detects, cannot prevent). (3) Gatekeeper merge: only 1-2 maintainers have Write access and merge with <code>node .niyamsutra/scripts/niyamsutra.mjs merge &lt;PR&gt; --yes</code> (checks: PR open, not draft, required checks green, an approving review from someone other than the author, no change requests; then squash-merge). (4) Local pre-push hook + Claude hook still block bad pushes on machines that have the kit. (5) Or host on GitLab Free / Azure DevOps, which have free branch policies.</td></tr>
 <tr><td>Secret scanning</td><td>GHAS</td><td>Built-in regex scan in the pre-commit hook and gate + the gitleaks job in CI.</td></tr>
 <tr><td>CodeQL / SAST</td><td>GHAS</td><td>Semgrep OSS job (any language).</td></tr>
@@ -402,7 +421,7 @@ node .niyamsutra/scripts/niyamsutra.mjs maturity unmark 2B.protection</code></pr
 </ul></div>
 
 <h2 id="trouble">18. Troubleshooting</h2>
-<table><tr><th>Symptom</th><th>Cause / fix</th></tr>
+<table tabindex=0><tr><th>Symptom</th><th>Cause / fix</th></tr>
 <tr><td>Gate: everything WARN "not configured"</td><td>Fill <code>commands</code> in config (monorepo: <code>cd app &amp;&amp; npm test</code>).</td></tr>
 <tr><td>2A fails but only config/docs changed</td><td>Add the path regex to <code>tests.exempt</code>.</td></tr>
 <tr><td>Size check fails</td><td>Split the PR. Add generated paths to <code>pr.ignore</code>.</td></tr>
@@ -438,4 +457,5 @@ node .niyamsutra/scripts/niyamsutra.mjs maturity unmark 2B.protection</code></pr
 <h2 id="uninstall">21. Upgrade and uninstall</h2>
 <p><b>Upgrade:</b> get the new kit, read its <code>CHANGELOG.md</code>, run its installer on the project again. The installer keeps a manifest of what it wrote: kit-owned files (scripts, docs, CI templates, hooks, version, changelog) are refreshed; files you never edited under <code>.niyamsutra/src</code> are upgraded; files you edited are kept and the new default is written next to them as <code>*.kit-new</code> (only when the kit actually changed that file); new config keys are added with defaults, your values are never touched. It prints "upgraded from X". Then run <code>gen</code>, <code>doctor</code>, the gate, and commit.</p>
 <p><b>Uninstall</b> (no command yet): delete <code>.niyamsutra/</code>, <code>.githooks/</code>, <code>.github/workflows/niyamsutra.yml</code>, <code>niyamsutra-main-watch.yml</code>, <code>.github/dependabot.yml</code> and <code>pull_request_template.md</code> (if untouched), generated <code>niyamsutra-*</code> files and folders under <code>.claude .cursor .kiro .agents .windsurf .clinerules .roo .continue .amazonq .augment .trae .junie .github/prompts</code>, the NiyamSutra marker block in <code>CLAUDE.md AGENTS.md GEMINI.md CONVENTIONS.md .rules .junie/guidelines.md .github/copilot-instructions.md</code>, the NiyamSutra hook in <code>.claude/settings.json</code>, the NiyamSutra block in <code>.gitattributes</code> / <code>.gitignore</code>; then <code>git config --unset core.hooksPath</code>. Remove the required checks from branch protection first or merges will hang.</p>
-</main></div></body></html>
+</main></div><!--ns--><footer class="ns-bar"><a class="brand ns-brand" href="../index.html"><img src="../favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a></footer><script>(()=>{const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'#0D1321':'#FFFFFF';try{localStorage.theme=n}catch{}};document.querySelector('.ns-theme')?.addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));document.querySelector('#theme')?.addEventListener('click',()=>set(d.theme))})()</script><!--/ns-->
+</body></html>

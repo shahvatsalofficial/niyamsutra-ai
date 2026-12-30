@@ -35,6 +35,10 @@ jobs:
           test -z "$(git status --porcelain)"
       - name: No broken links
         run: node tools/check-links.mjs
+      - name: Versions agree, skill folders are complete, pins can be updated
+        run: node tools/check-versions.mjs && node tools/check-skills.mjs && node tools/check-pins.mjs
+      - name: Coverage does not fall below the floor
+        run: node tools/check-coverage.mjs
 
   workflows:
     name: workflow lint
@@ -44,10 +48,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
-        with:
-          args: -color
+      - name: Lint the workflows
+        run: |
+          docker build -q -t actionlint .github/actionlint
+          docker run --rm -v "$PWD:/repo" -w /repo actionlint -color
       - name: Lint the workflow this kit installs in other projects
-        uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # 1.7.12
-        with:
-          args: -color payload/ci/github-niyamsutra.yml payload/ci/github-niyamsutra-main-watch.yml
+        run: docker run --rm -v "$PWD:/repo" -w /repo actionlint -color payload/ci/github-niyamsutra.yml payload/ci/github-niyamsutra-main-watch.yml

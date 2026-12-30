@@ -1,4 +1,5 @@
 $ npx niyamsutra approve code --reviewer "AI Assistant"
-NiyamSutra: approve records a HUMAN decision and cannot run in an AI agent shell (one of CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, NIYAMSUTRA_AI, CURSOR_AGENT, GEMINI_CLI, KIRO_AGENT, CODEX_AGENT is set). Open your own terminal and run it there.
+NiyamSutra: approve records a HUMAN decision and cannot run in an AI agent shell: CLAUDECODE is set. Open your own terminal and run it there.
+  help NS-HUMAN-ONLY: https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/18-error-help.html#ns-human-only  (offline: node .niyamsutra/scripts/niyamsutra.mjs explain NS-HUMAN-ONLY)
 
 [exit code 1]

@@ -71,3 +71,5 @@ The NiyamSutra AI name and logo belong to the project owner, Vatsal Shah. The Ap
 ## Check
 
 `node tools/check-brand.mjs` checks this folder. `node tests/accept/brand.mjs` also proves that the check catches planted faults.
+
+The `theme` block of `brand-tokens.json` holds every colour of the website (light, dark, diagrams); `tools/build-site.mjs` writes the CSS and diagrams from it.

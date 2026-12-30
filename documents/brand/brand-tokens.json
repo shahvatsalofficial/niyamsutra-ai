@@ -14,6 +14,19 @@
     "deep": "#0D1321",
     "fog": "#E9EDF6"
   },
+  "theme": {
+    "light": { "ink": "niyam-navy", "ink-soft": "#4d5a73", "paper": "white", "surface": "paper", "card": "white", "line": "#dde2ec", "thread": "deep-saffron", "thread-ink": "saffron-ink", "on-thread": "white", "link": "#1f4bc0", "term": "#111a2e", "term-ink": "#e8edf7", "band": "niyam-navy", "band-ink": "white", "band-soft": "#c3cce0" },
+    "dark": { "ink": "fog", "ink-soft": "#a9b4ca", "paper": "deep", "surface": "#111a2d", "card": "#131b2e", "line": "#273350", "thread": "sutra-saffron", "thread-ink": "glow", "on-thread": "#16100a", "link": "#9db8ff", "term": "#070c17", "band": "#19233a", "band-soft": "#a9b4ca" },
+    "fixed": { "term-line": "#222e4a", "term-dot": "#3a4766", "term-button": "#1b2640", "term-fail": "#ff9b8a", "term-pass": "#8fe0bd", "band-line": "#6b7794", "shadow": "niyam-navy" },
+    "status": {
+      "light": { "pass": "#08672f", "ok": "#08672f", "fail": "#b3231b", "bad": "#b3231b", "warn": "#854b00", "skip": "#535b66" },
+      "dark": { "pass": "#3ddc84", "ok": "#3ddc84", "fail": "#ff7b72", "bad": "#ff7b72", "warn": "#f5b041", "skip": "#a9b2bd" }
+    },
+    "diagram": {
+      "light": { "ink": "niyam-navy", "soft": "#4d5a73", "line": "#cdd4e1", "paper": "white", "tint": "#f3f5fa", "thread": "saffron-ink", "threadTint": "#fdf0e6", "blue": "#2a5bd7", "blueTint": "#e9effd", "pass": "#0f7a4f", "passTint": "#e5f5ee", "fail": "#b3261e", "failTint": "#fdecea", "mute": "#aab3c5" },
+      "dark": { "ink": "fog", "soft": "#a9b4ca", "line": "#33415f", "paper": "#131b2e", "tint": "#19233a", "thread": "sutra-saffron", "threadTint": "#33241a", "blue": "#7ea2ff", "blueTint": "#1b2846", "pass": "#5fd0a1", "passTint": "#132f27", "fail": "#ff8f80", "failTint": "#371d20", "mute": "#596583" }
+    }
+  },
   "textPairs": [
     {
       "text": "niyam-navy",

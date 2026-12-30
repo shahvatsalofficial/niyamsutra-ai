@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NiyamSutra Getting Started</title>
 <style>
 :root{--bg:#f6f7f9;--fg:#15171a;--card:#fff;--mut:#5b6470;--line:#e3e6ea;--acc:#2457d6;--code:#eef1f5;--ok:#0a7d3b;--warn:#a15c00}
@@ -19,7 +19,26 @@ table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px;display
 .copy{float:right;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:12.5px}
 details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:8px 0}summary{cursor:pointer;font-weight:600}
 </style><style>@media (max-width:44rem){body{overflow-wrap:anywhere}main,body>div{max-width:100%}table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-wrap:normal}pre{overflow-x:auto;max-width:100%}img,svg{max-width:100%;height:auto}nav a,summary{display:inline-block;min-height:44px;padding:.65rem 0}}</style>
-</head><body><main>
+<!--ns--><link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="../site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<meta property="og:title" content="NiyamSutra AI">
+<style>:root{--bg: #F7F8FC; --fg: #16213A; --card: #FFFFFF; --mut: #4d5a73; --line: #dde2ec; --acc: #1f4bc0; --code: #F7F8FC; --on: #FFFFFF; --pass: #08672f; --ok: #08672f; --fail: #b3231b; --bad: #b3231b; --warn: #854b00; --skip: #535b66;}:root[data-theme=dark]{color-scheme:dark;--bg: #111a2d; --fg: #E9EDF6; --card: #131b2e; --mut: #a9b4ca; --line: #273350; --acc: #9db8ff; --code: #111a2d; --on: #0D1321; --pass: #3ddc84; --ok: #3ddc84; --fail: #ff7b72; --bad: #ff7b72; --warn: #f5b041; --skip: #a9b2bd;}
+.ns-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1150px;margin:0 auto;padding:8px 16px}.ns-bar .ns-brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--fg);font-weight:750;text-decoration:none}.ns-bar img{width:30px;height:30px}
+.ns-bar button{min-height:44px;padding:0 12px;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.step:before,.tabs button[aria-pressed=true],.filters button[aria-pressed=true]{color:var(--on)!important}:root[data-theme=dark] :is(.t,.tag){color:var(--on)}.t.High{background:var(--bad)}@media print{.ns-bar button{display:none}.ns-bar img{filter:grayscale(1)}}</style>
+<script>try{if(localStorage.theme==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0D1321'}}catch{}</script><!--/ns-->
+</head><body>
+<!--ns--><header class="ns-bar"><a class="brand ns-brand" href="../index.html"><img src="../favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a><button type="button" class="ns-theme">Light / dark</button></header><!--/ns--><main>
 <h1>NiyamSutra Getting Started</h1>
 <p class="mut">Kit version 0.1.0 · <a href="user-guide.html">full manual</a> · <a href="complete-guide.html">complete guide</a> · <a href="audit-report.html">audit report</a> · check your version: <code>node .niyamsutra/scripts/niyamsutra.mjs version</code></p>
 <p class="lead">From zero to your first report in about 20 minutes. No experience with the kit needed. Every step has the exact command and what you should see.</p>
@@ -28,7 +47,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 <div class="card info"><b>What is this?</b> A kit you put into a project. After that, every AI tool you use (Claude Code, Cursor, Kiro, Antigravity, Copilot and 11 more) follows the same rules, a script blocks bad changes (no tests, secrets, giant PRs, no human approval), and two HTML pages tell you where the project stands: the <b>report</b> (is this change OK?) and the <b>maturity scan</b> (how mature is the whole project, what to do next?).</div>
 
 <h2 id="need">1. What you need (5 minutes)</h2>
-<table><tr><th>Thing</th><th>Check it</th><th>If missing</th></tr>
+<table tabindex=0><tr><th>Thing</th><th>Check it</th><th>If missing</th></tr>
 <tr><td>Node.js 22 or newer</td><td>Open a terminal, type <code>node -v</code>. Should print <code>v18...</code> or higher.</td><td>Install from nodejs.org (LTS).</td></tr>
 <tr><td>Git</td><td><code>git --version</code></td><td>Install from git-scm.com. Windows: choose "Git Bash" during setup.</td></tr>
 <tr><td>Your project is a git repo</td><td>In the project folder: <code>git status</code> works.</td><td><code>git init</code> in the project folder.</td></tr>
@@ -37,7 +56,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 <p class="mut">How to open a terminal: Windows - press the Windows key, type "PowerShell", Enter. Mac - Cmd+Space, type "Terminal". VS Code / Cursor - menu Terminal &rarr; New Terminal (it opens inside your project).</p>
 
 <h2 id="path">2. Pick a path</h2>
-<table><tr><th></th><th>Path A: Installer (recommended)</th><th>Path B: Copy and paste</th></tr>
+<table tabindex=0><tr><th></th><th>Path A: Installer (recommended)</th><th>Path B: Copy and paste</th></tr>
 <tr><td>Good for</td><td>Most people. Detects your tech, merges with files you already have, turns on git hooks.</td><td>No terminal comfort, locked-down machines, or you want to see every file first.</td></tr>
 <tr><td>You do</td><td>Run one command.</td><td>Copy one folder's contents into your project, then run 2 commands.</td></tr></table>
 
@@ -47,7 +66,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 <h3 id="oneclick">Path 0 - One click (easiest, any system)</h3>
 <div class="card ok"><b>Windows:</b> double-click <code>NiyamSutra-Setup.cmd</code> in the kit folder, or <b>drag your project folder onto it</b>.<br><b>macOS:</b> double-click <code>NiyamSutra-Setup.command</code> (first time: right-click &rarr; Open).<br><b>Linux / Git Bash:</b> <code>./niyamsutra-setup.sh /path/to/project</code><br>Works for one project or a folder that holds many projects.</div>
 <p>It finds the AI tools you use (in the project first, then on this computer), shows a plan, and after you press Enter installs the kit, reviews the project, generates the files, checks the setup, scans maturity, exports the prompts (and the Claude Cowork plugin, Kiro Crew, CrewAI, Goose files for the tools you use) and opens the report. It never commits, pushes or approves. Safe to run again.</p>
-<pre><code># no questions, for scripts and CI
+<pre tabindex=0><code># no questions, for scripts and CI
 node one-click.mjs /path/to/project --yes --tools=claude,cursor
 # only show the plan
 node one-click.mjs /path/to/project --dry-run</code></pre>
@@ -57,7 +76,7 @@ node one-click.mjs /path/to/project --dry-run</code></pre>
 <div class="steps">
 <div class="step"><b>Open a terminal in the kit folder.</b> Windows: open the folder in File Explorer, click the address bar, type <code>powershell</code>, Enter. Mac/Linux: <code>cd</code> to it.</div>
 <div class="step"><b>Run the installer.</b>
-<pre><code># Windows PowerShell or cmd
+<pre tabindex=0><code># Windows PowerShell or cmd
 .\install.cmd C:\work\my-shop
 
 # Mac / Linux / Git Bash
@@ -67,14 +86,14 @@ node one-click.mjs /path/to/project --dry-run</code></pre>
 node install.mjs /path/to/my-shop</code></pre>
 Add options when you want them: <code>--tracker=jira --key=ABC --url=https://yourco.atlassian.net</code> (or <code>--tracker=redmine</code>), <code>--owners=@lead1,@lead2</code>, <code>--tools=claude,cursor</code> (only these tools), <code>--no-ci</code> (no GitHub workflow).</div>
 <div class="step"><b>Read the last lines.</b> You should see <code>NiyamSutra installed in ...</code>, the tools list and the stack it detected (for example "Node.js", "Python"). If you see <code>git hooks: NOT set</code> it tells you the one command to run.</div>
-<div class="step"><b>Check it:</b> <pre><code>cd /path/to/my-shop
+<div class="step"><b>Check it:</b> <pre tabindex=0><code>cd /path/to/my-shop
 node .niyamsutra/scripts/niyamsutra.mjs doctor</code></pre> Lines starting <code>[OK]</code> are good, <code>[WARN]</code> are things to fix later, <code>[BAD]</code> must be fixed now.</div>
 </div>
 
 <h3 id="pertool">Path A2 - Install only the tools you use</h3>
 <p>Rule, skill, agent and workflow files are made only for the tools you list. One line per tool (replace <code>PROJECT</code>); several tools: <code>--tools=claude,cursor,kiro</code>.</p>
 <!--TOOLTABLE:BEGIN-->
-<table><tr><th>Your tool</th><th>Install only this tool</th><th>Start a ticket (after install)</th><th>Files it uses</th></tr>
+<table tabindex=0><tr><th>Your tool</th><th>Install only this tool</th><th>Start a ticket (after install)</th><th>Files it uses</th></tr>
 <tr><td><b>Claude Code</b></td><td><code>node install.mjs PROJECT --tools=claude</code></td><td><code>/niyamsutra-workflow</code></td><td><code>CLAUDE.md, .claude/skills, .claude/agents</code></td></tr>
 <tr><td><b>Cursor</b></td><td><code>node install.mjs PROJECT --tools=cursor</code></td><td><code>/niyamsutra-workflow</code></td><td><code>.cursor/rules, .cursor/commands, .cursor/skills, .cursor/agents</code></td></tr>
 <tr><td><b>Kiro</b></td><td><code>node install.mjs PROJECT --tools=kiro</code></td><td><code>#niyamsutra-workflow</code></td><td><code>.kiro/steering, .kiro/skills, .kiro/agents</code></td></tr>
@@ -104,7 +123,7 @@ node .niyamsutra/scripts/niyamsutra.mjs doctor</code></pre> Lines starting <code
 
 <h3 id="many">Path C - A folder with MANY projects</h3>
 <p>One folder that holds several projects (each with its own <code>.git</code>, <code>package.json</code>, <code>pom.xml</code>, <code>go.mod</code> ...)? Do not install into the folder itself. Run from the kit folder:</p>
-<pre><code># see what it finds (installs nothing)
+<pre tabindex=0><code># see what it finds (installs nothing)
 node install.mjs /path/to/all-projects
 
 # install in every project it found, same tools everywhere
@@ -120,7 +139,7 @@ node install.mjs /path/to/all-projects --all --depth=3</code></pre>
 <div class="step"><b>Open</b> <code>niyamsutra-ai/ready/</code>. Pick <code>all-in-one/</code> (all tools) or <code>by-tool/&lt;your tool&gt;/</code> (for example <code>by-tool/cursor</code>).</div>
 <div class="step"><b>Select everything inside</b> that folder (Ctrl+A) and copy it into the <b>root of your project</b> (the folder that has your <code>.git</code> folder). Say "merge" if asked about same-named folders. If you already have <code>CLAUDE.md</code>, <code>AGENTS.md</code> or <code>GEMINI.md</code>, do not overwrite: open the kit's one and copy only the part between <code>NIYAMSUTRA:BEGIN</code> and <code>NIYAMSUTRA:END</code> into yours.</div>
 <div class="step"><b>Turn on the git hooks and check:</b>
-<pre><code>git config core.hooksPath .githooks
+<pre tabindex=0><code>git config core.hooksPath .githooks
 node .niyamsutra/scripts/niyamsutra.mjs doctor</code></pre></div>
 </div>
 <div class="card warn"><b>Path B limits:</b> it does not detect your tech (you fill the commands yourself in step 4) and does not merge <code>.claude/settings.json</code> (copy the <code>hooks</code> part by hand if you already have one).</div>
@@ -128,12 +147,12 @@ node .niyamsutra/scripts/niyamsutra.mjs doctor</code></pre></div>
 <h2 id="setup">4. Set up (10 minutes, once per project)</h2>
 <div class="steps">
 <div class="step"><b>Tell the kit where your code lives and which tools you use</b> (this is what makes the maturity report correct for GitHub Enterprise, GitLab, central CI and so on):
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs setup</code></pre>
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs setup</code></pre>
 It asks: hosting and plan (GitHub Free / Team / Enterprise, GitLab, Azure, other), where CI is defined (this repo or centrally), which platform controls are already on, which IDEs / AI tools your team uses (only those get rule files) and whether documents are Markdown only or Markdown + HTML. Or in one line: <code>setup --platform=github --plan=enterprise-cloud --ci=central --declare=branchProtection,secretScanning --tools=cursor,claude --prune</code>. Your AI tool can do it for you: "Use niyamsutra-setup" (it asks you, it does not guess). Details: <a href="scan-guide.html">scan-guide.html</a>.</div>
 <div class="step"><b>Let the kit review how your project already works:</b> <code>node .niyamsutra/scripts/niyamsutra.mjs project-review</code>. Read-only. It finds your documents (README, architecture, API spec, runbook...), their format, your commit and branch style, your logo and colours, and writes them into the project context.</div>
 <div class="step"><b>Tell the AI about your project.</b> Open <code>.niyamsutra/src/constitution/00-project-context.md</code>. Replace each <code>&lt;FILL ...&gt;</code> with one or two lines: what the product is, languages and frameworks, the folder map, key terms. <i>Or ask your AI tool</i> (see prompts below: "Fill project context").</div>
 <div class="step"><b>Tell the gate how to build and test.</b> Open <code>.niyamsutra/niyamsutra.config.json</code>, find <code>"commands"</code>. Put the real commands you already use. The installer filled what it could guess; check them.
-<pre><code>"commands": {
+<pre tabindex=0><code>"commands": {
   "build":    "npm run build",
   "test":     "npm test",
   "coverage": "npm run coverage",
@@ -148,7 +167,7 @@ A step can also be a list for monorepos: <code>"test": ["cd api &amp;&amp; npm t
 <div class="step"><b>Refresh generated files:</b> <code>node .niyamsutra/scripts/niyamsutra.mjs gen</code> (also runs by itself when you commit changes in <code>.niyamsutra/src</code>).</div>
 <div class="step"><b>Set code owners</b> (who must review): edit <code>.github/CODEOWNERS</code>, a line like <code>* @your-name @teammate</code>.</div>
 <div class="step"><b>Commit the kit</b> so everyone gets it:
-<pre><code>git checkout -b chore/ABC-0-add-niyamsutra
+<pre tabindex=0><code>git checkout -b chore/ABC-0-add-niyamsutra
 git add -A
 git commit -m "chore: add NiyamSutra kit"</code></pre>
 Branch names look like <code>feature/ABC-123-short-name</code> and commit messages like <code>feat(login): add rate limit</code>. The hooks check this; they tell you if it is wrong.</div>
@@ -158,10 +177,10 @@ Branch names look like <code>feature/ABC-123-short-name</code> and commit messag
 <p>The <b>report</b> answers: "is this change OK to go?" It checks tests, secrets, size, naming, review findings and human approval, for nine areas called 1A to 3C.</p>
 <div class="steps">
 <div class="step"><b>Run the gate</b> (this also writes the report):
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs gate</code></pre>
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs gate</code></pre>
 You get a list: <code>[PASS]</code> fine, <code>[WARN]</code> not set up yet, <code>[FAIL]</code> blocks you, <code>[SKIP]</code> not relevant. At the end: <code>GATE PASSED</code> or <code>GATE FAILED</code>. Fix each FAIL (the line says what to do) and run again. Tip: ask your AI tool "Use niyamsutra-pr-ready" and it fixes them with you.</div>
 <div class="step"><b>Open the report:</b>
-<pre><code># Windows
+<pre tabindex=0><code># Windows
 start .niyamsutra\reports\niyamsutra-report.html
 # Mac
 open .niyamsutra/reports/niyamsutra-report.html
@@ -169,7 +188,7 @@ open .niyamsutra/reports/niyamsutra-report.html
 xdg-open .niyamsutra/reports/niyamsutra-report.html</code></pre>
 Top: three level banners (green = good). Below: nine cards, each with PASS / WARN / FAIL rows and a reason.</div>
 <div class="step"><b>Commit the report</b> (push is blocked without a fresh committed report):
-<pre><code>git add .niyamsutra/reports/branches
+<pre tabindex=0><code>git add .niyamsutra/reports/branches
 git commit -m "chore: update NiyamSutra report"
 node .niyamsutra/scripts/niyamsutra.mjs report --verify</code></pre>
 You should see <code>REPORT OK: committed, fresh, no FAIL.</code> Now <code>git push</code> works. If you change code later, run the gate again and commit the new report.</div>
@@ -180,11 +199,11 @@ You should see <code>REPORT OK: committed, fresh, no FAIL.</code> Now <code>git 
 <p>The <b>maturity scan</b> reads your whole existing project (files, tests, CI, configs, git history) and says: "you are at Level N, here is what is done, what is missing, and what to do next." Use it on day one of an old project, then weekly.</p>
 <div class="steps">
 <div class="step"><b>Run it:</b>
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs maturity</code></pre>
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs maturity</code></pre>
 (add <code>--no-gh</code> if you do not use GitHub CLI). The terminal shows your level, the scores for Level 1, 2 and 3, and the top 8 things to do next.</div>
 <div class="step"><b>Open the page:</b> <code>.niyamsutra/reports/niyamsutra-maturity.html</code> (same open commands as above).</div>
 <div class="step"><b>Read it top to bottom:</b>
-<table><tr><th>Part</th><th>Means</th></tr>
+<table tabindex=0><tr><th>Part</th><th>Means</th></tr>
 <tr><td>Level cards</td><td>Level 1 Standardise (rules, prompts, templates), Level 2 Enforce (tests, CI, review), Level 3 Agent-led with human approval. A level counts when 80% of its checks are done.</td></tr>
 <tr><td>Platform box</td><td>Where the code lives, the plan, where CI is defined, whether the GitHub/GitLab CLI could read settings and whether your answers are saved. If it says GitHub Free private, branch protection is not available: each affected item shows a free workaround.</td></tr>
 <tr><td>Questions for you</td><td>Items marked UNKNOWN: the repository alone cannot answer them (for example rulesets on GitHub Enterprise). Answer with <code>setup</code>; they are not counted until you do.</td></tr>
@@ -193,7 +212,7 @@ You should see <code>REPORT OK: committed, fresh, no FAIL.</code> Now <code>git 
 <tr><td>Check cards</td><td>Every check: DONE / PARTIAL / MISSING / UNKNOWN / N/A, the evidence found (hooks list each capability line by line), "Next:" what to do, and "GitHub Free / workaround:".</td></tr></table></div>
 <div class="step"><b>Do the top 3 actions, then scan again.</b> Items you fixed turn DONE and get a <b>COMPLETED</b> date. Items that got worse show <b>REGRESSED</b>. Nothing changes if you did nothing.</div>
 <div class="step"><b>Things the scan cannot see</b> (company rules set outside the code): mark them yourself:
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs maturity mark 2B.protection done --note "enforced by org policy"
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs maturity mark 2B.protection done --note "enforced by org policy"
 node .niyamsutra/scripts/niyamsutra.mjs maturity unmark 2B.protection</code></pre>
 The id is shown on each card in the .json (<code>niyamsutra-maturity.json</code>), for example <code>1A.codeowners</code>, <code>2B.ci</code>.</div>
 <div class="step"><b>Keep the history:</b> <code>git add .niyamsutra/reports &amp;&amp; git commit -m "chore: maturity scan"</code>. The file <code>maturity-state.json</code> is what remembers the completed dates.</div>
@@ -202,7 +221,7 @@ The id is shown on each card in the .json (<code>niyamsutra-maturity.json</code>
 
 <h3 id="oneshot">6b. Scan any folder without installing anything</h3>
 <p>Just want the maturity report for a project, right now? Use the one-shot script that sits in the kit folder (next to <code>install.cmd</code>). It reads the code, tests, CI files, configs and git history and writes the report. It does not install anything and creates only <code>.niyamsutra/reports/</code> inside the project.</p>
-<pre><code># Windows
+<pre tabindex=0><code># Windows
 .\scan.cmd C:\work\my-shop
 # Mac / Linux / Git Bash
 ./scan.sh /Users/ana/my-shop
@@ -211,7 +230,7 @@ node scan.mjs /path/to/my-shop</code></pre>
 <p>Then open <code>.niyamsutra/reports/niyamsutra-maturity.html</code> in that project. It works on any language, with or without git. A red banner says "Kit not installed"; the 1A-1C items about rules, skills and templates stay missing until you install (section 3). After installing, use <code>node .niyamsutra/scripts/niyamsutra.mjs maturity</code> and the history of completed items starts.</p>
 
 <h3 id="scanmany">6c. Scan a folder that holds many projects</h3>
-<pre><code># every project inside, one report each + one overview page
+<pre tabindex=0><code># every project inside, one report each + one overview page
 node scan.mjs /path/to/all-projects
 
 # put all reports in one place; look 3 levels deep; fail (exit 1) if any project is below Level 2
@@ -243,7 +262,7 @@ node scan.mjs /path/to/all-projects --out /path/to/reports --depth 3 --min-level
 
 <h2 id="new17">8d. A real browser, brain, security audit, merge train</h2>
 <p>All commands are <code>node .niyamsutra/scripts/niyamsutra.mjs &lt;command&gt;</code>. They use the Chrome or Edge that is already on the machine; nothing is downloaded.</p>
-<table><tr><th>I want to...</th><th>Command</th></tr>
+<table tabindex=0><tr><th>I want to...</th><th>Command</th></tr>
 <tr><td>Test my running app like a person</td><td><code>browse start</code> &middot; <code>browse goto http://localhost:3000</code> &middot; <code>browse snapshot</code> &middot; <code>browse click text="Sign in"</code> &middot; <code>browse screenshot --full</code> &middot; <code>browse console</code></td></tr>
 <tr><td>See the phone layout</td><td><code>browse viewport iphone</code> then <code>browse screenshot</code> (back: <code>browse viewport desktop</code>)</td></tr>
 <tr><td>Test something behind a login</td><td>You run <code>browse login https://app.example.com</code> and sign in yourself; the agent never sees the password</td></tr>
@@ -257,7 +276,7 @@ node scan.mjs /path/to/all-projects --out /path/to/reports --depth 3 --min-level
 
 <h2 id="new16">8c. Safety, memory, planning, shipping</h2>
 <p>Run all commands as <code>node .niyamsutra/scripts/niyamsutra.mjs &lt;command&gt;</code>. Skills (48 now) are called in your tool as shown in the tool tabs above; the full list with one line each is in the Complete Guide, section 24.</p>
-<table><tr><th>I want to...</th><th>Command</th><th>Skill</th></tr>
+<table tabindex=0><tr><th>I want to...</th><th>Command</th><th>Skill</th></tr>
 <tr><td>Stop destructive commands; keep edits in one folder</td><td><code>guard on src</code> &middot; <code>guard status</code> &middot; <code>guard unfreeze</code> (you)</td><td><code>niyamsutra-guard</code></td></tr>
 <tr><td>Record why we chose something</td><td><code>decision add --title ".." --why ".."</code></td><td><code>niyamsutra-decision</code></td></tr>
 <tr><td>Keep a trap or pattern for next time</td><td><code>learn add --type pitfall --text ".."</code> &middot; <code>learn search words</code></td><td><code>niyamsutra-learn</code></td></tr>
@@ -274,7 +293,7 @@ node scan.mjs /path/to/all-projects --out /path/to/reports --depth 3 --min-level
 
 <h2 id="platforms">8b. Agent platforms (Kiro Crew, Claude Cowork, Grok Build, CrewAI, Goose) and your own tools</h2>
 <p>These tools are in the tool list above (<code>--tools=kirocrew,grok,opencode,gemini,goose,crewai</code>). Platforms that keep skills outside the project get an export:</p>
-<pre><code># everything: Cowork plugin (+zip), Kiro Crew, CrewAI, Goose, level prompts  ->  .niyamsutra/exports/
+<pre tabindex=0><code># everything: Cowork plugin (+zip), Kiro Crew, CrewAI, Goose, level prompts  ->  .niyamsutra/exports/
 node .niyamsutra/scripts/niyamsutra.mjs export
 
 # Claude Cowork: upload .niyamsutra/exports/cowork/niyamsutra-plugin.zip as a plugin
@@ -287,7 +306,7 @@ node .niyamsutra/scripts/niyamsutra.mjs export --target=prompts</code></pre>
 <p><b>A tool that is not on the list</b> (an internal bot, a new agent, "GrokBot" if you have one): describe its files in the config, no code needed. See Complete Guide section 19 for the format and an example; then <code>gen</code> and <code>doctor</code>.</p>
 
 <h2 id="fix">9. If it breaks</h2>
-<table><tr><th>You see</th><th>Do this</th></tr>
+<table tabindex=0><tr><th>You see</th><th>Do this</th></tr>
 <tr><td><code>node is not recognized</code> / <code>command not found</code></td><td>Install Node.js, close and reopen the terminal.</td></tr>
 <tr><td>Hook says commit message must match...</td><td>Use <code>type(scope): text</code>, for example <code>fix(cart): stop double charge</code>. Types: feat fix docs style refactor perf test build ci chore revert.</td></tr>
 <tr><td>Branch name check FAIL</td><td>Rename: <code>git branch -m feature/ABC-123-short-name</code></td></tr>
@@ -307,7 +326,7 @@ node .niyamsutra/scripts/niyamsutra.mjs export --target=prompts</code></pre>
 <div class="card warn"><b>Never</b> use <code>git commit --no-verify</code> or <code>git push --no-verify</code> to get around a check. CI runs the same checks and will fail anyway.</div>
 
 <h2 id="cheat">10. Cheat sheet</h2>
-<pre><code>node .niyamsutra/scripts/niyamsutra.mjs doctor                  # is setup OK?
+<pre tabindex=0><code>node .niyamsutra/scripts/niyamsutra.mjs doctor                  # is setup OK?
 node .niyamsutra/scripts/niyamsutra.mjs version                 # which kit version?
 node .niyamsutra/scripts/niyamsutra.mjs feedback add --type bug --area gate --text "what happened"   # tell the kit owner
 node .niyamsutra/scripts/niyamsutra.mjs gate                    # check my change (+ writes the report)
@@ -413,4 +432,5 @@ node .niyamsutra/scripts/niyamsutra.mjs merge &lt;PR&gt; --yes             # Git
   TOOLS.forEach(function (t, i) { var b = document.createElement('button'); b.textContent = t[0]; b.onclick = function () { cur = i; render(); }; tabs.appendChild(b); });
   render();
 })();
-</script></body></html>
+</script><!--ns--><footer class="ns-bar"><a class="brand ns-brand" href="../index.html"><img src="../favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a></footer><script>(()=>{const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'#0D1321':'#FFFFFF';try{localStorage.theme=n}catch{}};document.querySelector('.ns-theme')?.addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));document.querySelector('#theme')?.addEventListener('click',()=>set(d.theme))})()</script><!--/ns-->
+</body></html>

@@ -7,22 +7,31 @@
 <meta name="description" content="--ci=central  or  --ci=none  skips writing workflows when your organisation manages them.">
 <meta name="author" content="Vatsal Shah">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/13-ci-cd-and-releases.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NiyamSutra AI">
 <meta property="og:title" content="CI/CD and releases | NiyamSutra AI">
 <meta property="og:description" content="--ci=central  or  --ci=none  skips writing workflows when your organisation manages them.">
 <meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/13-ci-cd-and-releases.html">
 <meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
 <link rel="stylesheet" href="../../style.css">
-<script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script>try{if(localStorage.theme==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0D1321'}}catch{}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CI/CD and releases","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>NiyamSutra AI</a>
+<a class="brand ns-brand" href="../../index.html"><img src="../../favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
 <button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
 <details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
 <li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
@@ -54,19 +63,25 @@ npx niyamsutra@latest upgrade --yes</code></pre><button class="copy" type="butto
 <h2 id="ci-templates">CI templates</h2>
 <p>The workflows installed into your project pin every action to a commit and every container to a digest, check a sha256 for each download, use a read-only token and cancel superseded runs.</p>
 <ul><li><strong>Windows gate:</strong> set the repository variable <code>NIYAMSUTRA_RUNNER</code> to <code>windows-latest</code>.</li><li><strong>Updates:</strong> the weekly run opens one issue when a newer kit is published; Dependabot keeps action pins current.</li><li><strong>Scanners:</strong> gitleaks 8.30.1, osv-scanner 2.8.1, Semgrep 1.190.0 with the <code>p/default</code> rules and metrics off. Betterleaks was looked at and not adopted: gitleaks is still maintained and widely reviewed.</li></ul>
-<div class="pager"><a class="prev" href="08-configuration.html"><small>Previous</small><strong>Configuration</strong></a><a class="next" href="04-functional-specification.html"><small>Next</small><strong>Functional specification</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#in-your-project">In your project</a></li><li><a href="#branch-protection">Branch protection</a></li><li><a href="#release-flow-in-your-project">Release flow in your project</a></li><li><a href="#upgrade-a-project">Upgrade a project</a></li><li><a href="#this-repository">This repository</a></li><li><a href="#ci-templates">CI templates</a></li></ul></nav></div>
+<h2 id="local-checks-and-dependency-updates">Local checks and dependency updates</h2>
+<p><code>npm run check:all</code> runs the pull request checks on your machine. Steps that only CI can run (Docker lint, browser checks, CodeQL, zizmor, dependency review, the reusable action) are printed as NOT_RUN.</p>
+<p>The quality workflow also checks that the version is the same everywhere, the skill folders, action pins and a test coverage floor that is never lowered. Dependabot runs weekly with a 7 day cooldown and groups minor and patch action updates. <code>npm run check:dependabot-settings</code> reads the repository settings (needs an admin <code>gh</code> login, changes nothing).</p>
+<p>Release notes come from the CHANGELOG section of the version. <code>npm run repo-meta</code> compares the GitHub About text and topics with <code>.github/repo-meta.json</code> without changing them.</p>
+<div class="pager"><a class="prev" href="08-configuration.html"><small>Previous</small><strong>Configuration</strong></a><a class="next" href="04-functional-specification.html"><small>Next</small><strong>Functional specification</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#in-your-project">In your project</a></li><li><a href="#branch-protection">Branch protection</a></li><li><a href="#release-flow-in-your-project">Release flow in your project</a></li><li><a href="#upgrade-a-project">Upgrade a project</a></li><li><a href="#this-repository">This repository</a></li><li><a href="#ci-templates">CI templates</a></li><li><a href="#local-checks-and-dependency-updates">Local checks and dependency updates</a></li></ul></nav></div>
 </main>
 <footer><div class="wrap">
+<a class="brand ns-brand" href="../../index.html"><img src="../../favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
 <div class="cols">
 <div><p>Learn</p><ul><li><a href="../../niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="../../niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
-<div><p>Check</p><ul><li><a href="../../samples/index.html">Real output</a></li><li><a href="../../niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="../../niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="../../llms.txt">llms.txt</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="../../samples/index.html">Real output</a></li><li><a href="../../niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="../../niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="../../brand/index.html">Brand</a></li><li><a href="../../llms.txt">llms.txt</a></li></ul></div>
 <div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
 <div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
 </div>
 <p class="legal">NiyamSutra AI 0.3.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
 <script>
-document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'#0D1321':'#FFFFFF';try{localStorage.theme=n}catch{}};
+document.querySelector('.theme').addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));
 const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
 for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
