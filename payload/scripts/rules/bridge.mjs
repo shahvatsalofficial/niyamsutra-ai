@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // Native bridge checks: Android, iOS and hybrid, Electron, React Native, Flutter, postMessage, JNI, P/Invoke. Text only, no SDK.
-import { match } from './pack.mjs';
+import { match, skipper } from './pack.mjs';
 
 const JVM = /\.(java|kt)$/i, IOS = /\.(swift|mm?)$/i, JS = /\.([cm]?[jt]sx?|vue|svelte|html?)$/i, DART = /\.dart$/i;
 const NATIVE = /\.(c|cc|cpp|cxx|mm?)$/i, CS = /\.cs$/i, MANIFEST = /(^|\/)AndroidManifest\.xml$/i;
@@ -60,8 +60,7 @@ export const RULES = [
     (m) => !/CharSet\s*=|MarshalAs|StringMarshalling/.test(m[0])),
 ];
 
-const SKIP_DIRS = new Set(['node_modules', 'vendor', 'pods', '.niyamsutra', 'dist', 'build', 'test', 'tests', '__tests__', 'fixtures', '.github']);
-const skipped = (f) => f.toLowerCase().endsWith('.min.js') || f.toLowerCase().split('/').slice(0, -1).some((d) => SKIP_DIRS.has(d));
+const skipped = skipper(['node_modules', 'vendor', 'pods', '.niyamsutra', 'dist', 'build', 'test', 'tests', '__tests__', 'fixtures', '.github'], ['.min.js']);
 const BRIDGE = /addJavascriptInterface|android\.webkit|MIXED_CONTENT|MixedContentMode|[aA]llow(File|UniversalAccess)|WebSettings|<manifest\b|WKScriptMessage|openURL|open url:|allowNavigation|<widget\b|BrowserWindow|ipcMain|ipcRenderer|WebView|addJavaScriptChannel|JavascriptChannel|postMessage|addEventListener\s*\(\s*["']message|onmessage|GetString(UTF)?Chars|DllImport|LibraryImport/;
 // -> { applicable, findings }
 export function bridgeScan(files, read) {

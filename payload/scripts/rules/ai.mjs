@@ -2,12 +2,12 @@
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // Checks for application code that calls AI models, mapped to the OWASP Top 10 for LLM applications (2025).
 // shortcut: per-file, name-based data flow with no scopes; use a parser if it has to follow values across files.
-import { match } from './pack.mjs';
+import { match, skipper } from './pack.mjs';
 
 export const NOTE = 'AI application checks are pattern checks: they can miss cases, and a clean result does not prove the app is safe.';
 
 const JS = /\.([cm]?[jt]sx?|vue|svelte)$/i, PY = /\.py$/i, CODE = /\.([cm]?[jt]sx?|vue|svelte|py)$/i, ENV = /(^|\/)\.env[\w.-]*$/i;
-const SKIP = /(^|\/)(node_modules|vendor|\.niyamsutra|dist|build|\.next|tests?|__tests__|fixtures)\/|\.min\.js$/i;
+const skipped = skipper(['node_modules', 'vendor', '.niyamsutra', 'dist', 'build', '.next', 'test', 'tests', '__tests__', 'fixtures'], ['.min.js']);
 const USES = /(\bfrom\s*|\brequire\(\s*|\bimport\(?\s*)["'](openai|@anthropic-ai\/[\w-]+|@google\/(generative-ai|genai)|ai|@ai-sdk\/[\w-]+|@?langchain(\/[\w-]+)*|cohere-ai|@mistralai\/[\w-]+|ollama|groq-sdk|replicate|@aws-sdk\/client-bedrock-runtime)["']|^\s*(from|import)\s+(openai|anthropic|google\.generativeai|google\s+import\s+genai|langchain\w*|llama_index|litellm|cohere|mistralai|ollama|groq|replicate)\b|\binvoke_model\(/m;
 
 const HOSTS = new Set(['api.openai.com', 'api.anthropic.com', 'api.mistral.ai', 'api.cohere.com', 'api.cohere.ai', 'api.groq.com', 'generativelanguage.googleapis.com']);
@@ -121,7 +121,7 @@ const literal = RULES[RULES.length - 1];
 
 // -> { applicable, findings, note }
 export function aiScan(files, read) {
-  const texts = files.filter((f) => !SKIP.test(f) && (CODE.test(f) || ENV.test(f))).map((f) => [f, read(f)]).filter(([, t]) => t.length < 1 << 20);
+  const texts = files.filter((f) => !skipped(f) && (CODE.test(f) || ENV.test(f))).map((f) => [f, read(f)]).filter(([, t]) => t.length < 1 << 20);
   const applicable = texts.some(([f, t]) => CODE.test(f) && usesModel(t));
   const findings = [];
   if (applicable) for (const [f, t] of texts) {

@@ -19,3 +19,5 @@ export function match(rules, file, text) {
   return out;
 }
 export const say = (f) => `${f.file}:${f.line} [${f.engine}] ${f.rule}: ${f.fix} (${f.link})`;
+// true for a path inside one of these folders, or ending in one of these suffixes
+export const skipper = (dirs, ends) => { const set = new Set(dirs); return (f) => { const p = f.toLowerCase().split('/'); return ends.some((e) => p.at(-1).endsWith(e)) || p.slice(0, -1).some((d) => set.has(d)); }; };

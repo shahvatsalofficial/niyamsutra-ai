@@ -2,14 +2,14 @@
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // Access control, authentication, logging and server-side request checks (OWASP Top 10 2021: A01, A07, A09, A10).
 // shortcut: per-file, name-based pattern checks; use a parser if guards or values must be followed across files.
-import { match } from './pack.mjs';
+import { match, skipper } from './pack.mjs';
 
 export const NOTE = 'Access control checks are pattern checks: they can miss cases (guards and values in other files are not followed), and a clean result does not prove the app is safe.';
 
 const JS = /\.[cm]?[jt]sx?$/i, PY = /\.py$/i, JVM = /\.(java|kt)$/i, CS = /\.cs$/i, PHP = /\.php$/i, RB = /\.rb$/i;
 const EXT = { express: JS, nextjs: JS, fastapi: PY, django: PY, spring: JVM, aspnet: CS, laravel: PHP, rails: RB };
 const FRAMEWORKS = Object.keys(EXT);
-const SKIP = /(^|\/)(node_modules|vendor|\.niyamsutra|dist|build|target|bin|obj|\.next|\.venv|venv|tests?|specs?|__tests__|fixtures|migrations)\/|\.min\.js$|\.d\.ts$/i;
+const skipped = skipper(['node_modules', 'vendor', '.niyamsutra', 'dist', 'build', 'target', 'bin', 'obj', '.next', '.venv', 'venv', 'test', 'tests', 'spec', 'specs', '__tests__', 'fixtures', 'migrations'], ['.min.js', '.d.ts']);
 
 const AUTH = /auth|login|logged_?in|session|jwt|passport|permission|require_?(user|admin|role)|is_?(admin|staff|superuser)|ensure|guard|protect|verify|current_?user|\.user\b|\b40[13]\b/i;
 const PUBLIC = /login|log-?in|signin|sign-?in|signup|sign-?up|register|webhook|callback|health|password|auth|contact|subscribe/i;
@@ -254,7 +254,7 @@ const GAPS = ['A01: object-level access (one user reading another user\'s record
 const COMMENT = /^\s*(\/\/|#|\/\*|\*)/;
 // -> { applicable, findings, checked, notChecked }
 export function accessScan(files, read) {
-  const texts = files.filter((f) => !SKIP.test(f) && Object.values(EXT).some((x) => x.test(f)))
+  const texts = files.filter((f) => !skipped(f) && Object.values(EXT).some((x) => x.test(f)))
     // shortcut: files over 1 MiB (generated bundles) are skipped
     .map((f) => [f, read(f).replace(/\r/g, '')]).filter(([, t]) => t.length < 1 << 20);
   const found = FRAMEWORKS.filter((fw) => texts.some(([f, t]) => uses[fw](f, t)));
