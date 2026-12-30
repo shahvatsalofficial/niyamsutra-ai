@@ -18,5 +18,5 @@ What I could not test (a platform, a tool version, a real service):
 
 ## Required reviewers
 
-- Request review from `vatsalshah-ai` and `vatsalshah12`.
+- Request review from `@vatsalshah-ai` and `vatsalshah12`.
 - OpenSSF Gold needs a second unrelated contributor and two-person review. Do not claim Gold.

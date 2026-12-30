@@ -58,7 +58,11 @@
     "accept:mcp-server": "node tests/accept/mcp-server.mjs",
     "accept:cra-pack": "node tests/accept/cra-pack.mjs",
     "accept:ai-app-rules": "node tests/accept/ai-app-rules.mjs",
-    "accept:bridge-rules": "node tests/accept/bridge-rules.mjs"
+    "accept:bridge-rules": "node tests/accept/bridge-rules.mjs",
+    "accept:access-control": "node tests/accept/access-control.mjs",
+    "accept:brand": "node tests/accept/brand.mjs",
+    "accept:faq": "node tests/accept/faq.mjs",
+    "accept:error-help": "node tests/accept/error-help.mjs"
   },
   "keywords": [
     "agentic-sdlc",

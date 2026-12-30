@@ -1290,6 +1290,7 @@ NiyamSutra - Agentic SDLC kit
   merge <PR> [--yes]                  gatekeeper merge (workaround when branch protection is unavailable)
   feedback add|list|close             log feedback about the kit (bugs, ideas, questions)
   version                             kit version
+  explain <id>                        why a block or gate failure happened and how to fix it (works offline)
   doctor                              check setup
   protect [--apply]                   GitHub branch protection (prints command unless --apply)
 ```
@@ -1495,6 +1496,22 @@ For apps that call AI models (JavaScript, TypeScript, Python), mapped to the OWA
 
 Text checks, no SDK needed: Android WebView and exported components, iOS message handlers and URL schemes, Electron settings and IPC, React Native, Flutter, postMessage, JNI and P/Invoke. Each finding names the file, line and safe setting. Flutter and React Native native-side channels are not covered.
 
+## Access control checks
+
+Pattern checks for Express, Next.js, FastAPI, Django, Spring, ASP.NET, Laravel and Rails. High fails; medium warns with the file and line. OWASP ids are from the Top 10 2021. To accept a finding, write `niyamsutra-allow-risk: <reason>` on its line.
+
+| Rule | Severity | OWASP |
+|---|---|---|
+| admin-route-without-auth | high (medium if an app-wide guard is found) | A01 |
+| write-route-without-auth | medium | A01 |
+| cors-any-origin-with-credentials | high | A01 |
+| jwt-not-verified | high | A07 |
+| weak-cookie-flags | high | A07 |
+| secret-in-log | medium | A09 |
+| request-from-user-input | high | A10 |
+
+Not checked: one user reading another user's record, password strength, brute force limits, session expiry, missing audit logs, cookies that simply omit flags, and other frameworks. A clean result does not prove the app is safe.
+
 ---
 
 # Testing and proof
@@ -1588,6 +1605,8 @@ The misses need other tools or a person: review, a static analyser such as Semgr
 
 # Troubleshooting and FAQ
 
+Fixes for common problems, then plain answers to common questions.
+
 ## Troubleshooting
 
 | Symptom | Likely cause | Fix |
@@ -1603,45 +1622,688 @@ The misses need other tools or a person: review, a static analyser such as Semgr
 
 ## Questions
 
-### What is an agentic SDLC?
+<!-- faq:start -->
+### Basics
 
-A software development life cycle in which AI agents do much of the producing and people set the rules, review and decide. NiyamSutra AI supplies the rules, checks and records for that.
+**What is NiyamSutra AI?**
 
-### Does it work with Claude Code, Cursor and GitHub Copilot?
+A free kit for teams that code with AI. It gives your AI tools one set of rules. It checks each change and records who approved it. [More](01-executive-overview.md)
 
-Yes, and with other tools. See [AI tools](11-ai-tools.md) for what each one supports. Support levels differ and the table says which layouts have not been opened in the real tool.
+**What is an agentic SDLC?**
 
-### Is it free?
+A way of building software where AI agents do much of the work. People set the rules, check the results and decide what ships. [More](01-executive-overview.md)
 
-Yes. Apache-2.0.
+**How is it different from a rules file?**
 
-### Does my code get sent anywhere?
+A rules file only asks the AI to behave. This kit also checks the result, on your machine and in CI. It keeps a record of who accepted it. [More](09-quality-gate-and-approvals.md#checks)
 
-No. See [Security and privacy](10-security-and-privacy.md).
+**What does the gate check?**
 
-### Does it need a particular language?
+It checks your branch for missing tests, secrets, change size and open review findings. It also runs your own build and test commands, once you set them. [More](09-quality-gate-and-approvals.md#checks)
 
-No. It runs your own build and test commands. The installer recognises Node, Deno, Python, .NET, Java, Android, Go, Rust, PHP, Ruby, Dart and Flutter, Swift, Elixir and Terraform.
+### Who it is for
 
-### Will it block my team on day one?
+**Who is it for?**
 
-In the `standard` profile missing items are warnings. Failures are things such as a secret, a missing test or an unresolved finding.
+Teams and single developers who let AI tools change code. Managers can read the reports to see what was checked and who approved it. [More](01-executive-overview.md)
 
-### How is this different from a rules file?
+**Can I use it on my own?**
 
-A rules file asks an AI to behave. This also checks the result, on the machine and in CI, and records who accepted it.
+Yes. You can run the scan and the gate alone. A second person is still better for review, because a name you type yourself is not a second opinion. [More](02-quick-start.md)
 
-### Can the AI cheat the gate?
+**Does it need a certain language?**
 
-It can try. Layers that run on its machine can be skipped. CI with branch protection cannot be skipped by the agent. See [Architecture](06-architecture.md).
+No. The gate runs your own build and test commands. The test content check knows JavaScript, TypeScript, Python, Java, C#, Go, PHP and Ruby. [More](09-quality-gate-and-approvals.md#what-counts-as-a-test)
 
-### Does it work on macOS?
+### Install
 
-It is not tested on macOS. The code is portable Node.js, so it may work. Please report problems.
+**What do I need to install it?**
 
-### Can I use it in a company?
+Node.js 22 or newer and git. The kit has no npm dependencies. [More](02-quick-start.md#before-you-begin)
 
-The licence allows commercial use. Read `DISCLAIMER.md` and have your own people review it, as you would any tool that runs in your repositories.
+**How do I install it?**
+
+Run npx niyamsutra init in your project folder. Add --tools= with the names of the AI tools your team uses. [More](02-quick-start.md#2-install)
+
+**Can I try it before I install?**
+
+Yes. Run npx niyamsutra scan. It reads your project and writes only its own report. [More](02-quick-start.md#1-scan-first-nothing-installed)
+
+**Can I install it without npm?**
+
+Yes. Download the source from GitHub. Then run install.cmd on Windows or ./install.sh on Linux, followed by your project folder. [More](02-quick-start.md#without-npm)
+
+**Does it work on macOS?**
+
+It is not tested on macOS. It is plain Node.js, so it may work. Please report any problem you find. [More](16-limits-and-glossary.md#limits)
+
+### AI tools
+
+**Which AI coding tools does it work with?**
+
+It has 23 built in, such as Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro. Support levels differ. Some layouts are experimental and were not opened in the real tool. [More](11-ai-tools.md#tools)
+
+**Does it work with Claude Code?**
+
+Yes. Use --tools=claude. Hooks can stop risky commands and writes to protected files. Hooks are not a sandbox. [More](11-ai-tools.md#blocking-hooks)
+
+**Does it work with Cursor?**
+
+Yes. Use --tools=cursor. It writes rules, skills and a hook file. The hook was tested with a recorded input, not inside the app. [More](11-ai-tools.md#blocking-hooks)
+
+**Does it work with GitHub Copilot?**
+
+Yes. Use --tools=copilot. It writes rules, prompts and a hook file. The hook was tested with a recorded input, not inside the app. [More](11-ai-tools.md#blocking-hooks)
+
+**Does it work with Codex?**
+
+Yes. Use --tools=codex. Codex runs the project hook only after you trust it with /hooks. The hook was tested with a recorded input. [More](11-ai-tools.md#blocking-hooks)
+
+**Does it work with Gemini CLI and Antigravity?**
+
+Yes. Use --tools=gemini or --tools=antigravity. The Gemini CLI file layout is experimental. Both hooks were tested with recorded inputs only. [More](11-ai-tools.md#tools)
+
+**Does it work with Kiro?**
+
+Yes. Use --tools=kiro. It writes rules, skills and agents for Kiro. It adds no blocking hook there, so git hooks and CI do the checks. [More](11-ai-tools.md#tools)
+
+### Offline and privacy
+
+**Does it send my code anywhere?**
+
+No, not on its own. There is no telemetry or account. Data leaves only when a command or your settings tell it to. Your AI tool has its own data rules. [More](10-security-and-privacy.md#when-data-leaves-your-machine)
+
+**Does it work offline?**
+
+Yes, the scan and the local gate run without a network. Set NIYAMSUTRA_OFFLINE=1 to stop the kit from making calls. Your own build commands may still use the network. [More](10-security-and-privacy.md#offline-and-privacy)
+
+**Which commands send data?**
+
+Some do, when you ask. Examples are the tracker push, the second opinion from another AI tool and the package risk check. Each of these leaves a receipt you can list. [More](10-security-and-privacy.md#offline-and-privacy)
+
+### Security limits
+
+**Does it prove my software is secure?**
+
+No. It is not a certification, a sandbox or a security audit. It runs checks and records who accepted the result. [More](16-limits-and-glossary.md#limits)
+
+**Can an AI agent get past the checks?**
+
+Yes, it can try. Hooks on its machine can be skipped. Use CI with branch protection and required reviews as the real control. [More](06-architecture.md)
+
+**Will it find every secret?**
+
+No. It looks for known patterns and can miss unusual formats. Use a dedicated secret scanner as well. [More](10-security-and-privacy.md#protections-in-the-kit)
+
+**Does the command guard stop every risky command?**
+
+No. It reads the command text. It cannot see inside scripts, computed strings or variables, and it does not know every tool. [More](09-quality-gate-and-approvals.md#what-the-command-guard-blocks)
+
+**Has someone outside the project audited it?**
+
+No. The reviews were assisted by AI. No outside audit or penetration test has been done. [More](10-security-and-privacy.md#not-claimed)
+
+### Approvals
+
+**Can an AI agent approve its own work?**
+
+No, not from a shell it detects as an agent. But detection is not proof of identity. Also require reviews on your code host. [More](09-quality-gate-and-approvals.md#human-approval)
+
+**How do I approve a change?**
+
+Run npx niyamsutra approve code --reviewer with your full name, in your own terminal. A new install asks you to type part of the commit id. [More](09-quality-gate-and-approvals.md#human-approval)
+
+**Does an approval stay after the code changes?**
+
+No. An approval is tied to the exact content. Edit the code and you need a new approval. [More](09-quality-gate-and-approvals.md#human-approval)
+
+**Is a typed name a signature?**
+
+No. It is a record only. Turn on required reviews on your code host if you need two real people. [More](09-quality-gate-and-approvals.md#human-approval)
+
+### CI
+
+**Which CI systems does it support?**
+
+GitHub Actions, GitLab CI and Azure Pipelines. The installer writes GitHub workflows for you. For GitLab and Azure you add the template to your pipeline yourself. [More](13-ci-cd-and-releases.md#in-your-project)
+
+**Does CI block a bad merge by itself?**
+
+No. A failed job blocks a merge only if your branch rules require it. Run npx niyamsutra protect to see the GitHub command. [More](13-ci-cd-and-releases.md#branch-protection)
+
+**Can I keep my own CI workflows?**
+
+Yes. Use --ci=none or --ci=central and the installer writes no workflows. Then call the gate from your own pipeline. [More](13-ci-cd-and-releases.md#in-your-project)
+
+### Errors
+
+**Why was my push refused?**
+
+The gate report is missing, old or failing. Run the gate, fix what it lists, then commit the .niyamsutra/reports folder. [More](15-troubleshooting-faq.md#troubleshooting)
+
+**Why was approve refused?**
+
+It thinks an AI agent or a script is running it. Open your own terminal and run it there. In Git Bash on Windows, try winpty. [More](09-quality-gate-and-approvals.md#who-counts-as-an-agent)
+
+**Why do the git hooks not run?**
+
+This clone may not point to them. Run git config core.hooksPath .githooks. On Linux, also make the hook files executable. [More](15-troubleshooting-faq.md#troubleshooting)
+
+**What does NOT_RUN mean?**
+
+The check did not happen, often because no command or data is set for it. It is never counted as a pass. [More](09-quality-gate-and-approvals.md#finding-your-scanners)
+
+### Uninstall
+
+**How do I remove it?**
+
+Delete the .niyamsutra and .githooks folders, the rule, hook and workflow files it added, then run git config --unset core.hooksPath. Read .niyamsutra/.kit-manifest.json first. [More](02-quick-start.md#remove-it)
+
+**Is there an uninstall command?**
+
+No. You remove the files by hand. The file .niyamsutra/.kit-manifest.json lists what the installer wrote. [More](02-quick-start.md#remove-it)
+
+### Cost and licence
+
+**Is it free?**
+
+Yes. The licence is Apache-2.0. Your AI tools and your CI service may still cost money. [More](00-start-here.md)
+
+**Can my company use it?**
+
+Yes. The Apache-2.0 licence allows business use. Read the disclaimer and review it like any tool that runs on your code. [More](16-limits-and-glossary.md#limits)
+<!-- faq:end -->
+
+## Add a question
+
+Add one entry to `documents/faq.json`: `id`, `group`, `question`, `answer` (40 words or fewer, starting with Yes, No or the fact), `link` (chapter and #section) and `lastReviewed`. Add `"top": true` to show it in the README and on the home page. Then run `node tools/build-site.mjs` and `node tests/accept/faq.mjs`. Do not edit the text between the faq markers or the HTML.
+
+---
+
+# Error messages and fixes
+
+Every block and gate failure prints a short id. Find the id or the message here, or run `node .niyamsutra/scripts/niyamsutra.mjs explain <id>` with no network.
+
+<!-- Generated from payload/scripts/messages.mjs: node tests/accept/error-help.mjs --write -->
+
+## Error help by message id
+
+### NS-HUMAN-ONLY
+
+Message: `... records a HUMAN decision and cannot run in an AI agent shell`
+
+Why: Approvals and other decisions must come from a person, so an agent shell is refused.
+
+- Windows: A person opens their own PowerShell or cmd window (not the AI tool) and runs the command there. In Git Bash put winpty in front.
+- Linux: A person opens their own terminal (not the AI tool) and runs the command there.
+
+### NS-HUMAN-TERMINAL
+
+Message: `approve needs a real terminal (hitl.requireTerminal is on)`
+
+Why: The approval asks you to type a code, which needs an interactive terminal.
+
+- Windows: Run it in PowerShell or cmd; in Git Bash use winpty.
+- Linux: Run it in an interactive shell, not through a pipe or a script.
+
+### NS-HUMAN-CONFIRM
+
+Message: `not confirmed, nothing was recorded`
+
+Why: The typed confirmation did not match.
+
+- Windows: Run the command again and type exactly the code shown.
+- Linux: Run the command again and type exactly the code shown.
+
+### NS-HUMAN-NAME
+
+Message: `reviewer must be a named human`
+
+Why: An approval records the full name of an allowed person, never a tool or bot name.
+
+- Windows: Run again with --reviewer "First Last", or set git config user.name. If hitl.reviewers is set, ask the lead to add the name.
+- Linux: Run again with --reviewer "First Last", or set git config user.name. If hitl.reviewers is set, ask the lead to add the name.
+
+### NS-HOOK-COMMIT-MSG
+
+Message: `commit message must match ...`
+
+Why: The commit subject does not follow the configured pattern.
+
+- Windows: git commit -m "feat(scope): what changed"
+- Linux: git commit -m "feat(scope): what changed"
+
+### NS-HOOK-FROZEN
+
+Message: `frozen: this commit changes files outside <folder>`
+
+Why: A freeze limits edits to one folder and the commit touches others.
+
+- Windows: Unstage them (git restore --staged <file>), or a person runs: node .niyamsutra/scripts/niyamsutra.mjs guard unfreeze
+- Linux: Unstage them (git restore --staged <file>), or a person runs: node .niyamsutra/scripts/niyamsutra.mjs guard unfreeze
+
+### NS-PUSH-BRANCH
+
+Message: `you are pushing <ref> but the gate checks the CHECKED-OUT branch`
+
+Why: The gate can only judge the files of the branch you have checked out.
+
+- Windows: git switch <branch>, then git push
+- Linux: git switch <branch>, then git push
+
+### NS-PUSH-GENERATED
+
+Message: `docs/rules were auto-updated but are not committed`
+
+Why: The hook regenerated files and they are not part of the push yet.
+
+- Windows: git add the listed files, git commit, git push
+- Linux: git add the listed files, git commit, git push
+
+### NS-PUSH-REDACT
+
+Message: `redact: N possible personal-data / secret item(s) in this branch`
+
+Why: redact.block is on and the branch adds text that looks personal or secret.
+
+- Windows: node .niyamsutra/scripts/niyamsutra.mjs redact --base, remove each item, commit again. Rotate any real secret.
+- Linux: node .niyamsutra/scripts/niyamsutra.mjs redact --base, remove each item, commit again. Rotate any real secret.
+
+### NS-PUSH-REPORT
+
+Message: `push blocked: the gate report is required and must be fresh`
+
+Why: A push needs a committed gate report for the current commit with no FAIL.
+
+- Windows: node .niyamsutra/scripts/niyamsutra.mjs gate, then: git add .niyamsutra/reports; git commit -m "chore: update NiyamSutra report"
+- Linux: node .niyamsutra/scripts/niyamsutra.mjs gate, then: git add .niyamsutra/reports; git commit -m "chore: update NiyamSutra report"
+
+### NS-HOOK-PROTECTED
+
+Message: `<path> is a NiyamSutra control: an agent may read it but not change it`
+
+Why: Config, evidence, kit scripts and hook settings are what hold the agent to the rules.
+
+- Windows: A person makes the change in their own editor and has it reviewed in a pull request. The agent uses the niyamsutra commands.
+- Linux: A person makes the change in their own editor and has it reviewed in a pull request. The agent uses the niyamsutra commands.
+
+### NS-HOOK-BYPASS
+
+Message: `--no-verify is not allowed. Fix the cause, do not bypass hooks`
+
+Why: The command would skip the hooks, the review or the human check.
+
+- Windows: Run the command without the bypass and fix what the hook reports.
+- Linux: Run the command without the bypass and fix what the hook reports.
+
+### NS-HOOK-HIDDEN
+
+Message: `shell variables / substitution inside a niyamsutra command are not allowed`
+
+Why: The guard must be able to read which command runs.
+
+- Windows: Write the niyamsutra command out in full: node .niyamsutra/scripts/niyamsutra.mjs <command>
+- Linux: Write the niyamsutra command out in full: node .niyamsutra/scripts/niyamsutra.mjs <command>
+
+### NS-HOOK-HUMAN-COMMAND
+
+Message: `this command records a HUMAN decision ... an agent must not`
+
+Why: The agent tried to approve, reject or unlock something itself.
+
+- Windows: A person runs the command in their own terminal.
+- Linux: A person runs the command in their own terminal.
+
+### NS-HOOK-FORCE-PUSH
+
+Message: `force push (including +refspec) is not allowed`
+
+Why: A force push can remove commits of other people.
+
+- Windows: git pull --rebase, then git push
+- Linux: git pull --rebase, then git push
+
+### NS-HOOK-UNCHECKED
+
+Message: `the hook could not check this call, so it is refused`
+
+Why: The hook could not read the tool payload or failed while judging it, so it fails closed.
+
+- Windows: Run node .niyamsutra/scripts/niyamsutra.mjs doctor. If the kit files are damaged, run upgrade.
+- Linux: Run node .niyamsutra/scripts/niyamsutra.mjs doctor. If the kit files are damaged, run upgrade.
+
+### NS-INSTALL-GUARD
+
+Message: `install guard: <package>: <reason>`
+
+Why: The package is recorded as malicious, looks like another name, is very new or could not be checked.
+
+- Windows: node .niyamsutra/scripts/niyamsutra.mjs vet "npm install <package>" --yes, check the spelling, or a person adds it to installGuard.allow.
+- Linux: node .niyamsutra/scripts/niyamsutra.mjs vet "npm install <package>" --yes, check the spelling, or a person adds it to installGuard.allow.
+
+### NS-GUARD-FROZEN
+
+Message: `guard: frozen: edits are limited to <folder>`
+
+Why: A freeze is on and the edit is outside it.
+
+- Windows: Work inside that folder, or a person runs: node .niyamsutra/scripts/niyamsutra.mjs guard unfreeze
+- Linux: Work inside that folder, or a person runs: node .niyamsutra/scripts/niyamsutra.mjs guard unfreeze
+
+### NS-GUARD-DELETE
+
+Message: `guard: recursive delete of a root, home, system or parent folder is never allowed`
+
+Why: The command removes files that cannot be brought back.
+
+- Windows: Name the exact build folder, for example Remove-Item -Recurse dist. Anything wider is for a person.
+- Linux: Name the exact build folder, for example rm -rf dist. Anything wider is for a person.
+
+### NS-GUARD-SECRET
+
+Message: `guard: sends a secret file over the network`
+
+Why: The command would print or send a secret.
+
+- Windows: Do not send or print secret files. Let the program read the variable itself; a person handles tokens.
+- Linux: Do not send or print secret files. Let the program read the variable itself; a person handles tokens.
+
+### NS-GUARD-DATABASE
+
+Message: `guard: DROP DATABASE / SCHEMA is never run by an agent: ask a human`
+
+Why: The command can destroy data.
+
+- Windows: Add a WHERE clause, or use a migration that is reviewed. A person runs drops and resets after a backup.
+- Linux: Add a WHERE clause, or use a migration that is reviewed. A person runs drops and resets after a backup.
+
+### NS-GUARD-DENY
+
+Message: `guard: <reason>`
+
+Why: The command is on the never-allowed list or breaks a freeze.
+
+- Windows: Use a narrower command, or ask a person to run it. Try: node .niyamsutra/scripts/niyamsutra.mjs guard check "<command>"
+- Linux: Use a narrower command, or ask a person to run it. Try: node .niyamsutra/scripts/niyamsutra.mjs guard check "<command>"
+
+### NS-GUARD-ASK
+
+Message: `guard (careful): <reason>`
+
+Why: The command can lose work or change something shared, so a person confirms it.
+
+- Windows: Read the command, then confirm only if you meant it. guard careful off (person only) stops the questions.
+- Linux: Read the command, then confirm only if you meant it. guard careful off (person only) stops the questions.
+
+### NS-BROWSE-SECRET-FIELD
+
+Message: `this is a password / payment / one-time-code field`
+
+Why: The kit never types secrets into a page.
+
+- Windows: node .niyamsutra/scripts/niyamsutra.mjs browse login, so a person types it themselves.
+- Linux: node .niyamsutra/scripts/niyamsutra.mjs browse login, so a person types it themselves.
+
+### NS-BROWSE-EVAL
+
+Message: `eval is read-only`
+
+Why: A page could steer the agent into leaking a signed-in session.
+
+- Windows: node .niyamsutra/scripts/niyamsutra.mjs browse text, or browse snapshot
+- Linux: node .niyamsutra/scripts/niyamsutra.mjs browse text, or browse snapshot
+
+### NS-BROWSE-BLOCKED
+
+Message: `the page tried to open <site> and the browser refused`
+
+Why: Sites outside this machine need consent and, if set, must be in browse.allowedHosts.
+
+- Windows: A person runs: node .niyamsutra/scripts/niyamsutra.mjs browse goto <url> --yes
+- Linux: A person runs: node .niyamsutra/scripts/niyamsutra.mjs browse goto <url> --yes
+
+### NS-LEDGER-CORRUPT
+
+Message: `ledger <file> is corrupt or has merge-conflict markers`
+
+Why: An evidence file does not parse; the kit stops instead of reading it as empty.
+
+- Windows: Open that one file, resolve the conflict markers (keep the intended content), or restore it: git checkout HEAD -- <file>
+- Linux: Open that one file, resolve the conflict markers (keep the intended content), or restore it: git checkout HEAD -- <file>
+
+### NS-GATE-LEDGER
+
+Message: `Ledger <name>.json readable`
+
+Why: An evidence file does not parse.
+
+- Windows: Resolve the conflict markers in the named file, or restore it from git.
+- Linux: Resolve the conflict markers in the named file, or restore it from git.
+
+### NS-GATE-CMD
+
+Message: `Build / lint / tests / coverage / SAST / dependency step`
+
+Why: A configured command failed, is missing or did not produce a result.
+
+- Windows: Run that command yourself and fix what it reports; set it in commands.* or run node .niyamsutra/scripts/niyamsutra.mjs scanners.
+- Linux: Run that command yourself and fix what it reports; set it in commands.* or run node .niyamsutra/scripts/niyamsutra.mjs scanners.
+
+### NS-GATE-SCOPE
+
+Message: `Diff against a base branch / Full git history available`
+
+Why: The gate cannot work out what changed.
+
+- Windows: git fetch --unshallow (or fetch-depth: 0 in CI) and make sure the base branch exists.
+- Linux: git fetch --unshallow (or fetch-depth: 0 in CI) and make sure the base branch exists.
+
+### NS-GATE-BRANCH
+
+Message: `Branch naming`
+
+Why: The branch name does not match branches.pattern.
+
+- Windows: git branch -m feature/KEY-1-short-name
+- Linux: git branch -m feature/KEY-1-short-name
+
+### NS-GATE-COMMITS
+
+Message: `Commit message convention`
+
+Why: A commit subject does not match commits.pattern.
+
+- Windows: git rebase -i <base> and reword the commit.
+- Linux: git rebase -i <base> and reword the commit.
+
+### NS-GATE-GEN-DRIFT
+
+Message: `Rule/skill files in sync for the tools you use`
+
+Why: Generated tool files differ from the source.
+
+- Windows: node .niyamsutra/scripts/niyamsutra.mjs gen, then commit the result.
+- Linux: node .niyamsutra/scripts/niyamsutra.mjs gen, then commit the result.
+
+### NS-GATE-LEDGER-TAMPER
+
+Message: `Evidence ledgers only grow`
+
+Why: A committed record was edited or deleted.
+
+- Windows: git checkout <base> -- .niyamsutra/data for that record, then add a new record instead.
+- Linux: git checkout <base> -- .niyamsutra/data for that record, then add a new record instead.
+
+### NS-GATE-CONTROLS-WEAKENED
+
+Message: `No control was weakened without approval`
+
+Why: The branch loosens a setting of the gate.
+
+- Windows: Undo the change, or a person runs: node .niyamsutra/scripts/niyamsutra.mjs approve controls
+- Linux: Undo the change, or a person runs: node .niyamsutra/scripts/niyamsutra.mjs approve controls
+
+### NS-GATE-CONTROLS-CHANGED
+
+Message: `Gate/CI controls unchanged in this branch`
+
+Why: The branch changes CI or gate files.
+
+- Windows: Keep control changes in their own reviewed pull request.
+- Linux: Keep control changes in their own reviewed pull request.
+
+### NS-GATE-CONTROLS-OWNER
+
+Message: `Control changes approved by a code owner`
+
+Why: No code owner approved the change on the current commit.
+
+- Windows: Ask a CODEOWNERS member to approve the pull request.
+- Linux: Ask a CODEOWNERS member to approve the pull request.
+
+### NS-GATE-SIZE
+
+Message: `Pull request size limit`
+
+Why: The change is over pr.maxChangedLines or pr.maxFiles.
+
+- Windows: Split it into smaller pull requests.
+- Linux: Split it into smaller pull requests.
+
+### NS-GATE-SECRETS
+
+Message: `Secret & credential scan`
+
+Why: An added line or file looks like a secret.
+
+- Windows: Rotate the secret first, remove it from the commits, then node .niyamsutra/scripts/niyamsutra.mjs leak.
+- Linux: Rotate the secret first, remove it from the commits, then node .niyamsutra/scripts/niyamsutra.mjs leak.
+
+### NS-GATE-FAKE-GREEN
+
+Message: `No weakened tests or hidden failures`
+
+Why: Tests were skipped or weakened, or failures are swallowed.
+
+- Windows: Restore the assertion or fix the code under test.
+- Linux: Restore the assertion or fix the code under test.
+
+### NS-GATE-INTEL
+
+Message: `No malicious or exploited dependency`
+
+Why: A dependency is on a known malicious or exploited list.
+
+- Windows: Remove or upgrade the named package.
+- Linux: Remove or upgrade the named package.
+
+### NS-GATE-AGENT-CONFIG
+
+Message: `No unreviewed agent hook or MCP server`
+
+Why: A hook or MCP server is new or changed.
+
+- Windows: A person reviews it, then: node .niyamsutra/scripts/niyamsutra.mjs agent-scan --baseline
+- Linux: A person reviews it, then: node .niyamsutra/scripts/niyamsutra.mjs agent-scan --baseline
+
+### NS-GATE-UNSAFE-CODE
+
+Message: `No new unsafe code`
+
+Why: An added line matches a high-severity pattern.
+
+- Windows: Use the safe form named in the finding.
+- Linux: Use the safe form named in the finding.
+
+### NS-GATE-DATABASE
+
+Message: `Database safety`
+
+Why: An added line risks data loss or an open database.
+
+- Windows: Apply the safer form named by the rule id in the finding.
+- Linux: Apply the safer form named by the rule id in the finding.
+
+### NS-GATE-CLOUD
+
+Message: `Cloud and infrastructure safety`
+
+Why: An added line opens or weakens cloud resources.
+
+- Windows: Apply the safer form named by the rule id in the finding.
+- Linux: Apply the safer form named by the rule id in the finding.
+
+### NS-GATE-TESTS
+
+Message: `Tests ship with implementation`
+
+Why: Code changed and no test did.
+
+- Windows: Add or update a test in the same branch.
+- Linux: Add or update a test in the same branch.
+
+### NS-GATE-DOCS
+
+Message: `Docs updated with code`
+
+Why: Code changed and the docs did not.
+
+- Windows: Update the docs in the same branch.
+- Linux: Update the docs in the same branch.
+
+### NS-GATE-REVIEW
+
+Message: `AI review findings dispositioned`
+
+Why: Open review findings remain.
+
+- Windows: Fix them and run node .niyamsutra/scripts/niyamsutra.mjs review resolve; reject or defer is for a person.
+- Linux: Fix them and run node .niyamsutra/scripts/niyamsutra.mjs review resolve; reject or defer is for a person.
+
+### NS-GATE-HITL-CODE
+
+Message: `Agent-authored code approved by human`
+
+Why: Agent commits have no approval for the current commit.
+
+- Windows: A person runs: node .niyamsutra/scripts/niyamsutra.mjs approve code
+- Linux: A person runs: node .niyamsutra/scripts/niyamsutra.mjs approve code
+
+### NS-GATE-PR-REVIEW
+
+Message: `Approving GitHub review on the PR head`
+
+Why: No approving review is on the latest commit.
+
+- Windows: Ask a reviewer to approve the current head.
+- Linux: Ask a reviewer to approve the current head.
+
+### NS-GATE-ART-LINT
+
+Message: `Work artifacts from templates`
+
+Why: An artifact does not follow its template.
+
+- Windows: node .niyamsutra/scripts/niyamsutra.mjs artifact lint, then fix the named fields.
+- Linux: node .niyamsutra/scripts/niyamsutra.mjs artifact lint, then fix the named fields.
+
+### NS-GATE-HITL-ART
+
+Message: `Agent artifacts approved by human`
+
+Why: An agent-written artifact has no approval.
+
+- Windows: A person runs: node .niyamsutra/scripts/niyamsutra.mjs approve artifact --file <file>
+- Linux: A person runs: node .niyamsutra/scripts/niyamsutra.mjs approve artifact --file <file>
+
+### NS-GATE-CONSTITUTION-CHECK
+
+Message: `Constitution adherence checklist for the ticket`
+
+Why: The ticket has no checklist.
+
+- Windows: node .niyamsutra/scripts/niyamsutra.mjs artifact new --type constitution-check --ticket KEY-1 --title "Adherence KEY-1"
+- Linux: node .niyamsutra/scripts/niyamsutra.mjs artifact new --type constitution-check --ticket KEY-1 --title "Adherence KEY-1"
 
 ---
 

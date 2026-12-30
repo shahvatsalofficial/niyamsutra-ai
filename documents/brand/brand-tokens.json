@@ -1,0 +1,59 @@
+{
+  "name": "NiyamSutra AI",
+  "version": "1.0",
+  "colors": {
+    "niyam-navy": "#16213A",
+    "thread-navy": "#2C4170",
+    "sutra-saffron": "#F0933F",
+    "deep-saffron": "#C2570C",
+    "saffron-ink": "#9A4306",
+    "seam-sand": "#FFD9B0",
+    "glow": "#FFB877",
+    "white": "#FFFFFF",
+    "paper": "#F7F8FC",
+    "deep": "#0D1321",
+    "fog": "#E9EDF6"
+  },
+  "textPairs": [
+    {
+      "text": "niyam-navy",
+      "background": "white"
+    },
+    {
+      "text": "niyam-navy",
+      "background": "paper"
+    },
+    {
+      "text": "saffron-ink",
+      "background": "white"
+    },
+    {
+      "text": "saffron-ink",
+      "background": "paper"
+    },
+    {
+      "text": "white",
+      "background": "deep-saffron"
+    },
+    {
+      "text": "glow",
+      "background": "deep"
+    },
+    {
+      "text": "glow",
+      "background": "niyam-navy"
+    },
+    {
+      "text": "fog",
+      "background": "deep"
+    },
+    {
+      "text": "fog",
+      "background": "niyam-navy"
+    },
+    {
+      "text": "sutra-saffron",
+      "background": "deep"
+    }
+  ]
+}

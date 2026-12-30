@@ -76,6 +76,10 @@ async function iac(tracked, add) {
   show('AI application checks', ai);
   if (ai.applicable) add('AI application checks (limit)', 'INFO', NOTE);
   show('Native bridge checks', bridgeScan(app, rd));
+  const { accessScan, NOTE: LIMIT } = await import('./rules/access.mjs');
+  const ac = accessScan(app, rd);
+  for (const [name, code] of [['Access control checks', 'A01'], ['Authentication checks', 'A07'], ['Logging checks', 'A09'], ['Server request checks', 'A10']]) show(name, { applicable: ac.applicable, findings: ac.findings.filter((f) => String(f.owasp).startsWith(code)) });
+  if (ac.applicable) add('Access control checks (limit)', 'INFO', `${LIMIT} Checked: ${ac.checked.frameworks.join(', ')}. Not checked: ${ac.notChecked.categories.join(', ')}.`);
 }
 
 export async function run(a) {

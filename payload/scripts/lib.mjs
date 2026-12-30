@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { tag } from './messages.mjs';
 
 export const ASD = process.env.NIYAMSUTRA_HOME ? path.resolve(process.env.NIYAMSUTRA_HOME) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = process.env.NIYAMSUTRA_ROOT ? path.resolve(process.env.NIYAMSUTRA_ROOT) : path.dirname(ASD);
@@ -33,7 +34,7 @@ export const ledger = (n) => path.join(DATA, n + '.json');
 export const today = () => new Date().toISOString().slice(0, 10);
 export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
 export const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
-export const die = (m, code = 1) => { console.error('NiyamSutra: ' + m); process.exit(code); };
+export const die = (m, code = 1) => { console.error('NiyamSutra: ' + tag(m)); process.exit(code); };
 
 // Ledgers are evidence, stored as APPEND-ONLY EVENT FILES: .niyamsutra/data/events/<ledger>/<time>-<rand>.json, one file per change.
 // Two branches that change the ledger add different files, so git never conflicts. State = fold of the events in name order

@@ -7,7 +7,9 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { ROOT, ASD, config, read, ledger } from './lib.mjs';
 import { SECRETS, judgeCommand } from './gate.mjs';
+import { tag } from './messages.mjs';
 import { parseInstall, vetPackage } from './vet.mjs';
+import { RULES as ACCESS } from './rules/access.mjs';
 import { RULES as AI } from './rules/ai.mjs';
 import { RULES as BRIDGE } from './rules/bridge.mjs';
 import { RULES as CLOUD } from './rules/cloud.mjs';
@@ -39,7 +41,7 @@ export const mask = (value, known = []) =>
 async function checkCommand({ command }) {
   const v = await judgeCommand(command);
   // the guard quotes part of a delete command; a cut-off secret would slip past the mask, so drop the quote
-  return { decision: v ? v.level : 'allow', reason: v ? v.why.replace(/(recursive delete): [\s\S]*/, '$1') : 'the guard has nothing to say about this command' };
+  return { decision: v ? v.level : 'allow', reason: v ? tag(v.why.replace(/(recursive delete): [\s\S]*/, '$1')) : 'the guard has nothing to say about this command' };
 }
 
 async function checkPackage({ command }) {
@@ -74,7 +76,7 @@ function gateStatus() {
 
 const allRules = () => [
   ...SECRETS.map(([name, , , r]) => ({ id: r.id, pack: 'secrets', name, severity: r.severity, fix: 'remove the value from the code and rotate it', link: r.rotate || undefined })),
-  ...[['cloud', CLOUD], ['database', DB], ['ai', AI], ['bridge', BRIDGE]].flatMap(([pack, list]) => list.map((r) => ({ id: r.id, pack, engine: r.engine, severity: r.severity, fix: r.fix, link: r.link }))),
+  ...[['cloud', CLOUD], ['database', DB], ['ai', AI], ['bridge', BRIDGE], ['access', ACCESS]].flatMap(([pack, list]) => list.map((r) => ({ id: r.id, pack, engine: r.engine, severity: r.severity, fix: r.fix, link: r.link }))),
 ];
 function explainRule({ id }) {
   const rules = allRules();

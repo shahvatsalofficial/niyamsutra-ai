@@ -8,6 +8,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { grouped } from './skill-groups.mjs';
+import * as faq from './build-faq.mjs';
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(KIT, 'documents');
@@ -23,6 +24,10 @@ const VERSION = rd(KIT, 'payload/VERSION').trim();
 const { TOOL_CALLS, TOOL_ORDER, TIER, TIER_TEXT } = await import(pathToFileURL(path.join(KIT, 'payload/scripts/toolcalls.mjs')).href);
 const CSS = rd(KIT, 'tools/site/style.css');
 await import('./build-diagrams.mjs');
+
+// ---------------------------------------------------------------- FAQ copies, all from documents/faq.json
+const FAQ_CHAPTER = '15-troubleshooting-faq';
+for (const [file, text] of [[path.join(KIT, 'README.md'), faq.readme()], [path.join(MD, FAQ_CHAPTER + '.md'), faq.chapter()]]) wr(file, faq.setBlock(rd(file), text));
 
 // ---------------------------------------------------------------- generated chapters
 const cell = (s) => String(s).replace(/\|/g, '/').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -134,20 +139,13 @@ function diagram(lines) {
 const picture = (src, alt, caption = '') => `<figure><a href="${src}"><img class="lt" src="${src}" alt="${esc(alt)}" loading="lazy">${src.endsWith('.svg') ? `<img class="dk" src="${src.replace(/\.svg$/, '-dark.svg')}" alt="${esc(alt)}" loading="lazy">` : ''}</a>${caption}</figure>`;
 const codeBlock = (html) => `<div class="code"><pre tabindex="0"><code>${html}</code></pre><button class="copy" type="button">Copy</button></div>`;
 
-function toHtml(md, faq = []) {
+function toHtml(md) {
   const lines = md.split('\n');
   const out = [];
   const row = (l) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-  let open = false; // an open FAQ <details>
-  let question = null;
-  const close = () => {
-    if (open) out.push('</details>');
-    open = false;
-    question = null;
-  };
-  let inQuestions = false;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
+    if (/^<!--.*-->$/.test(l)) continue; // generator markers are not page text
     if (l.startsWith('```')) {
       const lang = l.slice(3).trim();
       const body = [];
@@ -162,15 +160,7 @@ function toHtml(md, faq = []) {
     }
     const h = /^(#{1,4}) (.*)$/.exec(l);
     if (h) {
-      const level = h[1].length;
-      if (level <= 3) close();
-      if (level === 2) inQuestions = h[2] === 'Questions';
-      if (level === 3 && inQuestions) {
-        question = { q: h[2], a: [] };
-        faq.push(question);
-        open = true;
-        out.push(`<details class="faq-item" id="${slug(h[2])}"><summary>${inline(h[2])}</summary>`);
-      } else out.push(`<h${level} id="${slug(h[2])}">${inline(h[2])}</h${level}>`);
+      out.push(`<h${h[1].length} id="${slug(h[2])}">${inline(h[2])}</h${h[1].length}>`);
       continue;
     }
     if (l.startsWith('|') && /^\|[\s:|-]+\|$/.test(lines[i + 1] || '')) {
@@ -202,10 +192,8 @@ function toHtml(md, faq = []) {
       const para = [l];
       while (lines[i + 1] && lines[i + 1].trim() && !/^(#|\||```|>|\s*([-*]|\d+\.) )/.test(lines[i + 1])) para.push(lines[++i]);
       out.push(`<p>${inline(para.join(' '))}</p>`);
-      if (question) question.a.push(para.join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*]/g, ''));
     }
   }
-  close();
   return out.join('\n');
 }
 
@@ -290,15 +278,15 @@ const chapters = fs.readdirSync(MD).filter((f) => /^\d\d-.*\.md$/.test(f)).sort(
   const first = md.split('\n\n').map((p) => p.trim()).find((p) => p && !/^(#|\||```|-|>|!)/.test(p)) || title;
   return { name: f.replace(/\.md$/, ''), title, md, description: first.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*\n]/g, ' ').slice(0, 155).trim() };
 });
-const GROUPS = [['Start', ['00', '01', '02', '17']], ['Use it', ['03', '09', '08', '13']], ['How it works', ['04', '06', '05', '11', '12', '07']], ['Trust and help', ['10', '14', '15', '16']]];
+const GROUPS = [['Start', ['00', '01', '02', '17']], ['Use it', ['03', '09', '08', '13']], ['How it works', ['04', '06', '05', '11', '12', '07']], ['Trust and help', ['10', '14', '15', '18', '16']]];
 const order = GROUPS.flatMap(([, ids]) => ids);
 const missing = chapters.filter((c) => !order.includes(c.name.slice(0, 2)));
 if (missing.length) throw new Error('chapter not in a sidebar group: ' + missing.map((c) => c.name));
 chapters.sort((a, b) => order.indexOf(a.name.slice(0, 2)) - order.indexOf(b.name.slice(0, 2)));
 const urls = [];
 chapters.forEach((c, i) => {
-  const faq = [];
-  const html = toHtml(c.md, faq);
+  const isFaq = c.name === FAQ_CHAPTER;
+  const html = isFaq ? toHtml(faq.setBlock(c.md, '@@faq@@')).replace('<p>@@faq@@</p>', () => faq.page()) : toHtml(c.md);
   const nav = GROUPS.map(([g, ids]) => `<p>${g}</p><ul>${chapters.filter((x) => ids.includes(x.name.slice(0, 2))).map((x) => `<li><a href="${x.name}.html"${x === c ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('')}</ul>`).join('');
   const prev = chapters[i - 1];
   const next = chapters[i + 1];
@@ -309,8 +297,8 @@ chapters.forEach((c, i) => {
     file: path.join(MD, 'html', c.name + '.html'),
     title: `${c.title} | NiyamSutra AI`,
     description: c.description,
-    ld: faq.length
-      ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a.join(' ') } })) }
+    ld: isFaq
+      ? { '@context': 'https://schema.org', ...faq.ld(faq.FAQ) }
       : { '@context': 'https://schema.org', '@type': 'TechArticle', headline: c.title, author: { '@type': 'Person', name: 'Vatsal Shah' }, isPartOf: { '@type': 'WebSite', name: 'NiyamSutra AI', url: SITE } },
     body: `<div class="layout"><aside class="toc"><details><summary>Chapters</summary>${nav}</details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article>${html}
 <div class="pager">${turn(prev, 'prev', 'Previous')}${turn(next, 'next', 'Next')}</div></article>${onPage}</div>`,
@@ -344,13 +332,6 @@ const gate = fs.existsSync(path.join(DOCS, 'samples/03-gate-missing-test.txt')) 
 const terminal = ['$ npx niyamsutra gate', ...gate.split('\n').filter((l) => /^\[(PASS|FAIL)\] (1A Branch|1A Commit|2C AI|2B Secret|2B Automated|2A)|^GATE /.test(l))]
   .map((l) => esc(l.length > 74 ? l.slice(0, 71) + '...' : l).replace('[PASS]', '<span class="p">[PASS]</span>').replace('[FAIL]', '<span class="f">[FAIL]</span>'))
   .join('\n');
-const questions = [
-  ['What is NiyamSutra AI?', 'A free, open-source agentic SDLC governance kit. It gives AI coding tools one set of rules and skills, checks changes with one gate on laptops and in CI, records named human approvals and writes evidence reports.'],
-  ['Which AI coding tools does it work with?', `${TOOL_ORDER.length} built in, including Claude Code, Cursor, GitHub Copilot, Codex and other AGENTS.md tools, Gemini CLI, Kiro, Windsurf, Cline and Aider. Support levels differ; some layouts are experimental.`],
-  ['Does it send my code anywhere?', 'No. There is no telemetry, account or server. Data leaves your machine only through commands you run with an explicit yes.'],
-  ['What does it need?', 'Node.js 22 or newer and git. It has no npm dependencies.'],
-  ['Does it certify that my software is secure?', 'No. It is not a certification or a security audit. It enforces the checks you configure and records who accepted the result.'],
-];
 urls.unshift(page({
   file: path.join(DOCS, 'index.html'),
   home: true,
@@ -358,7 +339,7 @@ urls.unshift(page({
   description: 'One rulebook for Claude Code, Cursor, Copilot, Codex and more: shared rules and skills, a CI quality gate, human approvals and evidence. Free, zero dependencies.',
   ld: { '@context': 'https://schema.org', '@graph': [
     { '@type': 'SoftwareApplication', name: 'NiyamSutra AI', alternateName: 'niyamsutra', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, Linux', softwareVersion: VERSION, url: SITE, downloadUrl: 'https://www.npmjs.com/package/niyamsutra', codeRepository: REPO, license: 'https://www.apache.org/licenses/LICENSE-2.0', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' } },
-    { '@type': 'FAQPage', mainEntity: questions.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    faq.ld(faq.FAQ.filter((f) => f.top)),
   ] },
   body: `<section class="hero"><div class="wrap">
 <div>
@@ -439,7 +420,7 @@ ${figure('maturity', 'Maturity before and after install')}
 </section>
 <section class="section split">
 <div><h2 id="faq">Questions</h2></div>
-<div>${questions.map(([q, a]) => `<details class="faq-item" id="${slug(q)}"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</div>
+${faq.home()}
 </section>
 </div>
 
@@ -463,6 +444,7 @@ wr(path.join(DOCS, 'llms.txt'), `${about}
 
 ${chapters.map((c) => `- [${c.title}](${SITE}niyamsutra/html/${c.name}.html): ${c.description}`).join('\n')}
 
+${faq.llms(faq.FAQ, SITE)}
 ## Optional
 
 - [Full text of all chapters](${SITE}llms-full.txt)

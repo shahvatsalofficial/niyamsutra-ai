@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, ASD, config, read, write, git, die, humanOnly, me, writeJson, readCapped } from './lib.mjs';
+import { tag } from './messages.mjs';
 
 // ---- where per-clone state lives: inside .git (shared by worktrees, never committed), else .niyamsutra/data/session ----
 export function stateDir() {
@@ -380,7 +381,7 @@ export async function run(a) {
     if (!x) die('usage: guard check "<command>"');
     const w = bashWritesOutside(x);
     const d = classify(x) || (w && { level: 'deny', why: w });
-    console.log(d ? `${d.level.toUpperCase()}: ${d.why}` : 'OK: the guard has nothing to say about this command');
+    console.log(d ? `${d.level.toUpperCase()}: ${tag((d.level === 'ask' ? 'guard (careful): ' : 'guard: ') + d.why).replace(/^guard( \(careful\))?: /, '')}` : 'OK: the guard has nothing to say about this command');
     process.exitCode = d && d.level === 'deny' ? 2 : 0;
     return;
   }

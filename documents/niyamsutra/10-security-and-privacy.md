@@ -196,3 +196,19 @@ For apps that call AI models (JavaScript, TypeScript, Python), mapped to the OWA
 ## Native bridge checks
 
 Text checks, no SDK needed: Android WebView and exported components, iOS message handlers and URL schemes, Electron settings and IPC, React Native, Flutter, postMessage, JNI and P/Invoke. Each finding names the file, line and safe setting. Flutter and React Native native-side channels are not covered.
+
+## Access control checks
+
+Pattern checks for Express, Next.js, FastAPI, Django, Spring, ASP.NET, Laravel and Rails. High fails; medium warns with the file and line. OWASP ids are from the Top 10 2021. To accept a finding, write `niyamsutra-allow-risk: <reason>` on its line.
+
+| Rule | Severity | OWASP |
+|---|---|---|
+| admin-route-without-auth | high (medium if an app-wide guard is found) | A01 |
+| write-route-without-auth | medium | A01 |
+| cors-any-origin-with-credentials | high | A01 |
+| jwt-not-verified | high | A07 |
+| weak-cookie-flags | high | A07 |
+| secret-in-log | medium | A09 |
+| request-from-user-input | high | A10 |
+
+Not checked: one user reading another user's record, password strength, brute force limits, session expiry, missing audit logs, cookies that simply omit flags, and other frameworks. A clean result does not prove the app is safe.

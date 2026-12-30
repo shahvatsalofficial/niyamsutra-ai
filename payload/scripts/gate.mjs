@@ -14,6 +14,7 @@ import { drift, generate } from './gen.mjs';
 import { writeReport, verify } from './report.mjs';
 import { run as docsRun } from './docs.mjs';
 import { netFetch } from './net.mjs';
+import { tag, gateEntry, helpLine } from './messages.mjs';
 
 export const CODE_EXT = '\\.(js|jsx|ts|tsx|mjs|cjs|py|java|kt|kts|cs|go|rb|php|rs|swift|scala|vue|svelte|dart|c|cc|cpp|h|hpp|sql|ex|exs|lua|r|pl|groovy|m|mm|zig|clj|erl|hs|ml|fs|vb)$';
 export const TEST_RE = '(^|/)(tests?|__tests__|spec|specs|e2e|cypress|playwright|androidTest|UITests?)/|\\.(test|spec)\\.[a-z]+$|_(test|spec)\\.[a-z]+$|(^|/)test_[^/]+\\.[a-z]+$|(Tests?|Spec)\\.(java|kt|cs|swift|php|scala|groovy)$';
@@ -438,7 +439,7 @@ export async function run(a) {
   }
 
   const tag = { pass: 'PASS', fail: 'FAIL', warn: 'WARN', skip: 'SKIP' };
-  for (const r of res) console.log(`[${tag[r.status]}] ${r.area} ${r.name}${r.detail ? ' - ' + r.detail.split('\n')[0] : ''}`);
+  for (const r of res) console.log(`[${tag[r.status]}] ${r.area} ${r.name}${r.detail ? ' - ' + r.detail.split('\n')[0] : ''}${r.status === 'fail' && gateEntry(r.id) ? '\n       ' + helpLine(gateEntry(r.id)) : ''}`);
   const fails = res.filter((r) => r.status === 'fail');
   console.log(fails.length ? `\nGATE FAILED: ${fails.length} check(s). No bypass: fix them.` : '\nGATE PASSED');
   if (!a.staged) {
@@ -548,16 +549,16 @@ export async function hook(a) {
   if (kind === 'claude-edit') { // Claude Code PreToolUse hook for Write/Edit: evidence, kit scripts, hooks and Claude settings are not editable by the agent
     let p = '';
     try { const j = JSON.parse(fs.readFileSync(0, 'utf8')).tool_input || {}; p = String(j.file_path || j.notebook_path || '').replace(/\\/g, '/'); } catch { return; }
-    if ((await import('./guard.mjs')).isProtected(p)) { console.error('NiyamSutra: this path is evidence or a control (NiyamSutra config, data and scripts, git hooks, AI tool hook settings, CODEOWNERS). Ask the human to change it, or use the niyamsutra commands.'); process.exit(2); } // (also guards the manifest and CODEOWNERS; names are matched case-insensitively for Windows/macOS)
-    { const f = (await import('./guard.mjs')).checkEditPath(p); if (f) { console.error('NiyamSutra guard: ' + f); process.exit(2); } }
+    if ((await import('./guard.mjs')).isProtected(p)) { console.error('NiyamSutra: ' + tag('this path is evidence or a control (NiyamSutra config, data and scripts, git hooks, AI tool hook settings, CODEOWNERS). Ask the human to change it, or use the niyamsutra commands.')); process.exit(2); } // (also guards the manifest and CODEOWNERS; names are matched case-insensitively for Windows/macOS)
+    { const f = (await import('./guard.mjs')).checkEditPath(p); if (f) { console.error('NiyamSutra ' + tag('guard: ' + f)); process.exit(2); } }
     return;
   }
   if (kind === 'claude-bash') { // Claude Code PreToolUse hook: exit 2 blocks the command. A convenience guard; CI is the real control.
     let cmd = '';
     try { cmd = JSON.parse(fs.readFileSync(0, 'utf8')).tool_input?.command || ''; } catch { return; }
     const v = await judgeCommand(cmd);
-    if (v?.level === 'deny') { console.error('NiyamSutra: ' + v.why); process.exit(2); }
-    if (v?.level === 'ask') process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'NiyamSutra ' + v.why + '. Confirm only if you meant it.' } }));
+    if (v?.level === 'deny') { console.error('NiyamSutra: ' + tag(v.why)); process.exit(2); }
+    if (v?.level === 'ask') process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'NiyamSutra ' + tag(v.why + '. Confirm only if you meant it.') } }));
     return;
   }
   if (kind === 'agent') { await (await import('./adapters.mjs')).handle(a._[1]); return; }

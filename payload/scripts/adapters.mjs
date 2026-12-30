@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { tag } from './messages.mjs';
 const CMD = 'node .niyamsutra/scripts/niyamsutra.mjs hook agent ';
 const json = (o) => ({ stdout: JSON.stringify(o), code: 0 });
 const decision = (level, why) => json({ decision: level, reason: 'NiyamSutra: ' + why });
@@ -66,8 +67,8 @@ export async function respond(tool, text) {
       for (const f of files) v ||= await judgeWrite(f);
     }
     if (!v) return t.allow();
-    return v.level === 'ask' && t.ask ? t.ask(v.why) : t.deny(v.why);
-  } catch (e) { return t.deny('the hook could not check this call, so it is refused (' + String(e.message).split('\n')[0] + ')'); }
+    return v.level === 'ask' && t.ask ? t.ask(tag(v.why)) : t.deny(tag(v.why));
+  } catch (e) { return t.deny(tag('the hook could not check this call, so it is refused (' + String(e.message).split('\n')[0] + ')')); }
 }
 
 export async function handle(tool) {

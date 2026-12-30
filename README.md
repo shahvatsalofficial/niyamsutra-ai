@@ -1,5 +1,12 @@
 # NiyamSutra AI
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shahvatsalofficial/niyamsutra-ai/main/documents/brand/logo-horizontal-dark.svg">
+    <img alt="NiyamSutra AI" width="420" src="https://raw.githubusercontent.com/shahvatsalofficial/niyamsutra-ai/main/documents/brand/logo-horizontal-light.svg">
+  </picture>
+</p>
+
 **One rulebook for every AI coding agent.** An open-source agentic SDLC governance kit: the same rules and skills in Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI, Kiro and more; one quality gate on the laptop and in CI; a named person approves; evidence is kept.
 
 [![CI](https://github.com/shahvatsalofficial/niyamsutra-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/shahvatsalofficial/niyamsutra-ai/actions/workflows/ci.yml)
@@ -198,6 +205,16 @@ Checks apps that call AI models for unsafe use of model output, user text in sys
 
 Text checks for Android, iOS, Electron, React Native, Flutter, JNI and P/Invoke bridges, with file, line and safe setting.
 
+## Access control checks
+
+Express, Next.js, FastAPI, Django, Spring, ASP.NET, Laravel and Rails code is checked for unguarded routes, open CORS with credentials, unverified JWTs, weak cookie flags, secrets in logs and server requests built from user input. Pattern checks: a clean result is not proof of safety.
+
+## Error help by message id
+
+Every block and gate failure prints an id such as NS-GATE-TESTS with a link to [the fix](documents/niyamsutra/18-error-help.md). With no network, run `node .niyamsutra/scripts/niyamsutra.mjs explain <id>`.
+
+The logo and colours are in [documents/brand](documents/brand/README.md).
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).
@@ -219,19 +236,33 @@ Support levels differ. Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot an
 
 ## FAQ
 
-**What is agentic SDLC governance?** Rules and checks for software that AI agents help to write: what the agent must follow, what must pass before merge, who approved it and what evidence is kept.
+<!-- faq:start -->
+**What is NiyamSutra AI?** A free kit for teams that code with AI. It gives your AI tools one set of rules. It checks each change and records who approved it. [More](documents/niyamsutra/01-executive-overview.md)
 
-**How do I give Claude Code, Cursor and Copilot the same rules?** Run `npx niyamsutra init --tools=claude,cursor,copilot`. One source is written into the format each tool reads.
+**What do I need to install it?** Node.js 22 or newer and git. The kit has no npm dependencies. [More](documents/niyamsutra/02-quick-start.md#before-you-begin)
 
-**Can an AI agent approve its own pull request?** The approval commands refuse to run in a detected agent shell. Detection is not identity, so also require reviews on your platform.
+**Which AI coding tools does it work with?** It has 23 built in, such as Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro. Support levels differ. Some layouts are experimental and were not opened in the real tool. [More](documents/niyamsutra/11-ai-tools.md#tools)
 
-**Does it send my code anywhere?** No telemetry, account or server. Data leaves your machine only through commands you run with an explicit yes.
+**Does it send my code anywhere?** No, not on its own. There is no telemetry or account. Data leaves only when a command or your settings tell it to. Your AI tool has its own data rules. [More](documents/niyamsutra/10-security-and-privacy.md#when-data-leaves-your-machine)
 
-**Is it free?** Yes. Apache-2.0.
+**Does it prove my software is secure?** No. It is not a certification, a sandbox or a security audit. It runs checks and records who accepted the result. [More](documents/niyamsutra/16-limits-and-glossary.md#limits)
+
+**Can an AI agent get past the checks?** Yes, it can try. Hooks on its machine can be skipped. Use CI with branch protection and required reviews as the real control. [More](documents/niyamsutra/06-architecture.md)
+
+**Can an AI agent approve its own work?** No, not from a shell it detects as an agent. But detection is not proof of identity. Also require reviews on your code host. [More](documents/niyamsutra/09-quality-gate-and-approvals.md#human-approval)
+
+**Is it free?** Yes. The licence is Apache-2.0. Your AI tools and your CI service may still cost money. [More](documents/niyamsutra/00-start-here.md)
+
+[All 42 questions](documents/niyamsutra/15-troubleshooting-faq.md#questions).
+
+### Add a question
+
+Add one entry to `documents/faq.json`: `id`, `group`, `question`, `answer` (40 words or fewer), `link` (chapter and #section) and `lastReviewed`. Add `"top": true` to show it here and on the home page. Then run `node tools/build-site.mjs` and `node tests/accept/faq.mjs`.
+<!-- faq:end -->
 
 ## Honest limits
 
-- In a [planted-problem test](documents/niyamsutra/14-testing-and-proof.md) the gate stopped 11 of 18. It missed weak or skipped tests, unsafe code such as SQL built from input, and disguised secrets.
+- In a [planted-problem test](documents/niyamsutra/14-testing-and-proof.md) the gate stopped 15 of 18 planted problems. That page lists each one and what was missed. The code checks match patterns, so they can miss cases.
 - A typed approval name is a record, not a signature. Turn on required reviews for real separation of duties.
 - Hooks and guards reduce mistakes. They are not a sandbox.
 - This is not a certification or a third-party security audit. Reviews of the kit were AI-assisted; what is still open is listed in the [review report](documents/guides/audit-report.html).
