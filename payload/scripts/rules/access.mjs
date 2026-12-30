@@ -101,7 +101,7 @@ function laravelRoute(m, text) {
   });
   return { admin: ADMIN_PATH.test(m[2].replace(/^\/?/, '/')), write: WRITE.test(m[1]) && !PUBLIC.test(m[2]), authed: grouped || LARAVEL_GUARD.test(statement) };
 }
-const RAILS_GUARD = /^\s*(before_action|prepend_before_action)\s+:?\w*(auth|require|admin|login|logged|signed)|http_basic_authenticate_with/mi;
+const RAILS_GUARD = /(?:^\s*(before_action|prepend_before_action)\s+:?\w*(auth|require|admin|login|logged|signed)|http_basic_authenticate_with)/mi;
 function railsRoute(m, text, file) {
   return { admin: /(^|\/)admin\//i.test(file) || /Admin/.test(m[1]), write: /^\s*def\s+(create|update|destroy)\b/m.test(text) && !PUBLIC.test(m[1]),
     authed: RAILS_GUARD.test(text) && !/^\s*skip_before_action\s+:?\w*auth/m.test(text) };
@@ -126,7 +126,7 @@ const LOG = {
 };
 LOG.nextjs = LOG.express; LOG.django = LOG.fastapi;
 const SECRET = /(password|passwd|secret|token|api_?key|authorization|private_?key|credit_?card)/i;
-const HARMLESS = /(count|length|size|expir|type|name|url|limit|used|reset)|tokens$/i;
+const HARMLESS = /(?:count|length|size|expir|type|name|url|limit|used|reset|tokens$)/i;
 const AN_ID = /(_id|Id)$/;
 // plain string contents are dropped; what is interpolated is kept
 const code = (s) => s.replace(/([fF$])?("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)/g, (m, p, str) =>

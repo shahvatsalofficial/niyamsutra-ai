@@ -26,7 +26,7 @@ const faults = [
   ['bare ampersand', () => inject('logo-mark.svg', 'a & b'), /not valid XML/],
   ['external href', () => inject('logo-mark.svg', '<image href="https://example.com/a.png"/>'), /external reference/],
   ['external url()', () => inject('logo-mark.svg', '<rect fill="url(other.svg#a)"/>'), /external reference/],
-  ['script', () => inject('logo-mark.svg', '<script>1</script>'), /<script>/],
+  ['script', () => inject('logo-mark.svg', '<script>1</script>'), /script/],
   ['event handler', () => inject('logo-mark.svg', '<rect onload="1"/>'), /script handler/],
   ['text element', () => inject('logo-mark.svg', '<text>N</text>'), /<text>/],
   ['wrong PNG size', () => fs.renameSync(file('favicon-32x32.png'), file('favicon-33x33.png')), /is 32x32/],

@@ -51,7 +51,7 @@ export const coverage = (rows) => {
   const by = Object.fromEntries(OWASP.map((o) => [o, 0]));
   for (const [area] of rows) { const [o] = mapArea(area); if (by[o] !== undefined) by[o]++; }
   const sites = rows.some((r) => /^Site: Cookie/.test(r[0]));
-  const lines = OWASP.map((o) => `| ${o} | ${by[o] || (o.startsWith('A07') && sites ? 1 : 0) ? 'checked by ' + (by[o] || 1) + ' check(s)' : 'NOT covered by an automated check: use the skill niyamsutra-security-audit with a person'} |`);
+  const lines = OWASP.map((o) => `| ${o} | ${by[o] || (o.startsWith('A07') && sites ? 1 : 0) ? 'checked by ' + (by[o] || 1) + ' check(s)' + (/^A0(1|7|9)/.test(o) ? '; pattern checks only, parts are NOT covered by an automated check' : '') : 'NOT covered by an automated check: use the skill niyamsutra-security-audit with a person'} |`);
   return ['', '## OWASP Top 10 (2021) coverage', '', '| Category | Automated coverage |', '|---|---|', ...lines, '', '_"Checked" means a heuristic looks for the common mistakes. It is not a clean bill of health: access control, authentication flows and business logic need a person._'].join('\n');
 };
 
