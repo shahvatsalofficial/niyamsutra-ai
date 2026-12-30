@@ -113,6 +113,8 @@ Prefix: `node .niyamsutra/scripts/niyamsutra.mjs` (wrappers: `.niyamsutra\niyams
 | `scanners` | When gate checks say NOT_RUN | project manifests | Developer; `--write --yes` is person only | Nothing |
 | `fix` | To apply the mechanical fixes | tracked files, workflows | Developer | Action repository names, only with `--yes` |
 | `offline` | To see the network switch and carry data to a machine with no network | offline data snapshots | Developer, Ops | Nothing |
+| `mcp` | To let an agent ask before it acts | the config and the last report | Developer | Nothing |
+| `compliance cra` | To prepare CRA files and see the gaps | locked packages, breach data | Owner, Security | Nothing |
 | `eol` | To see what stops getting security fixes | manifests, Dockerfiles; `--yes` to refresh | Developer, CI | Product names, only with `--yes` |
 | `secrets test\|rules` | To see which rule matches a value, or what is detected | value or stdin | Anyone | Nothing (value masked) |
 | `release fragment\|plan\|stamp` | End of a branch / at merge time | `--bump patch\|minor\|major --note --version --yes` | Developer; `stamp` HUMAN-ONLY | `changelog.d/*.md`, `CHANGELOG.md`, `VERSION` or `package.json` |

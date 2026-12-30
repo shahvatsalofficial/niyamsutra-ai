@@ -165,3 +165,39 @@ A gate check without a command says NOT_RUN, never PASS. `scanners` reads the pr
 Approvals are refused when an agent marker is set (`CLAUDECODE`, `CODEX_SANDBOX`, `CURSOR_AGENT` and others; add your own in `hitl.agentEnv`), when a parent process is an agent CLI, or when the shell is not interactive. A person scripting without a terminal can set `NIYAMSUTRA_HUMAN=1`; it never lifts a marker. In Git Bash on Windows, use `winpty` if your terminal is reported as not interactive.
 
 The "Agent Hooks" open contract was looked at (December 2026): it is pre-1.0 and several projects share the name, so it is not supported yet.
+
+## MCP server
+
+`niyamsutra mcp` lets any AI tool ask NiyamSutra before it acts. It talks MCP over standard input and output, on your machine.
+
+| Tool | What it answers |
+|---|---|
+| `check_command` | May this shell command run: allow, ask a person first, or deny |
+| `check_package` | Is this install command risky |
+| `scan_text` | Are there secrets in this text (values come back masked) |
+| `gate_status` | What the last recorded gate run found |
+| `explain_rule` | What a rule means and how to fix it |
+
+It only reads. It cannot write files, change settings or record a human decision, and it sends nothing. An answer is advice the agent has to ask for; hooks, the gate and approvals are still the controls. Masking is pattern based. The setup lines below were not tried in every client.
+
+Claude Code:
+```bash
+claude mcp add --scope project niyamsutra -- node .niyamsutra/scripts/niyamsutra.mjs mcp
+```
+
+Cursor (`.cursor/mcp.json`) and Gemini CLI (`.gemini/settings.json`):
+```json
+{ "mcpServers": { "niyamsutra": { "command": "node", "args": [".niyamsutra/scripts/niyamsutra.mjs", "mcp"] } } }
+```
+
+VS Code (`.vscode/mcp.json`):
+```json
+{ "servers": { "niyamsutra": { "type": "stdio", "command": "node", "args": ["${workspaceFolder}/.niyamsutra/scripts/niyamsutra.mjs", "mcp"] } } }
+```
+
+Codex (`~/.codex/config.toml`, use the full path):
+```toml
+[mcp_servers.niyamsutra]
+command = "node"
+args = ["/full/path/to/project/.niyamsutra/scripts/niyamsutra.mjs", "mcp"]
+```

@@ -171,3 +171,28 @@ No telemetry, no account. Nothing leaves your machine unless a command is told t
 `deploycheck` and `linkcheck` also open the URL you give them.
 
 `offline` shows how old the fetched advisory and end-of-life data is (WARN past its limit). `offline export <file>` writes it as one bundle with a checksum and date; `offline import <file>` uses it on a machine with no network. The kit ships rules, not advisory data.
+
+## CRA readiness pack
+
+`compliance cra` writes a pack for the EU Cyber Resilience Act in `.niyamsutra/reports/cra/`: a CycloneDX bill of materials, VEX statements, a 24 and 72 hour reporting checklist and a list of gaps. A draft `SECURITY.md` is written only if you have none. It is an aid. It is not legal advice and does not certify compliance. It sends nothing.
+
+Reporting duties apply from 11 September 2026, the rest from December 2027. Set `cra.manufacturer`, `product`, `contact` and `supportUntil` in the config. Run `intel --yes` first: a locked package with a known exploited vulnerability gets a draft report with its deadlines. The result is FAIL, INCOMPLETE or PASS.
+
+## AI application checks
+
+For apps that call AI models (JavaScript, TypeScript, Python), mapped to the OWASP Top 10 for LLM applications. These are pattern checks and can miss cases. To accept a risk, write `niyamsutra-allow-risk: <reason>` on the line.
+
+| rule id | what it finds | OWASP |
+|---|---|---|
+| output-to-eval | model output run as code | LLM05 |
+| output-to-shell | model output passed to a shell | LLM05 |
+| output-to-sql | model output used as SQL | LLM05 |
+| output-to-html | model output written as HTML | LLM05 |
+| output-to-path | model output used as a file path | LLM05 |
+| user-input-in-system-prompt | user text joined into a system prompt | LLM01 |
+| write-tool-without-confirm | a writing tool with no confirm step | LLM06 |
+| client-side-model-key | a model key in client code | LLM02 |
+
+## Native bridge checks
+
+Text checks, no SDK needed: Android WebView and exported components, iOS message handlers and URL schemes, Electron settings and IPC, React Native, Flutter, postMessage, JNI and P/Invoke. Each finding names the file, line and safe setting. Flutter and React Native native-side channels are not covered.

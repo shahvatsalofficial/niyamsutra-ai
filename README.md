@@ -182,6 +182,22 @@ A change that skips tests, drops assertions, lowers limits or silences errors fa
 
 Nothing leaves your machine unless a command is told to, and each call off the machine leaves a receipt. `NIYAMSUTRA_OFFLINE=1` stops them all. `offline export` / `import` carry advisory data to a machine with no network. Full list: the security and privacy page.
 
+## MCP server
+
+`niyamsutra mcp` lets any MCP agent ask before it acts: check a command or install, scan text for secrets, read the last gate result. Read only, sends nothing.
+
+## CRA readiness pack
+
+`compliance cra` writes SBOM, VEX, a disclosure draft and reporting deadlines for the EU Cyber Resilience Act and lists gaps. An aid, not legal advice; it does not certify compliance.
+
+## AI application checks
+
+Checks apps that call AI models for unsafe use of model output, user text in system prompts, unconfirmed write tools and client-side keys. Pattern checks: they can miss cases.
+
+## Native bridge checks
+
+Text checks for Android, iOS, Electron, React Native, Flutter, JNI and P/Invoke bridges, with file, line and safe setting.
+
 ## Supported tools
 
 Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).

@@ -54,7 +54,11 @@
     "accept:release-trust": "node tests/accept/release-trust.mjs",
     "accept:auto-scanners": "node tests/accept/auto-scanners.mjs",
     "accept:safe-fix": "node tests/accept/safe-fix.mjs",
-    "accept:offline-trust": "node tests/accept/offline-trust.mjs"
+    "accept:offline-trust": "node tests/accept/offline-trust.mjs",
+    "accept:mcp-server": "node tests/accept/mcp-server.mjs",
+    "accept:cra-pack": "node tests/accept/cra-pack.mjs",
+    "accept:ai-app-rules": "node tests/accept/ai-app-rules.mjs",
+    "accept:bridge-rules": "node tests/accept/bridge-rules.mjs"
   },
   "keywords": [
     "agentic-sdlc",

@@ -52,6 +52,8 @@ NiyamSutra - Agentic SDLC kit
   scanners [--write --yes]            propose gate commands from the project's own files; --write is person only
   fix [--apply [id]] [--yes]          mechanical fixes with a preview; --yes lets it look up action commits
   offline [export|import <file>]      network switch and age of the offline data
+  mcp                                 MCP server (stdio): any agent asks before it acts; read only
+  compliance cra                      EU Cyber Resilience Act readiness pack and gaps (an aid, not legal advice)
   eol [--yes]                         runtimes, frameworks and base images at or near end of life; --yes refreshes the data
   secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version

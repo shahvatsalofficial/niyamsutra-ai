@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "required": ["bomFormat", "specVersion", "version", "vulnerabilities"],
+  "properties": {
+    "bomFormat": { "const": "CycloneDX" },
+    "specVersion": { "const": "1.6" },
+    "version": { "type": "number" },
+    "vulnerabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "affects", "analysis"],
+        "properties": {
+          "id": { "type": "string" },
+          "affects": { "type": "array", "items": { "type": "object", "required": ["ref"], "properties": { "ref": { "type": "string", "pattern": "^pkg:[a-z]+/.+@.+" } } } },
+          "analysis": { "type": "object", "required": ["state"], "properties": { "state": { "type": "string", "pattern": "^(resolved|resolved_with_pedigree|exploitable|in_triage|false_positive|not_affected)$" } } }
+        }
+      }
+    }
+  }
+}

@@ -69,6 +69,13 @@ async function iac(tracked, add) {
     c.findings.push(...x.findings); c.notRun.push(...x.notRun);
   }
   show('Cloud and infrastructure', c, c.notRun.length ? 'NOT_RUN: ' + c.notRun.slice(0, 3).join(', ') : '');
+  const { aiScan, NOTE } = await import('./rules/ai.mjs'), { bridgeScan } = await import('./rules/bridge.mjs');
+  // the kit's own files and test fixtures are not the application
+  const app = tracked.filter((f) => !/(^|\/)(\.niyamsutra|node_modules|tests?|fixtures|__tests__)\//.test(f));
+  const ai = aiScan(app, rd);
+  show('AI application checks', ai);
+  if (ai.applicable) add('AI application checks (limit)', 'INFO', NOTE);
+  show('Native bridge checks', bridgeScan(app, rd));
 }
 
 export async function run(a) {
