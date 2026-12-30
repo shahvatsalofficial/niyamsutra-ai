@@ -1,19 +1,35 @@
 # Troubleshooting and FAQ
 
+**In short:** Fixes for common problems, then short answers to common questions.
+
 Fixes for common problems, then plain answers to common questions.
 
 ## Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Push refused: report missing or old | Gate not run after the last commit | `gate`, then commit `.niyamsutra/reports` |
+| Push refused: report missing or old | [Gate](16-limits-and-glossary.md#glossary) not run after the last commit | `gate`, then commit `.niyamsutra/reports` |
 | "Files out of sync" | Source or tool list changed | `gen` |
-| Hooks do not run | `core.hooksPath` not set in this clone | `git config core.hooksPath .githooks`; on macOS and Linux also `chmod +x .githooks/*` |
+| [Hooks](16-limits-and-glossary.md#glossary) do not run | `core.hooksPath` not set in this clone | `git config core.hooksPath .githooks`; on macOS and Linux also `chmod +x .githooks/*` |
 | Scan shows many UNKNOWN | Platform answers missing or CLI not logged in | `setup`, or `gh auth login` |
 | A tool's files are missing | Tool not selected | `setup --tools=...` |
-| `approve` refused | You are in an AI agent shell | Run it in your own terminal |
+| `approve` refused | You are in an AI [agent](16-limits-and-glossary.md#glossary) shell | Run it in your own terminal |
 | `upgrade` says the kit is older | You installed an unpublished 1.x build earlier | `upgrade --force` |
 | Anything else | | `doctor`, then open an issue |
+
+## Try it
+
+Every block prints an id. Ask what it means, with no network:
+
+```bash runnable
+npx niyamsutra explain NS-HUMAN-ONLY
+```
+
+You will see:
+
+```text output
+Why: Approvals and other decisions must come from a person, so an agent shell is refused.
+```
 
 ## Questions
 

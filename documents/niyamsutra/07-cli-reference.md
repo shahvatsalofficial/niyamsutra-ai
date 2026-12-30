@@ -1,5 +1,7 @@
 # Command reference
 
+**In short:** Every command of the kit, taken from its own help text.
+
 Generated from the command-line help of version 0.3.0. Do not edit by hand.
 
 ## From npm, in any folder
@@ -82,4 +84,16 @@ NiyamSutra - Agentic SDLC kit
   explain <id>                        why a block or gate failure happened and how to fix it (works offline)
   doctor                              check setup
   protect [--apply]                   GitHub branch protection (prints command unless --apply)
+```
+
+## Try it
+
+```bash runnable
+npx niyamsutra config get profile
+```
+
+You will see:
+
+```text output
+standard
 ```

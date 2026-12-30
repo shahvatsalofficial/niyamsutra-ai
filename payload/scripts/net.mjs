@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
-// The only module that opens a connection. Nothing leaves the machine unless a command was told to (--yes, --online, a URL, or config);
+// The only module that opens a connection from Node (gh, glab and git child processes record through allow()). Nothing leaves the machine unless a command was told to (--yes, --online, a URL, or config);
 // every call off the machine gets a receipt first; NIYAMSUTRA_OFFLINE=1 or config net.offline stops them all.
 //   offline                  what is switched on, and how old the offline data is
 //   offline export <file>    the fetched advisory and end-of-life data as one bundle with a checksum and date

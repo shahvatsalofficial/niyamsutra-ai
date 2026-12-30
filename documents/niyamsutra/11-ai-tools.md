@@ -1,13 +1,15 @@
 # AI tools and compatibility
 
+**In short:** Which AI tools the kit supports, how far, and which files it writes for each.
+
 Generated from the kit's tool table (version 0.3.0). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
 
 ## Support levels
 
 | Level | Meaning |
 |---|---|
-| enforced | hooks stop the action on the machine (plus rules, skills, agents) |
-| generated | rules/skills/commands written in the vendor documented layout; advisory in the tool, enforced by git hooks + CI |
+| enforced | [hooks](16-limits-and-glossary.md#glossary) stop the action on the machine (plus rules, [skills](16-limits-and-glossary.md#glossary), [agents](16-limits-and-glossary.md#glossary)) |
+| generated | rules/skills/commands written in the vendor documented layout; advisory in the tool, enforced by git hooks + [CI](16-limits-and-glossary.md#glossary) |
 | experimental | layout follows vendor documentation found by search; not opened in the real tool by us |
 | rules-only | the tool has no file-based skills/agents/commands: rules + an index only |
 
@@ -53,3 +55,15 @@ Generated from the kit's tool table (version 0.3.0). 23 tools are built in. Any 
 | Antigravity | .agents/hooks.json | yes | yes | yes | continues | antigravity.google/docs/hooks, read 2026-12-29 |
 
 Product names belong to their owners. No affiliation or endorsement is implied. Vendors change their file formats; if a command does not appear, ask the tool to read `.niyamsutra/src/skills/<name>/SKILL.md`.
+
+## Try it
+
+```bash runnable
+npx niyamsutra gen --check
+```
+
+You will see:
+
+```text output
+NiyamSutra generated files are in sync.
+```

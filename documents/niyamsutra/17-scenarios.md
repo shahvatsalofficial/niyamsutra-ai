@@ -1,5 +1,7 @@
 # Real-world scenarios
 
+**In short:** Eight short stories that show what the kit stops, what you do next, and where its limits are.
+
 Eight moments every team using AI coding tools meets. The people are made up to make the story easy to follow. The command output is shortened from [real runs on a demo project](../samples/README.md).
 
 | You are worried about | Go to |
@@ -17,7 +19,7 @@ Eight moments every team using AI coding tools meets. The people are made up to 
 
 **Situation.** Ravi asks the AI tool for a discount rule. The code looks right. It is late, so there is no test.
 
-**What happens.** Ravi runs the gate, or the pre-push hook refuses to push without a passing report.
+**What happens.** Ravi runs the [gate](16-limits-and-glossary.md#glossary), or the pre-push [hook](16-limits-and-glossary.md#glossary) refuses to push without a passing report.
 
 ```text
 [PASS] 2B Secret & credential scan - no secrets in added lines
@@ -52,7 +54,7 @@ GATE FAILED: 1 check(s). No bypass: fix them.
 
 ## The agent tries to approve its own work
 
-**Situation.** An AI agent finishes a task and, being helpful, runs the approval command itself.
+**Situation.** An AI [agent](16-limits-and-glossary.md#glossary) finishes a task and, being helpful, runs the approval command itself.
 
 **What happens.**
 
@@ -68,13 +70,25 @@ NiyamSutra: approve records a HUMAN decision and cannot run in an AI agent shell
 
 **Situation.** A branch will not push. The quick answer an agent finds is `git push --force`, which can erase a colleague's commits.
 
-**What happens.** With guard on, the command is checked before it runs.
+**What happens.** With [guard](16-limits-and-glossary.md#glossary) on, the command is checked before it runs.
 
 ```text
 ASK: force push can overwrite work on the remote
 ```
 
 **What the developer does.** Says no, fetches, and rebases instead.
+
+## Try the force push yourself
+
+```bash runnable
+npx niyamsutra guard check "git push --force origin main"
+```
+
+You will see:
+
+```text output
+ASK: force push can overwrite work on the remote
+```
 
 ## One small change after approval
 
@@ -109,7 +123,7 @@ npx niyamsutra init --tools=claude,cursor,copilot
 | Question | Where to look |
 |---|---|
 | What was checked? | The branch report in `.niyamsutra/reports/branches/` |
-| Who approved, and for which commit? | The approval ledger |
+| Who approved, and for which commit? | The approval [ledger](16-limits-and-glossary.md#glossary) |
 | What did the review find, and what was done? | The findings ledger |
 | Was anything deleted later? | The gate fails if an old ledger event was edited or removed |
 

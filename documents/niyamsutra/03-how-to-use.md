@@ -1,13 +1,15 @@
 # How to use it
 
+**In short:** Who does what on a ticket, which [skill](16-limits-and-glossary.md#glossary) to use when, and the commands for common jobs.
+
 ## Who does what
 
 | Role | Does | Never does |
 |---|---|---|
-| Developer | Works a ticket with an AI tool, runs the gate, commits the report, opens the pull request | Bypasses hooks or edits the gate to pass |
-| AI agent | Writes artifacts, code and tests, runs the gate, records and resolves review findings | Approves, rejects or defers. These commands refuse in an agent shell |
+| Developer | Works a ticket with an AI tool, runs the [gate](16-limits-and-glossary.md#glossary), commits the report, opens the pull request | Bypasses [hooks](16-limits-and-glossary.md#glossary) or edits the gate to pass |
+| AI [agent](16-limits-and-glossary.md#glossary) | Writes [artifacts](16-limits-and-glossary.md#glossary), code and tests, runs the gate, records and resolves review findings | Approves, rejects or defers. These commands refuse in an agent shell |
 | Reviewer | Reads the change and approves it under their own name | Approves under an AI-looking name (refused) |
-| Lead | Chooses the profile, answers platform questions, reads reports, owns CODEOWNERS | |
+| Lead | Chooses the [profile](16-limits-and-glossary.md#glossary), answers platform questions, reads reports, owns CODEOWNERS | |
 | Management | Reads maturity and audit reports | |
 
 ## A normal ticket
@@ -91,3 +93,17 @@ npx niyamsutra release stamp --yes       # a person
 - Record decisions while you still remember why.
 - Keep pull requests under the size limit; large changes are reviewed badly.
 - When a check is wrong for your project, change the configuration in a reviewed pull request. Do not bypass it.
+
+## Try it
+
+Create the story file for a ticket:
+
+```bash runnable
+npx niyamsutra artifact new --type story --ticket ABC-123 --title "Add discount"
+```
+
+You will see:
+
+```text output
+Created .niyamsutra/artifacts/ABC-123/story-add-discount.md
+```

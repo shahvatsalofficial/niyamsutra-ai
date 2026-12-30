@@ -33,6 +33,10 @@ try {
   const x = r.run(process.execPath, ['.niyamsutra/scripts/niyamsutra.mjs', 'intel', '--yes'], { ...env, NIYAMSUTRA_OFFLINE: '1' });
   ok(/offline mode/.test(x.stdout + x.stderr), 'offline mode stops an asked-for call');
   ok(!blocked(), 'offline mode opens no socket: ' + blocked());
+  // the platform probe asks through gh: that call is recorded too (dead proxy, so nothing really leaves)
+  r.git('remote', 'add', 'origin', 'https://github.com/example/example.git');
+  r.run(process.execPath, ['-e', "import('./.niyamsutra/scripts/platform.mjs').then((m) => m.probe())"], { HTTPS_PROXY: 'http://127.0.0.1:1', HTTP_PROXY: 'http://127.0.0.1:1', GH_TOKEN: '', NIYAMSUTRA_OFFLINE: '' });
+  ok(/gh api/.test(r.ns('egress', 'list').stdout), 'the platform probe writes a receipt');
 } finally { r.remove(); fs.rmSync(log, { force: true }); }
 
 const now = Date.parse('2026-12-30');

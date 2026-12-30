@@ -1,5 +1,8 @@
 # Quality gate and approvals
 
+**In short:** The [gate](16-limits-and-glossary.md#glossary) runs the checks a change must pass.
+A named person then approves that exact change.
+
 ## In one picture
 
 ![The journey of one change from request to merge](../img/journey.svg)
@@ -11,6 +14,21 @@ npx niyamsutra gate            # everything, for the branch
 npx niyamsutra gate --staged   # only staged changes
 npx niyamsutra gate --fast     # skip your slow commands
 npx niyamsutra gate --strict
+```
+
+## Try it
+
+Run the gate on staged changes. It prints one line per check; two of them are shown:
+
+```bash runnable
+npx niyamsutra gate --staged
+```
+
+You will see:
+
+```text output
+[PASS] 2B Secret & credential scan - no secrets in added lines
+GATE PASSED
 ```
 
 ## Checks
@@ -25,9 +43,9 @@ npx niyamsutra gate --strict
 | 2B Secrets | A credential pattern in added lines | Remove it and rotate the secret |
 | 2B Commands | A configured command fails | Fix code or command |
 | 2C Findings | Open findings remain | `resolve`, `reject --reason`, `defer --ticket` |
-| 2C Ledgers | An old event was edited or deleted | Restore it |
-| 3A, 3B Approval | Agent work without a named approval, or changed since | A person approves |
-| 3B Platform review | CI: no approving review where required | Get a review |
+| 2C [Ledgers](16-limits-and-glossary.md#glossary) | An old event was edited or deleted | Restore it |
+| 3A, 3B Approval | [Agent](16-limits-and-glossary.md#glossary) work without a named approval, or changed since | A person approves |
+| 3B Platform review | [CI](16-limits-and-glossary.md#glossary): no approving review where required | Get a review |
 | 3C Quality | Too many reverts or hotfixes of agent work | Fix causes |
 
 ## Human approval
@@ -46,7 +64,7 @@ npx niyamsutra approve artifact --file .niyamsutra/artifacts/ABC-123/story.md
 
 Projects installed before 0.3.0 keep the old behaviour; to switch the terminal check on, run `niyamsutra config set hitl.requireTerminal true` yourself.
 
-An agent that drives its own pseudo-terminal could still pass the check. A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict profile.
+An agent that drives its own pseudo-terminal could still pass the check. A typed name is a record, not a signature. For real separation of duties turn on required reviews on your platform, or use the strict [profile](16-limits-and-glossary.md#glossary).
 
 ## Human-only commands
 
@@ -54,7 +72,7 @@ An agent that drives its own pseudo-terminal could still pass the check. A typed
 
 ## Reports
 
-The branch report is written to `.niyamsutra/reports/branches/<branch>-<hash>/`. Commit it. The pre-push hook refuses a push when it is missing, old or failing.
+The branch report is written to `.niyamsutra/reports/branches/<branch>-<hash>/`. Commit it. The pre-push [hook](16-limits-and-glossary.md#glossary) refuses a push when it is missing, old or failing.
 
 See real output in [the samples](../samples/README.md).
 
@@ -83,7 +101,7 @@ See real output in [the samples](../samples/README.md).
 
 The edit hook and the shell hook use one list: `.niyamsutra/niyamsutra.config.json`, the kit's `data`, `scripts`, budget and manifest, `.git/niyamsutra`, `.githooks`, the hook settings of Claude Code, Cursor, Codex, Gemini CLI, Antigravity and GitHub Copilot, and `.github/CODEOWNERS`. Reading them is allowed; writing, moving or deleting them is blocked.
 
-**How a person changes them:** edit the file yourself. When a change loosens a control (guard off, approvals off, a gate command changed, lower coverage), the CI gate fails until a person runs `niyamsutra approve controls` and commits the record.
+**How a person changes them:** edit the file yourself. When a change loosens a control ([guard](16-limits-and-glossary.md#glossary) off, approvals off, a gate command changed, lower coverage), the CI gate fails until a person runs `niyamsutra approve controls` and commits the record.
 
 ## What a string check cannot catch
 

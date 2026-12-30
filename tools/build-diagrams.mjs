@@ -27,13 +27,13 @@ function box(x, y, w, h, title, lines = [], kind = 'plain', size = 15) {
 }
 const arrow = (points, { color = C.thread, dashed = false } = {}) => `<polyline points="${points.map((p) => p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="2" ${dashed ? 'stroke-dasharray="6 5" ' : ''}marker-end="url(#a-${color.slice(1)})"/>`;
 
-function svg(name, h, title, draw) {
+function svg(name, h, title, draw, desc) {
   fs.mkdirSync(path.join(DOCS, 'img'), { recursive: true });
   for (const [suffix, theme] of Object.entries(THEMES)) {
     C = theme;
     const heads = [C.thread, C.fail, C.soft].map((c) => `<marker id="a-${c.slice(1)}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('');
     fs.writeFileSync(path.join(DOCS, 'img', name + suffix + '.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${h}" width="${W}" height="${h}" role="img" aria-label="${esc(title)}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
-<title>${esc(title)}</title>
+<title>${esc(title)}</title>${desc ? `\n<desc>${esc(desc)}</desc>` : ''}
 <defs>${heads}</defs>
 <rect width="${W}" height="${h}" rx="14" fill="${C.paper}"/>
 ${draw()}
@@ -57,7 +57,7 @@ svg('journey', 572, 'The journey of one change: request, AI writes, gate on the 
   b += arrow([[276, 416], [342, 416], [342, 266]], { color: C.fail, dashed: true });
   b += arrow([[342, 200], [342, 140], [278, 140]], { color: C.fail, dashed: true }) + text(342, 130, 'fix, rerun', { size: 12, fill: C.fail });
   return b;
-});
+}, 'Six steps from top to bottom. A failed gate stops the change and sends it back to the writing step.');
 
 // ---- 2. one source, many tools
 svg('one-source', 362, 'One source of rules is generated into the files each AI tool reads: Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI, Kiro, Windsurf and 16 more.', () => {
@@ -70,7 +70,7 @@ svg('one-source', 362, 'One source of rules is generated into the files each AI 
     b += box(x, y, 174, 36, t, [], 'blue', 14);
   });
   return b;
-});
+}, 'One box of rules feeds a generate step, which writes a file for each tool listed below it.');
 
 // ---- 3. five layers
 svg('layers', 414, 'Five layers of protection. Layers 1 to 3 can be skipped by a determined person; the CI gate and branch protection are the real controls.', () => {
@@ -78,7 +78,58 @@ svg('layers', 414, 'Five layers of protection. Layers 1 to 3 can be skipped by a
   let b = '';
   layers.forEach(([t, s, k], i) => { b += box(16 + i * 10, 16 + i * 70, 368 - i * 20, 58, t, [s], k); });
   return b + text(200, 382, 'Blue layers help, but a person can skip them.', { size: 13, fill: C.soft }) + text(200, 400, 'Green layers are the real controls.', { size: 13, fill: C.soft });
-});
+}, 'Five stacked boxes: written rules, tool hooks, git hooks, CI gate, branch protection.');
+
+// ---- architecture page: boxes from top to bottom, joined by arrows
+function column(name, title, desc, steps) {
+  const heights = steps.map(([, lines]) => 36 + lines.length * 17);
+  const h = 16 + heights.reduce((a, b) => a + b + 26, 0) - 10;
+  svg(name, h, title, () => {
+    let y = 16, b = '';
+    steps.forEach(([t, lines, kind], i) => {
+      b += box(30, y, 340, heights[i], t, lines, kind);
+      if (i < steps.length - 1) b += arrow([[200, y + heights[i]], [200, y + heights[i] + 24]]);
+      y += heights[i] + 26;
+    });
+    return b;
+  }, desc);
+}
+column('arch-context', 'System context', 'A developer asks an AI tool. The tool works in the repository, which holds the kit. The repository is pushed to a git host that runs CI. Other services are reached only when asked.', [
+  ['Developer', ['asks, reviews, approves'], 'plain'],
+  ['AI tool', ['outside the kit'], 'blue'],
+  ['Your repository', ['rules, hooks, gate, records', 'all plain files'], 'thread'],
+  ['Git host and CI', ['gate runs again, merge rules'], 'pass'],
+  ['Other services', ['tracker, registries, a URL', 'only when asked'], 'tint'],
+]);
+column('arch-install', 'Install and generate', 'Install copies the kit into .niyamsutra, writes git hooks and CI files, then generates the rule files for the chosen AI tools from .niyamsutra/src.', [
+  ['Run the installer', ['npx niyamsutra init'], 'plain'],
+  ['Copy the kit', ['into .niyamsutra/'], 'thread'],
+  ['Write hooks and CI files', ['.githooks/, .github/'], 'thread'],
+  ['Generate tool files', ['from .niyamsutra/src/', 'for the tools you chose'], 'blue'],
+  ['Review and commit', ['your edits are kept'], 'pass'],
+]);
+column('arch-gate', 'Hook and gate sequence', 'The tool hook allows, asks or refuses an agent command. A commit runs quick checks. A push runs the full gate and needs a fresh report. CI runs the gate again. A person approves and merges.', [
+  ['Agent wants to act', ['run a command or edit a file'], 'blue'],
+  ['Tool hook, if any', ['allow, ask or refuse'], 'blue'],
+  ['git commit', ['quick checks on staged files'], 'thread'],
+  ['git push', ['full gate, report must be fresh'], 'thread'],
+  ['CI', ['the gate on a clean machine'], 'pass'],
+  ['Person approves and merges', ['platform rules decide'], 'pass'],
+]);
+column('arch-ci', 'CI flow for a pull request', 'CI checks out the pull request, checks rule files are in sync, takes the gate scripts and settings from the base branch, verifies the report and runs the gate. Other scans run as separate jobs.', [
+  ['Pull request', ['check out its latest commit'], 'plain'],
+  ['Rule files in sync', ["the pull request's own generator"], 'blue'],
+  ['Swap in the base branch', ['gate scripts and settings'], 'thread'],
+  ['Verify report, run gate', ['gate --ci'], 'thread'],
+  ['Separate jobs', ['secrets, code and dependency scans'], 'tint'],
+  ['Branch protection', ['must require these checks'], 'pass'],
+]);
+svg('arch-data', 440, 'Data flow and what leaves the machine', () => {
+  let b = box(30, 16, 340, 104, 'Stays on your machine', ['code, records, reports,', 'send receipts'], 'pass');
+  b += arrow([[200, 120], [200, 168]]) + text(212, 148, 'only when asked', { anchor: 'start', size: 13, fill: C.soft });
+  b += box(30, 170, 340, 138, 'The kit can send to', ['your tracker and git host', 'vulnerability and package lists', 'a URL or git server you give', 'a second AI tool you name'], 'thread');
+  return b + box(30, 326, 340, 98, 'Not controlled by the kit', ['your AI tool and its maker,', 'your build and test commands'], 'fail');
+}, 'Code, records, reports and receipts stay local. The kit sends to your tracker, git host, vulnerability and package lists, a URL you give or a second AI tool only when asked. Your AI tool and your own commands send data the kit does not control.');
 
 // ---- 4. who does what on one ticket
 svg('ticket', 494, 'Who does what on one ticket. The developer branches and pushes, the AI agent writes and fixes, the gate checks on the laptop and in CI, and a reviewer approves and merges.', () => {

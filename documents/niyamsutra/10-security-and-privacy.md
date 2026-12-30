@@ -1,5 +1,8 @@
 # Security and privacy
 
+**In short:** The kit sends no usage data. This page says when anything leaves your machine,
+what each protection does and where it stops.
+
 ## Privacy in one line
 
 The kit collects nothing: no telemetry, no analytics, no account, no update check.
@@ -9,7 +12,7 @@ The kit collects nothing: no telemetry, no analytics, no account, no update chec
 | Action | Destination | Consent |
 |---|---|---|
 | `artifact push` | Your Jira or Redmine | `--yes` |
-| CI gate reading reviews | Your repository's GitHub API | CI configuration |
+| [CI](16-limits-and-glossary.md#glossary) [gate](16-limits-and-glossary.md#glossary) reading reviews | Your repository's GitHub API | CI configuration |
 | `second-opinion` | The AI command-line tool you name | `--yes` |
 | `canary`, `benchmark`, `security --url`, `linkcheck`, `browse` | The URL you give | `--yes` for remote addresses |
 | `upgrade --git` | The git server you give | `--yes` |
@@ -22,10 +25,24 @@ Commands that send data record a receipt in a hash-chained log: `egress list`, `
 | Threat | Protection | Limit |
 |---|---|---|
 | Secret committed | Pattern scan at commit and in the gate; history scan in `security` | Patterns miss unusual formats; also run a dedicated scanner |
-| Destructive command | `guard` asks, some are never allowed; push hook blocks force push in Claude Code | Cannot see inside scripts |
-| Agent approving itself | Human-only commands refuse in agent shells | Environment detection, not identity |
+| Destructive command | `guard` asks, some are never allowed; push [hook](16-limits-and-glossary.md#glossary) blocks force push in Claude Code | Cannot see inside scripts |
+| [Agent](16-limits-and-glossary.md#glossary) approving itself | Human-only commands refuse in agent shells | Environment detection, not identity |
 | Pull request weakening its own gate | CI uses base branch scripts | Platform admins can override |
-| History rewritten | Append-only ledger check | Strongest with branch protection |
+| History rewritten | Append-only [ledger](16-limits-and-glossary.md#glossary) check | Strongest with branch protection |
+
+## Try it
+
+Ask the [guard](16-limits-and-glossary.md#glossary) about a risky command. Nothing is run:
+
+```bash runnable
+npx niyamsutra guard check "git push --force origin main"
+```
+
+You will see:
+
+```text output
+ASK: force push can overwrite work on the remote
+```
 
 ## Your responsibilities
 
@@ -165,7 +182,8 @@ No telemetry, no account. Nothing leaves your machine unless a command is told t
 | http-probe | `canary`, `security --url` | a request to your URL |
 | gate-review | CI on a pull request with a token | asks GitHub who approved |
 | tracker-push | `artifact push --yes` | the document you push |
-| gh | `merge`, `queue`, branch protection, `--online` reports | GitHub CLI calls |
+| gh | `merge`, `queue`, branch protection, `--online` reports, platform detection in `setup` | GitHub CLI calls |
+| glab | platform detection in `setup` and `--online` reports on GitLab | GitLab CLI calls |
 | git-clone | `upgrade`, `agent-scan <url>` | the address you give |
 
 `deploycheck` and `linkcheck` also open the URL you give them.

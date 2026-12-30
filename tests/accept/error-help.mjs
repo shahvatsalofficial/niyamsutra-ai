@@ -4,9 +4,12 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ok, done, docs, planted, root, fixtureRepo } from './_lib.mjs';
 import { ENTRIES, PAGE, HEADING, page, tag, gateEntry } from '../../payload/scripts/messages.mjs';
+import { link, terms, GLOSSARY } from '../../tools/check-docs.mjs';
 
 const md = path.join(root, 'documents/niyamsutra', PAGE + '.md');
-if (process.argv.includes('--write')) { fs.writeFileSync(md, page()); console.log('wrote ' + md); process.exit(0); }
+// the committed page is the module's text plus the glossary links every guide carries
+const guide = () => link(page(), terms(fs.readFileSync(path.join(root, 'documents/niyamsutra', GLOSSARY), 'utf8')));
+if (process.argv.includes('--write')) { fs.writeFileSync(md, guide()); console.log('wrote ' + md); process.exit(0); }
 if (planted) ENTRIES.splice(0, 1); // the human-only entry goes missing
 
 const dir = path.join(root, 'payload/scripts');
@@ -29,7 +32,7 @@ for (const x of ENTRIES) ok(x.gate ? checks.includes(x.gate) : x.re.test(text), 
 ok(new Set(ENTRIES.map((x) => x.id)).size === ENTRIES.length, 'ids are unique');
 
 const have = fs.existsSync(md) ? fs.readFileSync(md, 'utf8').replace(/\r\n/g, '\n') : '';
-ok(have === page(), `${PAGE}.md matches the module (node tests/accept/error-help.mjs --write)`);
+ok(have === guide(), `${PAGE}.md matches the module (node tests/accept/error-help.mjs --write)`);
 ok(['.github/CODEOWNERS', '.github/pull_request_template.md'].every((f) => fs.readFileSync(path.join(root, f), 'utf8').includes('vatsalshah-ai')), 'the reviewer is in CODEOWNERS and the PR template');
 
 // three real blocks: the printed anchor must exist on the page

@@ -76,7 +76,14 @@
     "check:all": "node tools/check-all.mjs",
     "check:coverage": "node tools/check-coverage.mjs",
     "check:dependabot-settings": "node tools/check-dependabot-settings.mjs",
-    "benchmark": "node benchmarks/run.mjs"
+    "benchmark": "node benchmarks/run.mjs",
+    "accept:plain-docs": "node tests/accept/plain-docs.mjs",
+    "check:docs": "node tools/check-docs.mjs",
+    "accept:docs-hub": "node tests/accept/docs-hub.mjs",
+    "accept:seo": "node tests/accept/seo.mjs",
+    "accept:architecture-page": "node tests/accept/architecture-page.mjs",
+    "module-map": "node tools/build-module-map.mjs",
+    "indexnow": "node tools/site/indexnow.mjs"
   },
   "keywords": [
     "agentic-sdlc",

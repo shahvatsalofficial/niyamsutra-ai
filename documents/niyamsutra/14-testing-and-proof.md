@@ -1,5 +1,7 @@
 # Testing and proof
 
+**In short:** How the kit is tested, the measured results, and what testing does not cover.
+
 ## Run the tests yourself
 
 ```bash
@@ -13,7 +15,7 @@ Nothing needs installing first: there are no dependencies.
 
 ## What the tests do
 
-They create real temporary git repositories, install the kit, commit, push to a local bare remote and check that each control blocks what it should. Outside services are replaced with fakes (a fake GitHub API, a fake `gh`, a fake AI agent).
+They create real temporary git repositories, install the kit, commit, push to a local bare remote and check that each control blocks what it should. Outside services are replaced with fakes (a fake GitHub API, a fake `gh`, a fake AI [agent](16-limits-and-glossary.md#glossary)).
 
 ## Results for version 0.1.0
 
@@ -48,7 +50,7 @@ The package test also runs on Node 22, 24 and 26. macOS was part of the 0.1.0 ru
 
 ## Benchmark you can rerun
 
-`npm run benchmark` installs the kit into a throwaway project, runs every case in `benchmarks/cases.mjs` and writes `benchmarks/results.json`. Misses stay in the list. A case that did not run is NOT_RUN and never counts as caught. A destructive command counts as caught when the guard asks or denies. Agent settings cases use `agent-scan`. Time is printed for information only. No other tools are compared.
+`npm run benchmark` installs the kit into a throwaway project, runs every case in `benchmarks/cases.mjs` and writes `benchmarks/results.json`. Misses stay in the list. A case that did not run is NOT_RUN and never counts as caught. A destructive command counts as caught when the [guard](16-limits-and-glossary.md#glossary) asks or denies. Agent settings cases use `agent-scan`. Time is printed for information only. No other tools are compared.
 
 <!-- benchmark:start -->
 NiyamSutra 0.3.0, run dated 2026-12-31: of 78 cases it caught 49, missed 13 and wrongly blocked 0; 16 harmless ones passed and 0 did not run. Install: 251 files, 1509135 bytes.
@@ -64,6 +66,20 @@ NiyamSutra 0.3.0, run dated 2026-12-31: of 78 cases it caught 49, missed 13 and 
 | agent config | 13 | 8 | 2 | 0 | 3 | 0 |
 <!-- benchmark:end -->
 
+## Try it
+
+One check you can run yourself on a fresh install with `--light --tools=claude`:
+
+```bash runnable
+npx niyamsutra agent-scan .
+```
+
+You will see:
+
+```text output
+agent-scan: 16 agent config file(s), 0 finding(s). Nothing was run.
+```
+
 ## What testing does not cover
 
 - Real vendor tools opening the experimental file layouts.
@@ -72,7 +88,7 @@ NiyamSutra 0.3.0, run dated 2026-12-31: of 78 cases it caught 49, missed 13 and 
 
 ## Planted problems: what the gate stops and what it misses
 
-One problem at a time is added to a small Node project installed with `--light` and default settings, then the real gate runs. Reproduce it with `node tests/planted.mjs`.
+One problem at a time is added to a small Node project installed with `--light` and default settings, then the real [gate](16-limits-and-glossary.md#glossary) runs. Reproduce it with `node tests/planted.mjs`.
 
 <!-- planted:start -->
 The gate stopped **15 of 18** planted problems and wrongly stopped **0 of 2** clean changes.
@@ -101,4 +117,4 @@ The gate stopped **15 of 18** planted problems and wrongly stopped **0 of 2** cl
 | secret split into two pieces | **missed** | - |
 <!-- planted:end -->
 
-The misses need other tools or a person: review, a static analyser such as Semgrep (the CI workflow runs one as its own job, which this test does not include), and your platform's secret scanning.
+The misses need other tools or a person: review, a static analyser such as Semgrep (the [CI](16-limits-and-glossary.md#glossary) workflow runs one as its own job, which this test does not include), and your platform's secret scanning.

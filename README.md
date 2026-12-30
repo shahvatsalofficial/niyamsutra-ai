@@ -31,6 +31,10 @@ Only want the 8 core skills, without the gate? In Claude Code run `/plugin marke
 
 Run the pull request checks on your own machine with `npm run check:all`. Logo files and colours: [brand page](https://shahvatsalofficial.github.io/niyamsutra-ai/brand/). The site is light on first visit, and HTML reports make no network request.
 
+## New here?
+
+NiyamSutra AI gives every AI coding tool your team uses the same rules, checks each change, and records which person approved it. In any project folder, with Node.js 22 or newer and git, run `npx niyamsutra scan`: you get a report and your code is not changed. Next: [Start here](documents/niyamsutra/00-start-here.md).
+
 ## See it
 
 ![The journey of one change from request to merge](documents/img/journey.svg)

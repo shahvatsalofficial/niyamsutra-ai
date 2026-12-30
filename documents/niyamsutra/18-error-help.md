@@ -1,6 +1,20 @@
 # Error messages and fixes
 
+**In short:** Look up a block or [gate](16-limits-and-glossary.md#glossary) failure by its id and see how to fix it.
+
 Every block and gate failure prints a short id. Find the id or the message here, or run `node .niyamsutra/scripts/niyamsutra.mjs explain <id>` with no network.
+
+## Try it
+
+```bash runnable
+npx niyamsutra explain NS-HUMAN-ONLY
+```
+
+You will see:
+
+```text output
+Why: Approvals and other decisions must come from a person, so an agent shell is refused.
+```
 
 <!-- Generated from payload/scripts/messages.mjs: node tests/accept/error-help.mjs --write -->
 
@@ -10,7 +24,7 @@ Every block and gate failure prints a short id. Find the id or the message here,
 
 Message: `... records a HUMAN decision and cannot run in an AI agent shell`
 
-Why: Approvals and other decisions must come from a person, so an agent shell is refused.
+Why: Approvals and other decisions must come from a person, so an [agent](16-limits-and-glossary.md#glossary) shell is refused.
 
 - Windows: A person opens their own PowerShell or cmd window (not the AI tool) and runs the command there. In Git Bash put winpty in front.
 - Linux: A person opens their own terminal (not the AI tool) and runs the command there.
@@ -57,7 +71,7 @@ Message: `frozen: this commit changes files outside <folder>`
 
 Why: A freeze limits edits to one folder and the commit touches others.
 
-- Windows: Unstage them (git restore --staged <file>), or a person runs: node .niyamsutra/scripts/niyamsutra.mjs guard unfreeze
+- Windows: Unstage them (git restore --staged <file>), or a person runs: node .niyamsutra/scripts/niyamsutra.mjs [guard](16-limits-and-glossary.md#glossary) unfreeze
 - Linux: Unstage them (git restore --staged <file>), or a person runs: node .niyamsutra/scripts/niyamsutra.mjs guard unfreeze
 
 ### NS-PUSH-BRANCH
@@ -73,7 +87,7 @@ Why: The gate can only judge the files of the branch you have checked out.
 
 Message: `docs/rules were auto-updated but are not committed`
 
-Why: The hook regenerated files and they are not part of the push yet.
+Why: The [hook](16-limits-and-glossary.md#glossary) regenerated files and they are not part of the push yet.
 
 - Windows: git add the listed files, git commit, git push
 - Linux: git add the listed files, git commit, git push
@@ -273,7 +287,7 @@ Message: `Diff against a base branch / Full git history available`
 
 Why: The gate cannot work out what changed.
 
-- Windows: git fetch --unshallow (or fetch-depth: 0 in CI) and make sure the base branch exists.
+- Windows: git fetch --unshallow (or fetch-depth: 0 in [CI](16-limits-and-glossary.md#glossary)) and make sure the base branch exists.
 - Linux: git fetch --unshallow (or fetch-depth: 0 in CI) and make sure the base branch exists.
 
 ### NS-GATE-BRANCH
@@ -460,7 +474,7 @@ Why: No approving review is on the latest commit.
 
 Message: `Work artifacts from templates`
 
-Why: An artifact does not follow its template.
+Why: An [artifact](16-limits-and-glossary.md#glossary) does not follow its template.
 
 - Windows: node .niyamsutra/scripts/niyamsutra.mjs artifact lint, then fix the named fields.
 - Linux: node .niyamsutra/scripts/niyamsutra.mjs artifact lint, then fix the named fields.

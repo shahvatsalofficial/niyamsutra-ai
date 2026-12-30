@@ -1,5 +1,7 @@
 # Skills, roles and templates
 
+**In short:** The [skills](16-limits-and-glossary.md#glossary), roles and document templates that come with the kit.
+
 Generated from the source (version 0.3.0): 64 skills, 6 roles, 31 templates.
 
 ## Roles
@@ -17,18 +19,18 @@ Generated from the source (version 0.3.0): 64 skills, 6 roles, 31 templates.
 
 | Skill | What it does | Starts by itself |
 |---|---|---|
-| `niyamsutra-constitution` | Work inside the project constitution (1A) - load it before coding, check every change against all 13 topics, and record an adherence checklist. Use at the start of any coding task and before every PR. | Yes, where the tool allows |
+| `niyamsutra-constitution` | Work inside the project [constitution](16-limits-and-glossary.md#glossary) (1A) - load it before coding, check every change against all 13 topics, and record an adherence checklist. Use at the start of any coding task and before every PR. | Yes, where the tool allows |
 | `niyamsutra-steering` | Review how this project already works (documents, conventions, look and feel), then create or refresh the project context so every AI tool starts with the same true facts. | Yes, where the tool allows |
-| `niyamsutra-setup` | Ask the human where the code is hosted (GitHub Free/Team/Enterprise, GitLab, Azure, other), where CI is defined, which IDEs/AI tools the team uses and how documents should be written - then save the answers so the maturity scan is accurate. | Yes, where the tool allows |
-| `niyamsutra-workflow` | The end-to-end NiyamSutra flow for one ticket - BA, Architect, Developer, QA, Reviewer, Documentation - with a human approval at every gate. Start here. | Yes, where the tool allows |
+| `niyamsutra-setup` | Ask the human where the code is hosted (GitHub Free/Team/Enterprise, GitLab, Azure, other), where [CI](16-limits-and-glossary.md#glossary) is defined, which IDEs/AI tools the team uses and how documents should be written - then save the answers so the maturity scan is accurate. | Yes, where the tool allows |
+| `niyamsutra-workflow` | The end-to-end NiyamSutra flow for one ticket - BA, Architect, Developer, QA, Reviewer, Documentation - with a human approval at every [gate](16-limits-and-glossary.md#glossary). Start here. | Yes, where the tool allows |
 | `niyamsutra-upgrade` | Upgrade the NiyamSutra kit in a project to a newer version - check first, keep the team's edits, run migrations, verify - on the stable channel (newest release tag) or main. A person runs the real upgrade. | Yes, where the tool allows |
 
 ### Plan
 
 | Skill | What it does | Starts by itself |
 |---|---|---|
-| `niyamsutra-idea-check` | Pressure-test an idea before any code - who has the problem, what they do today, the narrowest useful version, the riskiest assumption. Produces a design-doc artifact. Use before building anything new. | Yes, where the tool allows |
-| `niyamsutra-spec` | Turn a vague request into an executable spec - behaviour, acceptance criteria, edge cases, test plan, rollout. Produces a spec artifact a developer or agent can build from without guessing. | Yes, where the tool allows |
+| `niyamsutra-idea-check` | Pressure-test an idea before any code - who has the problem, what they do today, the narrowest useful version, the riskiest assumption. Produces a design-doc [artifact](16-limits-and-glossary.md#glossary). Use before building anything new. | Yes, where the tool allows |
+| `niyamsutra-spec` | Turn a vague request into an executable spec - behaviour, acceptance criteria, edge cases, test plan, rollout. Produces a spec artifact a developer or [agent](16-limits-and-glossary.md#glossary) can build from without guessing. | Yes, where the tool allows |
 | `niyamsutra-critique-product` | Critique a plan from the product side - right problem, right size? Agree the scope direction first - grow, keep or trim. Writes a plan-review artifact. Does not review code. | Yes, where the tool allows |
 | `niyamsutra-critique-engineering` | Review a plan like an engineering manager - architecture, data flow, failure modes, security, tests, rollout. Writes a plan-review artifact. Use before coding any non-trivial change. | Yes, where the tool allows |
 | `niyamsutra-critique-design` | Review the design of a plan before it is built - flows, states, empty and error screens, accessibility, consistency. Scores each dimension 0-10 and says what a 10 looks like. Writes a plan-review artifact. | Yes, where the tool allows |
@@ -68,7 +70,7 @@ Generated from the source (version 0.3.0): 64 skills, 6 roles, 31 templates.
 | `niyamsutra-newcomer-test` | Review a developer product (API, CLI, SDK, library) by actually using it from zero - time to first success, every error you hit, docs that lied. Measures and reports; fixes docs and messages only when asked. | Yes, where the tool allows |
 | `niyamsutra-mobile-qa` | Test the mobile experience - responsive web at phone sizes with the browser tool, and native apps on an Android emulator (adb) or iOS simulator (simctl) when those tools exist. Reports what was and was not tested. | Yes, where the tool allows |
 | `niyamsutra-security-audit` | Security audit with a person - run the facts report, then a STRIDE and OWASP review of what the project really does, with a threat-model artifact and a ranked fix list. Use before a release and when auth, payments or personal data are touched. | Yes, where the tool allows |
-| `niyamsutra-review` | AI code review against the constitution; records every finding in the 2C ledger by category and severity. | Yes, where the tool allows |
+| `niyamsutra-review` | AI code review against the constitution; records every finding in the 2C [ledger](16-limits-and-glossary.md#glossary) by category and severity. | Yes, where the tool allows |
 | `niyamsutra-review-autofix` | Fix the MECHANICAL findings of a review (formatting, unused code, typos, missing null checks that tests prove, obvious lint) in separate small commits with tests green; leave design and behaviour changes to a person. | Yes, where the tool allows |
 | `niyamsutra-review-disposition` | Close every AI review finding as resolved, rejected with reason, or deferred with ticket - never silently dismissed (2C). | Yes, where the tool allows |
 | `niyamsutra-second-opinion` | Ask a different coding agent (Claude, Codex or Gemini CLI) to review this branch's diff and import its findings into the review ledger. Needs the person's yes; secrets and personal data stop it. | Yes, where the tool allows |
@@ -95,7 +97,7 @@ Generated from the source (version 0.3.0): 64 skills, 6 roles, 31 templates.
 | Skill | What it does | Starts by itself |
 |---|---|---|
 | `niyamsutra-hitl` | Request and record named-human approval of agent-generated artifacts and code (3A, 3B). The agent never approves its own work. | Yes, where the tool allows |
-| `niyamsutra-ask-first` | Explain and use the destructive-command guard - what it blocks, what it asks about, how to turn it on, and why. Use when working near production, data, infrastructure or git history. | Yes, where the tool allows |
+| `niyamsutra-ask-first` | Explain and use the destructive-command [guard](16-limits-and-glossary.md#glossary) - what it blocks, what it asks about, how to turn it on, and why. Use when working near production, data, infrastructure or git history. | Yes, where the tool allows |
 | `niyamsutra-edit-scope` | Limit edits to one folder while debugging or doing a focused change, so nothing else is touched by accident. Lift it only by a person's decision. | Yes, where the tool allows |
 | `niyamsutra-guard` | Start-of-task safety check for risky work - production data, migrations, infrastructure, release. Turns on careful and a freeze, lists what must not be touched. | Yes, where the tool allows |
 | `niyamsutra-learn` | Keep what was learned - patterns, pitfalls, preferences - so the next session starts smarter. Search before a task, add after it. Secrets are refused. | Yes, where the tool allows |
@@ -145,3 +147,15 @@ Generated from the source (version 0.3.0): 64 skills, 6 roles, 31 templates.
 - test-plan
 - threat-model
 - worklog
+
+## Try it
+
+```bash runnable
+npx niyamsutra gen --check
+```
+
+You will see:
+
+```text output
+NiyamSutra generated files are in sync.
+```

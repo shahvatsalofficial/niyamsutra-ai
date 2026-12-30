@@ -86,7 +86,21 @@ export function tag(message) {
 const entryText = (x) => `Message: \`${x.message}\`\n\nWhy: ${x.why}\n\n- Windows: ${x.win}\n- Linux: ${x.linux}`;
 export const page = () => `# Error messages and fixes
 
+**In short:** Look up a block or gate failure by its id and see how to fix it.
+
 Every block and gate failure prints a short id. Find the id or the message here, or run \`${NS} explain <id>\` with no network.
+
+## Try it
+
+\`\`\`bash runnable
+npx niyamsutra explain NS-HUMAN-ONLY
+\`\`\`
+
+You will see:
+
+\`\`\`text output
+Why: Approvals and other decisions must come from a person, so an agent shell is refused.
+\`\`\`
 
 <!-- Generated from payload/scripts/messages.mjs: node tests/accept/error-help.mjs --write -->
 

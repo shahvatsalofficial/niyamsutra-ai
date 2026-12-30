@@ -1,3 +1,5 @@
+# Crawlers read robots.txt only at the host root, so they do not read this file under /niyamsutra-ai/.
+# Submit sitemap.xml in Search Console. Root rules belong in the shahvatsalofficial.github.io repository.
 User-agent: *
 Allow: /
 Sitemap: https://shahvatsalofficial.github.io/niyamsutra-ai/sitemap.xml
