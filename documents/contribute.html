@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contribute | NiyamSutra AI</title>
+<meta name="description" content="How to set up the source, run the tests and send a pull request to NiyamSutra AI.">
+<meta name="author" content="Vatsal Shah">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/contribute.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="Contribute | NiyamSutra AI">
+<meta property="og:description" content="How to set up the source, run the tests and send a pull request to NiyamSutra AI.">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/contribute.html">
+<meta name="twitter:title" content="Contribute | NiyamSutra AI">
+<meta name="twitter:description" content="How to set up the source, run the tests and send a pull request to NiyamSutra AI.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.theme==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0D1321'}}catch{}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Contribute","description":"How to set up the source, run the tests and send a pull request to NiyamSutra AI.","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/contribute.html","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NiyamSutra AI","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/"},{"@type":"ListItem","position":2,"name":"All docs","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/docs.html"},{"@type":"ListItem","position":3,"name":"Contribute","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/contribute.html"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand ns-brand" href="index.html"><img src="favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
+<button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
+<details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
+<li><a href="docs.html">All docs</a></li>
+<li><a href="niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="niyamsutra/html/17-scenarios.html">Scenarios</a></li>
+<li><a href="samples/index.html">Proof</a></li>
+<li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
+</ul></nav></details>
+</div></header>
+<main id="main" class="wrap">
+<article><h1>Contribute</h1>
+<p>Thank you for helping. The kit is small on purpose: Node only, no dependencies, one source for everything.</p>
+<h2 id="the-five-rules">The five rules</h2>
+<ol><li><strong>Edit the source, never a generated file.</strong> Source is <code>payload/</code> (scripts, skills, templates, docs sources) and <code>tools/</code> (builders). Generated: <code>ready/</code>, the root guides (<code>COMPLETE-GUIDE.*</code>, <code>GETTING-STARTED.html</code>, <code>NiyamSutra-Developer-Guide.html</code>, <code>AUDIT-REPORT-*.html</code>, <code>SCAN-GUIDE.html</code>), the tool files <code>gen</code> writes into a project.</li><li><strong>No dependencies.</strong> Node 22+ standard library only. If a feature needs a binary, it uses one the machine already has (like the browser engine) and says so.</li><li><strong>Nothing leaves the machine without a yes and a receipt.</strong> Anything that sends data goes through <code>egress()</code> first and refuses to send if the receipt cannot be written.</li><li><strong>Human decisions stay human.</strong> Approving, lifting a freeze, stamping a release, running a merge train, signing in to a browser: refused in an AI agent shell. Add new ones to the human-only list in <code>payload/scripts/gate.mjs</code> and to the tests.</li><li><strong>Say what you did not verify.</strong> Docs and the changelog name what was tested and what was not.</li></ol>
+<h2 id="set-up-and-run-the-tests">Set up and run the tests</h2>
+<div class="code"><pre tabindex="0"><code>git clone https://github.com/shahvatsalofficial/niyamsutra-ai.git
+cd niyamsutra-ai
+node tests/selftest.mjs        # about 60 to 80 minutes; it prints the final count
+node tests/selftest17.mjs      # one part, a few minutes (also selftest14 ... selftest16)</code></pre><button class="copy" type="button">Copy</button></div>
+<p>Tests that need a browser use Chrome, Edge, Brave or Chromium on your machine (<code>NIYAMSUTRA_BROWSER</code> points at one). Without a browser they say SKIPPED.</p>
+<h2 id="changing-things">Changing things</h2>
+<ul><li><strong>A skill:</strong> <code>payload/src/skills/&lt;name&gt;/SKILL.md</code>. Front matter <code>name</code> (same as the folder, prefix <code>niyamsutra-</code>), <code>description</code> (at most 260 characters), optional <code>manual: true</code> for skills that ship, deploy or delete. Add it to a group in <code>tools/skill-groups.mjs</code> (a test fails if you forget). A skill may not share a name with a role in <code>payload/src/agents</code>.</li><li><strong>A command:</strong> <code>payload/scripts/&lt;name&gt;.mjs</code> exporting <code>run(args)</code>; register it in <code>payload/scripts/niyamsutra.mjs</code> (MAP and HELP); add it to the command table in <code>tools/build-complete-guide.mjs</code>; add tests.</li><li><strong>A tool layout</strong> (a new AI tool): <code>payload/scripts/gen.mjs</code> (build), <code>payload/scripts/toolcalls.mjs</code> (how to call a skill, tier), <code>tools/build-ready.mjs</code> (label); mark it <code>experimental</code> until someone has opened it in the real tool.</li><li>After changes: <code>npm run build &amp;&amp; node tools/build-samples.mjs &amp;&amp; node tools/build-site.mjs</code>.</li></ul>
+<h2 id="pull-requests">Pull requests</h2>
+<p>One concern per PR, tests included, the template filled in. Sign off every commit (<code>git commit -s</code>, Developer Certificate of Origin). Commit messages: <code>type(scope): summary</code> (feat, fix, docs, test, chore ...). If an AI tool wrote part of it, say so (<code>AI-Assisted: yes</code>); a person must have read every line.</p>
+<h2 id="security">Security</h2>
+<p>Do not open public issues for vulnerabilities. See <code>SECURITY.md</code>.</p>
+<h2 id="licence">Licence</h2>
+<p>Apache-2.0 (see <code>LICENSE</code>). By contributing you agree your contribution is under the same licence.</p></article>
+</main>
+<footer><div class="wrap">
+<a class="brand ns-brand" href="index.html"><img src="favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
+<div class="cols">
+<div><p>Learn</p><ul><li><a href="docs.html">All docs</a></li><li><a href="niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="samples/index.html">Real output</a></li><li><a href="niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="brand/index.html">Brand</a></li><li><a href="llms.txt">llms.txt</a></li></ul></div>
+<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="whats-new.html">What's new</a></li><li><a href="contribute.html">Contribute</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
+<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul></div>
+</div>
+<p class="legal">NiyamSutra AI 0.3.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+</div></footer>
+<script>
+const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'#0D1321':'#FFFFFF';try{localStorage.theme=n}catch{}};
+document.querySelector('.theme').addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));
+const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+</script>
+</body>
+</html>

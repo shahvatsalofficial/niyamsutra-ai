@@ -8,7 +8,10 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 // Tests decide for themselves when they run as an AI agent; the shell that started them must not.
+const REAL_TEST = "import assert from 'node:assert';\nassert.equal(typeof assert, 'function');\n";
 for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT']) delete process.env[k];
+for (const k of ['CODEX_SANDBOX', 'CODEX_THREAD_ID', 'OPENCODE', 'CLINE_ACTIVE', 'AI_AGENT']) delete process.env[k];
+process.env.NIYAMSUTRA_HUMAN = '1'; // the tests play the person; pipes are not a terminal
 for (const k of Object.keys(process.env)) if (/^(CI$|GITHUB_|RUNNER_)/.test(k)) delete process.env[k]; // a CI runner's own variables must not reach the test repositories
 
 process.env.NIYAMSUTRA_INSTALL_NO_TERMINAL = '1'; // approvals here have no terminal to type into
@@ -218,7 +221,7 @@ const cleanup = [];
   const evFile = path.join(evDir, fs.readdirSync(evDir)[0]);
   const good = fs.readFileSync(evFile, 'utf8');
   fs.writeFileSync(evFile, '<<<<<<< HEAD\n' + good + '=======\n>>>>>>> other\n');
-  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', '// a\n'); p.C('feat(a): add a');
+  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); p.C('feat(a): add a');
   let g = p.A('gate', '--fast');
   ok(g.code === 1 && /FAIL\] 2C Ledger review-findings/.test(g.out), 'AUD-001 gate FAILS on a conflict-marked event file', g.out);
   const r = p.A('review', 'add', '--category', 'logic', '--summary', 'another finding');
@@ -251,7 +254,7 @@ const cleanup = [];
 // AUD-004 latest decision wins; AUD-032 reviewer names
 {
   const p = mk(); cleanup.push(p.d);
-  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', '// a\n');
+  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST);
   p.g('add', '-A'); p.g('commit', '--no-verify', '-q', '-m', 'feat(a): add a', '-m', 'Co-Authored-By: Claude <noreply@anthropic.com>');
   ok(p.A('approve', 'code', '--reviewer', 'Ai Nguyen').code === 0, 'AUD-032 a real person called "Ai Nguyen" is accepted');
   ok(p.A('approve', 'code', '--reviewer', 'Cláude Smith').code === 1 && p.A('approve', 'code', '--reviewer', 'GitHub Copilot').code === 1, 'AUD-032 look-alike and tool names refused');
@@ -353,7 +356,7 @@ const cleanup = [];
 // AUD-015 / 016 / 017 gate blind spots
 {
   const p = mk(); cleanup.push(p.d);
-  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', '// a\n'); p.C('feat(a): add a');
+  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); p.C('feat(a): add a');
   p.g('checkout', '-q', 'main'); p.g('merge', '-q', '--ff-only', 'feature/ABC-1-adv'); p.g('checkout', '-q', '-b', 'feature/ABC-2-next');
   fs.rmSync(path.join(p.d, 'tests/a.test.js')); p.F('src/a.js', 'export const a = 2;\n'); p.C('feat(a): change a, delete its test');
   let g = p.A('gate', '--fast');
@@ -426,7 +429,7 @@ const cleanup = [];
 // AUD-021 maturity output does not break report --verify; AUD-030 fake "Merge" subject; feedback
 {
   const p = mk(); cleanup.push(p.d);
-  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', '// a\n'); p.F('README.md', '# changed docs\n'); p.C('feat(a): add a');
+  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); p.F('README.md', '# changed docs\n'); p.C('feat(a): add a');
   p.cfg((c) => { c.commands.test = 'node -e "process.exit(0)"'; });
   p.C('chore: cfg');
   p.A('gate'); p.C('chore: update NiyamSutra report');
@@ -486,7 +489,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   const p = mk(); cleanup.push(p.d);
   p.g('checkout', '-q', 'main');
   const before = p.g('rev-parse', 'HEAD').out.trim();
-  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', '// a\n'); p.C('feat(a): add a');
+  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); p.C('feat(a): add a');
   p.F('.ev.json', JSON.stringify({ before }));
   const g = spawnSync(process.execPath, [path.join(p.d, '.niyamsutra/scripts/niyamsutra.mjs'), 'gate', '--ci', '--fast'], { cwd: p.d, encoding: 'utf8', env: { ...env, CI: '1', GITHUB_EVENT_PATH: path.join(p.d, '.ev.json') } });
   ok(!/FAIL\] 2B Diff against a base branch/.test(g.stdout) && /scope: push /.test(g.stdout) && /PASS\] 2A/.test(g.stdout), 'R2-001 CI push to main: gate checks the pushed commits, no false "no base branch" FAIL', g.stdout);
@@ -515,7 +518,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
 }
 {
   const p = mk(); cleanup.push(p.d);
-  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', '// a\n'); aiCommit(p, 'feat(a): add a');
+  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); aiCommit(p, 'feat(a): add a');
   p.A('approve', 'code', '--reviewer', 'Asha Patel'); p.C('chore: approval');
   ok(/PASS\] 3B/.test(p.A('gate', '--fast').out), 'approval holds before the change');
   p.F('.niyamsutra/scripts/evil.mjs', '// sneaky\n'); p.C('chore: touch the gate scripts');
@@ -531,7 +534,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   p.g('branch', 'feature/ABC-8-bad'); p.g('checkout', '-q', 'feature/ABC-8-bad'); p.F('x.txt', 'x'); p.g('add', '-A'); p.g('commit', '--no-verify', '-q', '-m', 'bad commit message'); p.g('checkout', '-q', 'feature/ABC-1-adv');
   const bad = p.g('push', 'origin', 'feature/ABC-8-bad');
   ok(bad.code !== 0 && /CHECKED-OUT branch/.test(bad.out) && !/feature\/ABC-8-bad/.test(run('git', ['ls-remote', bare], bare).out), 'R2-005 pushing another branch than the checked-out one is refused', bad.out);
-  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', '// a\n'); p.F('README.md', '# docs for a\n'); p.C('feat(a): add a');
+  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); p.F('README.md', '# docs for a\n'); p.C('feat(a): add a');
   p.A('docs'); p.C('chore: docs refresh');
   const no = p.g('push', 'origin', 'HEAD');
   ok(no.code !== 0 && /report is required|no report/.test(no.out), 'R2-005 push without a committed report is blocked by the real hook', no.out);
@@ -656,7 +659,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   const head = p.g('rev-parse', 'HEAD').out.trim();
   p.F('.pr.json', JSON.stringify({ pull_request: { number: 7, user: { login: 'dev' }, head: { sha: head } } }));
   p.cfg((c) => { c.hitl.requirePlatformReview = 'all'; c.hitl.controlApprovers = ['boss']; c.commands.test = 'node -e "process.exit(0)"'; });
-  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', '// a\n'); p.C('feat(a): add a');
+  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); p.C('feat(a): add a');
   const head2 = p.g('rev-parse', 'HEAD').out.trim();
   p.F('.pr.json', JSON.stringify({ pull_request: { number: 7, user: { login: 'dev' }, head: { sha: head2 } } }));
   const envx = { CI: '1', GITHUB_EVENT_NAME: 'pull_request', GITHUB_EVENT_PATH: path.join(p.d, '.pr.json'), GITHUB_TOKEN: 'x', GITHUB_REPOSITORY: 'o/r', GITHUB_API_URL: base, GITHUB_BASE_REF: 'main' };
@@ -697,7 +700,7 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
   const p = mk(); cleanup.push(p.d);
   p.g('checkout', '-q', 'main');
   const before = p.g('rev-parse', 'HEAD').out.trim();
-  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', '// a\n'); aiCommit(p, 'feat(a): squash-merged agent work');
+  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); aiCommit(p, 'feat(a): squash-merged agent work');
   p.F('.ev.json', JSON.stringify({ before }));
   let g = spawnSync(process.execPath, [GATE(p.d), 'gate', '--ci', '--fast'], { cwd: p.d, encoding: 'utf8', env: { ...env, CI: '1', GITHUB_EVENT_NAME: 'push', GITHUB_EVENT_PATH: path.join(p.d, '.ev.json'), GITHUB_REF_NAME: 'main' } });
   ok(!/FAIL\] 3B/.test(g.stdout) && /SKIP\] 3B.*pull request/.test(g.stdout), 'R3-001 a merged agent PR does not turn CI on main red (approval was enforced on the PR)', g.stdout);
@@ -782,7 +785,7 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
 // R3-018 approval goes stale on edits of the context file other than the folder map
 {
   const p = mk(); cleanup.push(p.d);
-  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', '// a\n'); aiCommit(p, 'feat(a): add a');
+  p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); aiCommit(p, 'feat(a): add a');
   p.A('approve', 'code', '--reviewer', 'Asha Patel'); p.C('chore: approval');
   const f = '.niyamsutra/src/constitution/00-project-context.md';
   p.F(f, rd(p.d, f).replace(/(<!-- NiyamSutra:MAP:BEGIN[^\n]*\n)[\s\S]*?(<!-- NiyamSutra:MAP:END -->)/, '$1- `x/` - mostly .js\n$2')); p.C('chore: folder map');

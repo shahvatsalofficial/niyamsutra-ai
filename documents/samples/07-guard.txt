@@ -1,4 +1,5 @@
 $ npx niyamsutra guard check "git push --force"
 ASK: force push can overwrite work on the remote
+  help NS-GUARD-ASK: https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/18-error-help.html#ns-guard-ask  (offline: node .niyamsutra/scripts/niyamsutra.mjs explain NS-GUARD-ASK)
 
 [exit code 0]

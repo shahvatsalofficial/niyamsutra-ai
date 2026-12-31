@@ -1,4 +1,11 @@
-# NiyamSutra AI
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shahvatsalofficial/niyamsutra-ai/main/documents/brand/logo-horizontal-dark.svg">
+    <img alt="NiyamSutra AI" width="420" src="https://raw.githubusercontent.com/shahvatsalofficial/niyamsutra-ai/main/documents/brand/logo-horizontal-light.svg">
+  </picture>
+</p>
+
+# NiyamSutra AI: agentic SDLC governance for AI coding agents
 
 **One rulebook for every AI coding agent.** An open-source agentic SDLC governance kit: the same rules and skills in Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI, Kiro and more; one quality gate on the laptop and in CI; a named person approves; evidence is kept.
 
@@ -21,6 +28,12 @@ npx niyamsutra gate                          # the same checks CI will run
 Needs Node.js 22 or newer and git. No dependencies, no server, no account, no telemetry.
 
 Only want the 8 core skills, without the gate? In Claude Code run `/plugin marketplace add shahvatsalofficial/niyamsutra-ai`, then `/plugin install niyamsutra@niyamsutra`. For other tools: `npx skills add shahvatsalofficial/niyamsutra-ai`.
+
+Run the pull request checks on your own machine with `npm run check:all`. Logo files and colours: [brand page](https://shahvatsalofficial.github.io/niyamsutra-ai/brand/). The site is light on first visit, and HTML reports make no network request.
+
+## New here?
+
+NiyamSutra AI gives every AI coding tool your team uses the same rules, checks each change, and records which person approved it. In any project folder, with Node.js 22 or newer and git, run `npx niyamsutra scan`: you get a report and your code is not changed. Next: [Start here](documents/niyamsutra/00-start-here.md).
 
 ## See it
 
@@ -84,11 +97,137 @@ All samples are captured from real runs by `node tools/build-samples.mjs`.
 
 Details and how to repeat it: [Testing and proof](documents/niyamsutra/14-testing-and-proof.md). Real output: [samples](documents/samples/README.md). These are the project's own tests, not a third-party audit.
 
+## Detected key types
+
+AWS, Azure, GitHub, GitLab, Slack, Discord, Google, Stripe, SendGrid, Twilio, Shopify, Anthropic, OpenAI-style, Hugging Face, npm, PyPI, Databricks, DigitalOcean, private keys, JWTs, bearer tokens and password assignments. Check a value with `niyamsutra secrets test`; add your own rule under `secrets.rules` in the config. Details: [security and privacy](documents/niyamsutra/10-security-and-privacy.md).
+
+## What the command guard blocks
+
+Recursive deletes, database drops and resets, history rewrites, cloud and infrastructure deletes, downloaded scripts piped into a shell, and reading or sending secret files. It cannot see inside scripts or computed strings. Full table and how to add a rule: [quality gate and approvals](documents/niyamsutra/09-quality-gate-and-approvals.md).
+
+## Files an agent cannot change
+
+The NiyamSutra config, its scripts and records, git hooks, AI tool hook settings and CODEOWNERS can be read but not written by the agent hooks. Loosening a control fails the CI gate until a person approves it.
+
+### What a string check cannot catch
+
+Variables and computed paths, script files, symlinks and junctions, and tools other than Claude Code. Details: [quality gate and approvals](documents/niyamsutra/09-quality-gate-and-approvals.md).
+
+## What the secret scan reads
+
+Every staged or tracked file of any size, build output included. Skipped files are listed with the reason, and a file that could not be read gives NOT_SCANNED, not PASS. [Details](documents/niyamsutra/10-security-and-privacy.md).
+
+## What counts as a test
+
+At least one test that is not skipped and asserts something. Empty or comment-only files do not count, and code under `docs/` or in unknown `*.config.*` files needs a test too.
+
+## Unsafe code in new lines
+
+New SQL or shell commands built from variables, `eval` of computed strings and switched-off certificate checks fail the gate unless a written reason is given. [Details](documents/niyamsutra/09-quality-gate-and-approvals.md).
+
+## CI templates
+
+Installed workflows are pinned to commits and digests, check every download and run with a read-only token. [Details](documents/niyamsutra/13-ci-cd-and-releases.md).
+
+## HTML reports
+
+A verdict first, then counts, what needs action, filters and search. Works on a phone, offline, in light or dark.
+
+## Verified upgrade
+
+Upgrades are checked against the release checksum or commit before any code runs, and can be rolled back. [How](documents/niyamsutra/10-security-and-privacy.md#verified-upgrade).
+
+## Blocking hooks
+
+One rule engine refuses dangerous commands and writes to protected files in six agents, before they run. CI stays the real control.
+
+## Dependency coverage
+
+Lock files of all major ecosystems, CycloneDX and SPDX bills of materials, and an honest NOT_COVERED for what was not read.
+
+## Breach radar
+
+`intel` tells you if a package you lock is vulnerable, actively exploited or malicious, and which version fixes it.
+
+## Agent config scanner
+
+`agent-scan` checks a repository for poisoned hooks, MCP servers and rules before you open it, and runs nothing from it.
+
+## Install guard
+
+Before an agent installs a package: malicious is refused, look-alike, brand new or unchecked asks you.
+
+## Database and cloud rules
+
+If you have Trivy or Checkov installed, set `security.iacScanner` to `"trivy"` or `"checkov"` and its findings are added to the cloud row. It reads files only. If it cannot run, the row says NOT_RUN.
+
+Planted mistakes in migrations and infrastructure code are named with file, line and the safer form.
+
+## Faking green
+
+A change that skips tests, drops assertions, lowers limits or silences errors fails the gate and names the line.
+
+## End of life
+
+`eol` warns before your runtime, framework or base image stops getting security fixes.
+
+## My key leaked, what now
+
+`leak` shows where the key is, including old commits and your package, how far it went and where to rotate it.
+
+## GitHub Action
+
+`uses: shahvatsalofficial/niyamsutra-ai@v0.4.0` runs the gate on a pull request, writes SARIF for the Security tab and can comment one summary.
+
+## Verify your install
+
+`verify` names any kit file that was changed, removed or added.
+
+## Finding your scanners
+
+`scanners` proposes build, test, lint and scan commands from your own files; checks without one say NOT_RUN.
+
+## Safe fixes
+
+`fix` previews mechanical fixes (tracked secret files, workflow permissions, pinned actions, `npm ci`) and applies them when you ask.
+
+## Offline and privacy
+
+Nothing leaves your machine unless a command is told to, and each call off the machine leaves a receipt. `NIYAMSUTRA_OFFLINE=1` stops them all. `offline export` / `import` carry advisory data to a machine with no network. Full list: the security and privacy page.
+
+## MCP server
+
+`niyamsutra mcp` lets any MCP agent ask before it acts: check a command or install, scan text for secrets, read the last gate result. Read only, sends nothing.
+
+## CRA readiness pack
+
+`compliance cra` writes SBOM, VEX, a disclosure draft and reporting deadlines for the EU Cyber Resilience Act and lists gaps. An aid, not legal advice; it does not certify compliance.
+
+## AI application checks
+
+Checks apps that call AI models for unsafe use of model output, user text in system prompts, unconfirmed write tools and client-side keys. Pattern checks: they can miss cases.
+
+## Native bridge checks
+
+Text checks for Android, iOS, Electron, React Native, Flutter, JNI and P/Invoke bridges, with file, line and safe setting.
+
+## Access control checks
+
+Express, Next.js, FastAPI, Django, Spring, ASP.NET, Laravel and Rails code is checked for unguarded routes, open CORS with credentials, unverified JWTs, weak cookie flags, secrets in logs and server requests built from user input. Pattern checks: a clean result is not proof of safety.
+
+## Error help by message id
+
+Every block and gate failure prints an id such as NS-GATE-TESTS with a link to [the fix](documents/niyamsutra/18-error-help.md). With no network, run `node .niyamsutra/scripts/niyamsutra.mjs explain <id>`.
+
+The logo and colours are in [documents/brand](documents/brand/README.md).
+
 ## Supported tools
+
+Pass a name to `init --tools=` in lower case with dashes (`--tools=codex,claude-code,github-copilot`).
 
 Claude Code, Cursor, GitHub Copilot, Codex and other `AGENTS.md` tools, Antigravity, Gemini CLI, Kiro, Kiro Crew, Windsurf, Cline, Roo Code, Continue, Amazon Q, Augment, JetBrains Junie, Trae, Zed, Aider, Grok Build, OpenCode, Goose, CrewAI, Factory Droid, and your own through `customTools`.
 
-Support levels differ. Only Claude Code has in-tool blocking hooks; several layouts are **experimental** and have not been opened in the real tool. See the [compatibility table](documents/niyamsutra/11-ai-tools.md).
+Support levels differ. Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot and Antigravity get in-tool [blocking hooks](documents/niyamsutra/11-ai-tools.md#blocking-hooks) (tested against recorded payloads, not inside each app); several layouts are **experimental** and have not been opened in the real tool. See the [compatibility table](documents/niyamsutra/11-ai-tools.md).
 
 ## Documentation
 
@@ -103,19 +242,33 @@ Support levels differ. Only Claude Code has in-tool blocking hooks; several layo
 
 ## FAQ
 
-**What is agentic SDLC governance?** Rules and checks for software that AI agents help to write: what the agent must follow, what must pass before merge, who approved it and what evidence is kept.
+<!-- faq:start -->
+**What is NiyamSutra AI?** A free kit for teams that code with AI. It gives your AI tools one set of rules. It checks each change and records who approved it. [More](documents/niyamsutra/01-executive-overview.md)
 
-**How do I give Claude Code, Cursor and Copilot the same rules?** Run `npx niyamsutra init --tools=claude,cursor,copilot`. One source is written into the format each tool reads.
+**What do I need to install it?** Node.js 22 or newer and git. The kit has no npm dependencies. [More](documents/niyamsutra/02-quick-start.md#before-you-begin)
 
-**Can an AI agent approve its own pull request?** The approval commands refuse to run in a detected agent shell. Detection is not identity, so also require reviews on your platform.
+**Which AI coding tools does it work with?** It has 23 built in, such as Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro. Support levels differ. Some layouts are experimental and were not opened in the real tool. [More](documents/niyamsutra/11-ai-tools.md#tools)
 
-**Does it send my code anywhere?** No telemetry, account or server. Data leaves your machine only through commands you run with an explicit yes.
+**Does it send my code anywhere?** No, not on its own. There is no telemetry or account. Data leaves only when a command or your settings tell it to. Your AI tool has its own data rules. [More](documents/niyamsutra/10-security-and-privacy.md#when-data-leaves-your-machine)
 
-**Is it free?** Yes. Apache-2.0.
+**Does it prove my software is secure?** No. It is not a certification, a sandbox or a security audit. It runs checks and records who accepted the result. [More](documents/niyamsutra/16-limits-and-glossary.md#limits)
+
+**Can an AI agent get past the checks?** Yes, it can try. Hooks on its machine can be skipped. Use CI with branch protection and required reviews as the real control. [More](documents/niyamsutra/06-architecture.md)
+
+**Can an AI agent approve its own work?** No, not from a shell it detects as an agent. But detection is not proof of identity. Also require reviews on your code host. [More](documents/niyamsutra/09-quality-gate-and-approvals.md#human-approval)
+
+**Is it free?** Yes. The licence is Apache-2.0. Your AI tools and your CI service may still cost money. [More](documents/niyamsutra/00-start-here.md)
+
+[All 42 questions](documents/niyamsutra/15-troubleshooting-faq.md#questions).
+
+### Add a question
+
+Add one entry to `documents/faq.json`: `id`, `group`, `question`, `answer` (40 words or fewer), `link` (chapter and #section) and `lastReviewed`. Add `"top": true` to show it here and on the home page. Then run `node tools/build-site.mjs` and `node tests/accept/faq.mjs`.
+<!-- faq:end -->
 
 ## Honest limits
 
-- In a [planted-problem test](documents/niyamsutra/14-testing-and-proof.md) the gate stopped 11 of 18. It missed weak or skipped tests, unsafe code such as SQL built from input, and disguised secrets.
+- In a [planted-problem test](documents/niyamsutra/14-testing-and-proof.md) the gate stopped 15 of 18 planted problems. That page lists each one and what was missed. The code checks match patterns, so they can miss cases.
 - A typed approval name is a record, not a signature. Turn on required reviews for real separation of duties.
 - Hooks and guards reduce mistakes. They are not a sandbox.
 - This is not a certification or a third-party security audit. Reviews of the kit were AI-assisted; what is still open is listed in the [review report](documents/guides/audit-report.html).

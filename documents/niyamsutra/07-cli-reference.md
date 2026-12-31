@@ -1,5 +1,7 @@
 # Command reference
 
+**In short:** Every command of the kit, taken from its own help text.
+
 Generated from the command-line help of version 0.3.0. Do not edit by hand.
 
 ## From npm, in any folder
@@ -44,8 +46,20 @@ NiyamSutra - Agentic SDLC kit
   context save|list|restore|clear     where I stopped (per clone) - resume in a new chat
   egress list|verify                  what left this machine (hash-chained receipts)
   redact [--staged|--base|--all]      personal data / secrets before commit or send
+  intel [--yes|--offline] | check p@v vulnerable, exploited or malicious packages (OSV, CISA KEV, EPSS); --yes asks the network
+  agent-scan [folder|git-url]         poisoned AI agent config: hooks, MCP, rules, skills (read only); --baseline records what you accept
+  vet "<install command>" [--yes]     malicious, look-alike or too-new packages before install; --defaults sets a release cooldown
+  leak [--depth N] [--verify --yes]   a key got out: where it is, how far it went, how to rotate it
+  verify [--release <file>]           do the installed kit files still match the install or the release
+  scanners [--write --yes]            propose gate commands from the project's own files; --write is person only
+  fix [--apply [id]] [--yes]          mechanical fixes with a preview; --yes lets it look up action commits
+  offline [export|import <file>]      network switch and age of the offline data
+  mcp                                 MCP server (stdio): any agent asks before it acts; read only
+  compliance cra                      EU Cyber Resilience Act readiness pack and gaps (an aid, not legal advice)
+  eol [--yes]                         runtimes, frameworks and base images at or near end of life; --yes refreshes the data
+  secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
-  upgrade --kit <folder>|--git <url> [--channel stable|main]  upgrade the kit in this project (keeps your edits, runs migrations)
+  upgrade --bundle <tgz>|--kit <folder>|--git <url> [--commit sha]  upgrade the kit here; downloads are verified first; --rollback undoes
   config list|get|set                 edit niyamsutra.config.json by key
   team init required|optional         make sure every clone has the hooks on
   tools [status]                      tools, tiers, which files exist
@@ -67,6 +81,19 @@ NiyamSutra - Agentic SDLC kit
   merge <PR> [--yes]                  gatekeeper merge (workaround when branch protection is unavailable)
   feedback add|list|close             log feedback about the kit (bugs, ideas, questions)
   version                             kit version
+  explain <id>                        why a block or gate failure happened and how to fix it (works offline)
   doctor                              check setup
   protect [--apply]                   GitHub branch protection (prints command unless --apply)
+```
+
+## Try it
+
+```bash runnable
+npx niyamsutra config get profile
+```
+
+You will see:
+
+```text output
+standard
 ```

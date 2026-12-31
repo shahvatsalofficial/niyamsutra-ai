@@ -6,8 +6,9 @@
 //         [--ci=repo|central|none] [--declare=branchProtection,secretScanning,...] [--deny=...] [--tools=cursor,claude,...] [--docs=md|md+html] [--docs-dir=docs] [--prune]
 import readline from 'node:readline/promises';
 import path from 'node:path';
-import { ASD, config, writeJson, die, humanOnly } from './lib.mjs';
-import { ALL, generate, prune, detectTools, TOOL_LABEL } from './gen.mjs';
+import { ASD, ROOT, config, writeJson, die, humanOnly } from './lib.mjs';
+import { ALL, toolIds, generate, prune, detectTools, TOOL_LABEL } from './gen.mjs';
+import { writeHooks, removeHooks } from './adapters.mjs';
 import { PLATFORMS, FACTS, probe } from './platform.mjs';
 
 const CFG = () => path.join(ASD, 'niyamsutra.config.json');
@@ -58,11 +59,12 @@ export async function run(a) {
   const list = (v) => String(v === true ? '' : v || '').split(',').map((s) => s.trim()).filter(Boolean);
   for (const [flag, val] of [['declare', true], ['deny', false]]) for (const k of list(a[flag])) { if (!has(FACTS, k)) die(`unknown fact "${k}". Valid: ${Object.keys(FACTS).join(', ')}`); (cfg.platform.declared ||= {})[k] = val; ch = true; }
   if (a.tools !== undefined) {
-    const t = list(a.tools);
-    const bad = t.filter((x) => !ALL.includes(x));
-    if (bad.length) die(`unknown tool(s): ${bad.join(', ')}. Valid: ${ALL.join(', ')}`);
+    const picked = toolIds(list(a.tools), (cfg.customTools || []).map((x) => x.id || x.name));
+    if (picked.error) die(picked.error);
+    const t = picked.ids;
     if (!t.length) die('--tools needs at least one tool (use "agents" for the shared AGENTS.md)');
     cfg.tools = t; ch = true;
+    writeHooks(ROOT, t, (n) => console.log(n));
   }
   if (a.docs !== undefined) { if (!['md', 'md+html'].includes(a.docs)) die('--docs must be md or md+html'); cfg.docs.format = a.docs; ch = true; }
   if (a['docs-dir'] !== undefined) { const d = String(a['docs-dir']); if (d === 'true' || !d || path.isAbsolute(d) || d.split(/[\\/]/).includes('..') || /^\.(git|niyamsutra)([\\/]|$)/.test(d)) die('--docs-dir needs a folder inside the project, for example docs'); cfg.docs.dir = d; ch = true; }
@@ -70,8 +72,11 @@ export async function run(a) {
 
   const gen = generate(cfg);
   let removed = [];
-  if (a.prune) removed = prune(cfg);
+  if (a.prune) { removed = prune(cfg); removed.push(...removeHooks(ROOT, cfg.tools || [])); }
   if (removed.skipped?.length) console.log(`Kept ${removed.skipped.length} file(s) you edited (not deleted): ${removed.skipped.slice(0, 5).join(', ')}`);
+  const { pending } = await import('./scanners.mjs');
+  const proposals = pending();
+  if (proposals.length) console.log(`Checks with no command yet, proposals: ${proposals.map((x) => `${x.key}: ${x.cmd}`).join(' | ')}. To use them: scanners --write --yes`);
   const p2 = probe({ noCli: true });
   console.log(`NiyamSutra setup saved. platform: ${p2.kindLabel} / ${p2.planLabel}; CI: ${cfg.platform.ciLocation || 'not set'}; tools: ${(cfg.tools || []).join(', ')}; documents: ${cfg.docs.format || 'md'}${cfg.docs.dir ? ' in ' + cfg.docs.dir : ''}.
 Rule files: ${gen.length} written/updated${removed.length ? `, ${removed.length} removed (tools you do not use)` : (cfg.tools || []).length < ALL.length && !a.prune ? '. Files of tools you do not use are left alone: add --prune to remove them' : ''}.

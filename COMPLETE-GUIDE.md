@@ -105,6 +105,7 @@ Prefix: `node .niyamsutra/scripts/niyamsutra.mjs` (wrappers: `.niyamsutra\niyams
 | `context save\|list\|restore\|clear` | Stopping, or the chat is full | `--name --note` | Anyone | `.git/niyamsutra/context/<name>.md` (never committed) |
 | `egress list\|verify` | What left this machine? | `--last N` | Anyone | Reads `.git/niyamsutra/egress.jsonl` (hash chain) |
 | `redact [--staged\|--base\|--all]` | Before commit or before sending code anywhere | config `redact.enabled\|block\|ignore` | Anyone | Nothing (prints masked findings); exit 1 if any |
+| `secrets test\|rules` | To see which rule matches a value, or what is detected | value or stdin | Anyone | Nothing (value masked) |
 | `release fragment\|plan\|stamp` | End of a branch / at merge time | `--bump patch\|minor\|major --note --version --yes` | Developer; `stamp` HUMAN-ONLY | `changelog.d/*.md`, `CHANGELOG.md`, `VERSION` or `package.json` |
 | `upgrade --kit <dir>\|--git <url\|folder>` | A newer kit exists | `--channel stable\|main --check --yes --ref --force` | Tech lead (applying is HUMAN-ONLY in agent shells) | Refreshes kit files, keeps your edits, runs migrations, then `gen` |
 | `config list\|get\|set` | Change a setting without editing JSON | `set <key> <value>` | Anyone for deploy, docs, project; everything else (commands, redact, guard, review, hitl, platform, pr ...) is HUMAN-ONLY | `.niyamsutra/niyamsutra.config.json` |

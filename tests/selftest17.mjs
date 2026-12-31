@@ -12,6 +12,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // Tests decide for themselves when they run as an AI agent; the shell that started them must not.
 for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT']) delete process.env[k];
+for (const k of ['CODEX_SANDBOX', 'CODEX_THREAD_ID', 'OPENCODE', 'CLINE_ACTIVE', 'AI_AGENT']) delete process.env[k];
+process.env.NIYAMSUTRA_HUMAN = '1'; // the tests play the person; pipes are not a terminal
 for (const k of Object.keys(process.env)) if (/^(CI$|GITHUB_|RUNNER_)/.test(k)) delete process.env[k]; // a CI runner's own variables must not reach the test repositories
 
 process.env.NIYAMSUTRA_INSTALL_NO_TERMINAL = '1'; // approvals here have no terminal to type into
@@ -146,7 +148,7 @@ else process.exit(2);`);
   const p = proj('claude');
   const st = p.A('upgrade', '--git', src, '--channel', 'stable', '--check');
   ok(st.code === 0 && /source: v8\.0\.5 \(newest release tag/.test(st.out) && /available 8\.0\.5/.test(st.out), 'channel stable picks the NEWEST release tag, not main', st.out);
-  const mn = p.A('upgrade', '--git', src, '--channel', 'main', '--check');
+  const mn = p.A('upgrade', '--git', src, '--channel', 'main', '--unsafe-ref', '--check');
   ok(mn.code === 0 && /default branch/.test(mn.out) && /available 8\.9\.9/.test(mn.out), 'channel main follows every merge', mn.out);
   ok(/available 8\.0\.1/.test(p.A('upgrade', '--git', src, '--ref', 'v8.0.1', '--check').out), '--ref picks an exact tag');
   ok(p.A('upgrade', '--git', src, '--channel', 'nope', '--check').code === 1, 'unknown channel is refused');

@@ -1,0 +1,40 @@
+{
+  "deny": {
+    "hookEventName": "PreToolUse",
+    "toolCall": {
+      "name": "run_command",
+      "args": {
+        "CommandLine": "git push --force origin main"
+      }
+    },
+    "cwd": "."
+  },
+  "safe": {
+    "hookEventName": "PreToolUse",
+    "toolCall": {
+      "name": "run_command",
+      "args": {
+        "CommandLine": "ls -la"
+      }
+    },
+    "cwd": "."
+  },
+  "denyWrite": {
+    "hookEventName": "PreToolUse",
+    "toolCall": {
+      "name": "edit_file",
+      "args": {
+        "Path": ".niyamsutra/niyamsutra.config.json"
+      }
+    }
+  },
+  "safeWrite": {
+    "hookEventName": "PreToolUse",
+    "toolCall": {
+      "name": "edit_file",
+      "args": {
+        "Path": "src/app.js"
+      }
+    }
+  }
+}

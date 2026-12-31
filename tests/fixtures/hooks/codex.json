@@ -1,0 +1,32 @@
+{
+  "deny": {
+    "hook_event_name": "PreToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "git push --force origin main"
+    },
+    "cwd": "."
+  },
+  "safe": {
+    "hook_event_name": "PreToolUse",
+    "tool_name": "Bash",
+    "tool_input": {
+      "command": "ls -la"
+    },
+    "cwd": "."
+  },
+  "denyWrite": {
+    "hook_event_name": "PreToolUse",
+    "tool_name": "apply_patch",
+    "tool_input": {
+      "command": "*** Begin Patch\n*** Update File: .niyamsutra/niyamsutra.config.json\n@@\n*** End Patch"
+    }
+  },
+  "safeWrite": {
+    "hook_event_name": "PreToolUse",
+    "tool_name": "apply_patch",
+    "tool_input": {
+      "command": "*** Begin Patch\n*** Update File: src/app.js\n@@\n*** End Patch"
+    }
+  }
+}

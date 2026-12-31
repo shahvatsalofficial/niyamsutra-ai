@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, config, git, read, die, rel, readCapped } from './lib.mjs';
+import { allow, online } from './net.mjs';
 
 const tracked = () => git(['ls-files']).split('\n').filter(Boolean);
 const hexNorm = (h) => { h = h.toLowerCase().replace('#', ''); return h.length === 3 ? h.split('').map((c) => c + c).join('') : h.length === 8 ? h.slice(0, 6) : h; };
@@ -66,6 +67,8 @@ export function modernize(a) {
   console.log(`Modernize report (base: ${def}, stale = no commit for ${days}+ days). Nothing is deleted.\n`);
   console.log(`Merged into ${def}, safe to delete (${merged.length}):` + (merged.length ? '\n' + merged.slice(0, 30).map((b) => `  git branch -d ${b}`).join('\n') : ' none'));
   console.log(`\nNot merged and stale (${stale.length}): ask the owner before deleting` + (stale.length ? '\n' + stale.slice(0, 30).map((b) => '  ' + b).join('\n') : ': none'));
+  if (!online(a)) return console.log('\n(open pull requests: not checked. Add --online to ask GitHub.)');
+  allow('https://github.com', { kind: 'gh', why: 'gh pr list' });
   const pr = spawnSync('gh', ['pr', 'list', '--state', 'open', '--json', 'number,title,updatedAt', '--limit', '50'], { cwd: ROOT, encoding: 'utf8', timeout: 20000 });
   if (pr.status === 0) { try { const list = JSON.parse(pr.stdout).filter((p) => (Date.now() - Date.parse(p.updatedAt)) / 86400000 > days); console.log(`\nOpen pull requests with no update for ${days}+ days (${list.length}):` + (list.length ? '\n' + list.map((p) => `  #${p.number} ${p.title}`).join('\n') : ' none')); } catch { /* not JSON */ } }
   else console.log('\n(open pull requests: not checked, the GitHub CLI `gh` is not available here)');

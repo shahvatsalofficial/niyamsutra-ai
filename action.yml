@@ -1,0 +1,33 @@
+name: NiyamSutra check
+description: Run the NiyamSutra gate or security report on a pull request, with SARIF and one summary comment.
+author: Vatsal Shah
+# Permissions the job needs: contents: read. Only for comment: true also pull-requests: write.
+inputs:
+  mode: { description: gate or security, default: gate }
+  fail-on: { description: 'fail, warn or never', default: fail }
+  directory: { description: Folder to check, default: '.' }
+  comment: { description: 'Comment the summary on the pull request (needs pull-requests: write)', default: 'false' }
+outputs:
+  fail: { description: Number of failed checks, value: '${{ steps.run.outputs.fail }}' }
+  warn: { description: Number of warnings, value: '${{ steps.run.outputs.warn }}' }
+  sarif: { description: Path of the SARIF file, value: '${{ steps.run.outputs.sarif }}' }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+    - id: run
+      shell: bash
+      env:
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_DIRECTORY: ${{ inputs.directory }}
+      run: node "$GITHUB_ACTION_PATH/tools/action/run.mjs"
+    - if: ${{ always() && inputs.comment == 'true' && github.event_name == 'pull_request' && steps.run.outputs.summary != '' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NUMBER: ${{ github.event.pull_request.number }}
+        SUMMARY: ${{ steps.run.outputs.summary }}
+      run: gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "$SUMMARY" --edit-last --create-if-none

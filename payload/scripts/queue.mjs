@@ -11,8 +11,9 @@
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ASD, readLedger, putRecord, newId, me, die, humanOnly } from './lib.mjs';
+import { allow } from './net.mjs';
 
-const gh = (x) => (process.env.NIYAMSUTRA_GH_JS ? spawnSync(process.execPath, [process.env.NIYAMSUTRA_GH_JS, ...x], { encoding: 'utf8' }) : spawnSync('gh', x, { encoding: 'utf8' }));
+const gh = (x) => (process.env.NIYAMSUTRA_GH_JS ? spawnSync(process.execPath, [process.env.NIYAMSUTRA_GH_JS, ...x], { encoding: 'utf8' }) : (allow('https://github.com', { kind: 'gh', why: 'gh ' + x.slice(0, 2).join(' ') }), spawnSync('gh', x, { encoding: 'utf8' })));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rows = () => readLedger('merge-queue', []);
 const latest = () => { const by = new Map(); for (const r of rows()) by.set(r.pr, r); return [...by.values()].filter((r) => r.status === 'queued').sort((a, b) => (a.at < b.at ? -1 : 1)); };

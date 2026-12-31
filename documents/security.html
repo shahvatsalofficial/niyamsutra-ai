@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security reporting | NiyamSutra AI</title>
+<meta name="description" content="How to report a vulnerability in NiyamSutra AI privately, and what counts as one.">
+<meta name="author" content="Vatsal Shah">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/security.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="Security reporting | NiyamSutra AI">
+<meta property="og:description" content="How to report a vulnerability in NiyamSutra AI privately, and what counts as one.">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/security.html">
+<meta name="twitter:title" content="Security reporting | NiyamSutra AI">
+<meta name="twitter:description" content="How to report a vulnerability in NiyamSutra AI privately, and what counts as one.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.theme==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0D1321'}}catch{}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Security reporting","description":"How to report a vulnerability in NiyamSutra AI privately, and what counts as one.","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/security.html","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NiyamSutra AI","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/"},{"@type":"ListItem","position":2,"name":"All docs","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/docs.html"},{"@type":"ListItem","position":3,"name":"Security reporting","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/security.html"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand ns-brand" href="index.html"><img src="favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
+<button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
+<details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
+<li><a href="docs.html">All docs</a></li>
+<li><a href="niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="niyamsutra/html/17-scenarios.html">Scenarios</a></li>
+<li><a href="samples/index.html">Proof</a></li>
+<li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
+</ul></nav></details>
+</div></header>
+<main id="main" class="wrap">
+<article><h1>Security reporting</h1>
+<h2 id="report-a-vulnerability">Report a vulnerability</h2>
+<p>Please report privately: on the repository page open <strong>Security</strong> then <strong>Report a vulnerability</strong> (GitHub private vulnerability reporting: https://github.com/shahvatsalofficial/niyamsutra-ai/security/advisories/new). Do not open a public issue and do not post details anywhere public until a fix is released. Include the kit version (<code>node .niyamsutra/scripts/niyamsutra.mjs version</code>), your system, the exact steps and what an attacker gains.</p>
+<p>You will get an answer as soon as a maintainer can read it. This is a small project: there is no paid response-time promise.</p>
+<h2 id="what-counts">What counts</h2>
+<ul><li>A way for an AI agent or a web page to run something a person was meant to approve (a human-only command, the guard, freeze, approvals, <code>browse</code>).</li><li>A way to write outside the project, or into hooks, kit scripts, evidence or settings.</li><li>A secret or personal-data leak through reports, memory, the egress log, <code>brain</code>, <code>redact</code> or <code>second-opinion</code>.</li><li>Path traversal, command or argument injection in any command, the installer or the upgrade path.</li><li>A way to make the gate or CI pass when it should fail.</li></ul>
+<h2 id="what-is-known-and-documented-not-a-vulnerability">What is known and documented (not a vulnerability)</h2>
+<ul><li>The guard is a seat belt for the machine, not a sandbox: a determined command can be disguised in a script. Git hooks, CI and approvals are the real controls.</li><li><code>browse</code> keeps a signed-in profile in <code>.git/niyamsutra</code>; protect that folder like a password store. <code>eval</code> refusal of cookies and storage is a heuristic.</li><li><code>upgrade</code> runs the installer and migrations of the kit folder you point it at: use a kit you trust.</li><li>The egress log shows what the kit sent, it does not stop a person with write access.</li><li>The kit has not been run against a live GitHub Enterprise or GitLab instance; see the review report for the full list.</li></ul>
+<h2 id="supported-versions">Supported versions</h2>
+<p>The newest minor version receives fixes. The kit has had AI-assisted review rounds (not a third-party audit); they are listed in the audit report.</p></article>
+</main>
+<footer><div class="wrap">
+<a class="brand ns-brand" href="index.html"><img src="favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
+<div class="cols">
+<div><p>Learn</p><ul><li><a href="docs.html">All docs</a></li><li><a href="niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="samples/index.html">Real output</a></li><li><a href="niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="brand/index.html">Brand</a></li><li><a href="llms.txt">llms.txt</a></li></ul></div>
+<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="whats-new.html">What's new</a></li><li><a href="contribute.html">Contribute</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
+<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul></div>
+</div>
+<p class="legal">NiyamSutra AI 0.3.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+</div></footer>
+<script>
+const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'#0D1321':'#FFFFFF';try{localStorage.theme=n}catch{}};
+document.querySelector('.theme').addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));
+const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+</script>
+</body>
+</html>

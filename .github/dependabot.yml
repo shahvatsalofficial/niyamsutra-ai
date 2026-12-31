@@ -1,9 +1,21 @@
 # SPDX-License-Identifier: Apache-2.0
 # SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
+# No npm entry: the package has no dependencies. tools/check-pins.mjs checks this file.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "build(deps)"
+  - package-ecosystem: docker
+    directory: /.github/actionlint
     schedule:
       interval: weekly
     cooldown:

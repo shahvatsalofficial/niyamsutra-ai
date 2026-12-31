@@ -1,0 +1,10 @@
+{
+  "phrase": "agentic SDLC governance",
+  "description": "Agentic SDLC governance kit for AI coding agents: shared rules and skills, one quality gate on the laptop and in CI, named-person approvals, evidence reports. Zero dependencies.",
+  "homepage": "https://shahvatsalofficial.github.io/niyamsutra-ai/",
+  "topics": [
+    "agentic-sdlc", "ai-coding-agents", "ai-governance", "agents-md", "claude-code", "cursor", "cursor-rules",
+    "github-copilot", "codex", "gemini-cli", "kiro", "agent-skills", "spec-driven-development", "quality-gate",
+    "human-in-the-loop", "code-review", "devsecops", "sdlc", "cli"
+  ]
+}

@@ -33,11 +33,103 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Syntax check every script
-        shell: bash
-        run: |
-          find . -name '*.mjs' -not -path './ready/*' -not -path './node_modules/*' -print0 | xargs -0 -n1 node --check
+        run: node tools/check-syntax.mjs
       - name: Pack, install the tarball, drive the command line
         run: node tests/package.mjs
+
+  accept:
+    name: acceptance (${{ matrix.os }}, Node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Build the website from its sources
+        run: node tools/build-samples.mjs && node tools/build-site.mjs
+      - name: Acceptance checks, clean and planted-bad
+        run: node tests/accept/all.mjs
+
+  visual:
+    name: report pages in a browser (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Browser and accessibility checker (pinned, for tests only; the package has no dependency)
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.66.1 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+      - name: Build the website from its sources
+        run: node tools/build-samples.mjs && node tools/build-site.mjs
+      - name: Phone and desktop widths, both themes
+        shell: bash
+        env:
+          NIYAMSUTRA_VISUAL: '1'
+        run: |
+          mkdir -p shots && NIYAMSUTRA_SHOTS="$PWD/shots" node tests/accept/report-mobile.mjs
+      - name: FAQ at phone and desktop widths
+        shell: bash
+        env:
+          NIYAMSUTRA_VISUAL: '1'
+        run: NIYAMSUTRA_SHOTS="$PWD/shots" node tests/accept/faq.mjs
+      - name: Brand, theme and report mark in a browser
+        shell: bash
+        env:
+          NIYAMSUTRA_VISUAL: '1'
+        run: NIYAMSUTRA_SHOTS="$PWD/shots" node tests/accept/site-brand.mjs && node tests/accept/theme.mjs && node tests/accept/report-brand.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "report-screenshots-${{ matrix.os }}", path: shots/ }
+
+  action:
+    name: reusable action on a planted fixture
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Planted fixture
+        shell: bash
+        run: |
+          mkdir -p fixture && cd fixture && git init -q -b main
+          git config user.name ci && git config user.email ci@example.com
+          echo ok > a.txt && git add -A && git commit -qm 'chore: base'
+          git checkout -qb feat/AB-1-x && printf 'DROP TABLE users;\n' > 1.sql && git add -A && git commit -qm 'feat: drop'
+      - id: check
+        uses: ./
+        continue-on-error: true # niyamsutra-allow-risk: the next step asserts that it failed
+        with:
+          directory: fixture
+      - name: It failed and counted the problem
+        shell: bash
+        env:
+          OUTCOME: ${{ steps.check.outcome }}
+          FAILED: ${{ steps.check.outputs.fail }}
+        run: |
+          test "$OUTCOME" = failure
+          test "$FAILED" -ge 1
 
   selftest:
     name: full self-test (${{ matrix.os }})

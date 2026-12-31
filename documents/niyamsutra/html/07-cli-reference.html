@@ -4,28 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Command reference | NiyamSutra AI</title>
-<meta name="description" content="Generated from the command-line help of version 0.3.0. Do not edit by hand.">
+<meta name="description" content="Every niyamsutra command and option, generated from the command-line help.">
 <meta name="author" content="Vatsal Shah">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/07-cli-reference.html">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="NiyamSutra AI">
 <meta property="og:title" content="Command reference | NiyamSutra AI">
-<meta property="og:description" content="Generated from the command-line help of version 0.3.0. Do not edit by hand.">
+<meta property="og:description" content="Every niyamsutra command and option, generated from the command-line help.">
 <meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/07-cli-reference.html">
+<meta name="twitter:title" content="Command reference | NiyamSutra AI">
+<meta name="twitter:description" content="Every niyamsutra command and option, generated from the command-line help.">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
 <meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
 <link rel="stylesheet" href="../../style.css">
-<script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Command reference","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}}</script>
+<script>try{if(localStorage.theme==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0D1321'}}catch{}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Command reference","description":"Every niyamsutra command and option, generated from the command-line help.","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/07-cli-reference.html","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NiyamSutra AI","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/"},{"@type":"ListItem","position":2,"name":"All docs","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/docs.html"},{"@type":"ListItem","position":3,"name":"Command reference","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/07-cli-reference.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="../../index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>NiyamSutra AI</a>
+<a class="brand ns-brand" href="../../index.html"><img src="../../favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
 <button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
 <details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
-<li><a href="../../niyamsutra/html/00-start-here.html">Docs</a></li>
+<li><a href="../../docs.html">All docs</a></li>
 <li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li>
 <li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="../../samples/index.html">Proof</a></li>
@@ -34,7 +45,8 @@
 </ul></nav></details>
 </div></header>
 <main id="main" class="wrap">
-<div class="layout"><aside class="toc"><details><summary>Chapters</summary><p>Start</p><ul><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="17-scenarios.html">Real-world scenarios</a></li></ul><p>Use it</p><ul><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li></ul><p>How it works</p><ul><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="05-technical-reference.html">Technical reference</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="07-cli-reference.html" aria-current="page">Command reference</a></li></ul><p>Trust and help</p><ul><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ul></details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article><h1 id="command-reference">Command reference</h1>
+<div class="layout"><aside class="toc"><details><summary>Chapters</summary><p>Start</p><ul><li><a href="00-start-here.html">Start here</a></li><li><a href="01-executive-overview.html">Executive overview</a></li><li><a href="02-quick-start.html">Quick start</a></li><li><a href="17-scenarios.html">Real-world scenarios</a></li></ul><p>Use it</p><ul><li><a href="03-how-to-use.html">How to use it</a></li><li><a href="09-quality-gate-and-approvals.html">Quality gate and approvals</a></li><li><a href="08-configuration.html">Configuration</a></li><li><a href="13-ci-cd-and-releases.html">CI/CD and releases</a></li><li><a href="20-remove-it.html">How to remove it</a></li></ul><p>How it works</p><ul><li><a href="04-functional-specification.html">Functional specification</a></li><li><a href="06-architecture.html">Architecture</a></li><li><a href="05-technical-reference.html">Technical reference</a></li><li><a href="11-ai-tools.html">AI tools and compatibility</a></li><li><a href="12-skills-and-roles.html">Skills, roles and templates</a></li><li><a href="07-cli-reference.html" aria-current="page">Command reference</a></li></ul><p>Trust and help</p><ul><li><a href="10-security-and-privacy.html">Security and privacy</a></li><li><a href="14-testing-and-proof.html">Testing and proof</a></li><li><a href="15-troubleshooting-faq.html">Troubleshooting and FAQ</a></li><li><a href="18-error-help.html">Error messages and fixes</a></li><li><a href="16-limits-and-glossary.html">Limits, roadmap and glossary</a></li></ul></details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article><h1 id="command-reference">Command reference</h1>
+<p><strong>In short:</strong> Every command of the kit, taken from its own help text.</p>
 <p>Generated from the command-line help of version 0.3.0. Do not edit by hand.</p>
 <h2 id="from-npm-in-any-folder">From npm, in any folder</h2>
 <div class="table" tabindex="0"><table><thead><tr><th scope="col">Command</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>npx niyamsutra scan [folder]</code></td><td>Maturity report, nothing installed</td></tr><tr><td><code>npx niyamsutra init [folder]</code></td><td>Install the kit</td></tr><tr><td><code>npx niyamsutra one-click [folder]</code></td><td>Guided setup</td></tr><tr><td><code>npx niyamsutra upgrade [folder]</code></td><td>Upgrade an installed project</td></tr><tr><td><code>npx niyamsutra commands</code></td><td>The list below</td></tr></tbody></table></div>
@@ -67,8 +79,20 @@
   context save|list|restore|clear     where I stopped (per clone) - resume in a new chat
   egress list|verify                  what left this machine (hash-chained receipts)
   redact [--staged|--base|--all]      personal data / secrets before commit or send
+  intel [--yes|--offline] | check p@v vulnerable, exploited or malicious packages (OSV, CISA KEV, EPSS); --yes asks the network
+  agent-scan [folder|git-url]         poisoned AI agent config: hooks, MCP, rules, skills (read only); --baseline records what you accept
+  vet &quot;&lt;install command&gt;&quot; [--yes]     malicious, look-alike or too-new packages before install; --defaults sets a release cooldown
+  leak [--depth N] [--verify --yes]   a key got out: where it is, how far it went, how to rotate it
+  verify [--release &lt;file&gt;]           do the installed kit files still match the install or the release
+  scanners [--write --yes]            propose gate commands from the project's own files; --write is person only
+  fix [--apply [id]] [--yes]          mechanical fixes with a preview; --yes lets it look up action commits
+  offline [export|import &lt;file&gt;]      network switch and age of the offline data
+  mcp                                 MCP server (stdio): any agent asks before it acts; read only
+  compliance cra                      EU Cyber Resilience Act readiness pack and gaps (an aid, not legal advice)
+  eol [--yes]                         runtimes, frameworks and base images at or near end of life; --yes refreshes the data
+  secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
-  upgrade --kit &lt;folder&gt;|--git &lt;url&gt; [--channel stable|main]  upgrade the kit in this project (keeps your edits, runs migrations)
+  upgrade --bundle &lt;tgz&gt;|--kit &lt;folder&gt;|--git &lt;url&gt; [--commit sha]  upgrade the kit here; downloads are verified first; --rollback undoes
   config list|get|set                 edit niyamsutra.config.json by key
   team init required|optional         make sure every clone has the hooks on
   tools [status]                      tools, tiers, which files exist
@@ -90,21 +114,28 @@
   merge &lt;PR&gt; [--yes]                  gatekeeper merge (workaround when branch protection is unavailable)
   feedback add|list|close             log feedback about the kit (bugs, ideas, questions)
   version                             kit version
+  explain &lt;id&gt;                        why a block or gate failure happened and how to fix it (works offline)
   doctor                              check setup
   protect [--apply]                   GitHub branch protection (prints command unless --apply)</code></pre><button class="copy" type="button">Copy</button></div>
-<div class="pager"><a class="prev" href="12-skills-and-roles.html"><small>Previous</small><strong>Skills, roles and templates</strong></a><a class="next" href="10-security-and-privacy.html"><small>Next</small><strong>Security and privacy</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#from-npm-in-any-folder">From npm, in any folder</a></li><li><a href="#inside-an-installed-project">Inside an installed project</a></li></ul></nav></div>
+<h2 id="try-it">Try it</h2>
+<div class="code"><pre tabindex="0"><code>npx niyamsutra config get profile</code></pre><button class="copy" type="button">Copy</button></div>
+<p>You will see:</p>
+<div class="code"><pre tabindex="0"><code>standard</code></pre><button class="copy" type="button">Copy</button></div>
+<div class="pager"><a class="prev" href="12-skills-and-roles.html"><small>Previous</small><strong>Skills, roles and templates</strong></a><a class="next" href="10-security-and-privacy.html"><small>Next</small><strong>Security and privacy</strong></a></div></article><nav class="onpage" aria-label="On this page"><p>On this page</p><ul><li><a href="#from-npm-in-any-folder">From npm, in any folder</a></li><li><a href="#inside-an-installed-project">Inside an installed project</a></li><li><a href="#try-it">Try it</a></li></ul></nav></div>
 </main>
 <footer><div class="wrap">
+<a class="brand ns-brand" href="../../index.html"><img src="../../favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
 <div class="cols">
-<div><p>Learn</p><ul><li><a href="../../niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="../../niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
-<div><p>Check</p><ul><li><a href="../../samples/index.html">Real output</a></li><li><a href="../../niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="../../niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="../../llms.txt">llms.txt</a></li></ul></div>
-<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
-<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/PRIVACY.md">Privacy</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/SECURITY.md">Security</a></li></ul></div>
+<div><p>Learn</p><ul><li><a href="../../docs.html">All docs</a></li><li><a href="../../niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="../../niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="../../niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="../../niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="../../samples/index.html">Real output</a></li><li><a href="../../niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="../../niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="../../brand/index.html">Brand</a></li><li><a href="../../llms.txt">llms.txt</a></li></ul></div>
+<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="../../whats-new.html">What's new</a></li><li><a href="../../contribute.html">Contribute</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
+<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="../../privacy.html">Privacy</a></li><li><a href="../../security.html">Security</a></li></ul></div>
 </div>
 <p class="legal">NiyamSutra AI 0.3.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
 <script>
-document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'#0D1321':'#FFFFFF';try{localStorage.theme=n}catch{}};
+document.querySelector('.theme').addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));
 const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
 for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});

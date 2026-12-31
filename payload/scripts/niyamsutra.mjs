@@ -4,6 +4,7 @@
 // NiyamSutra CLI dispatcher: node .niyamsutra/scripts/niyamsutra.mjs <command> [...]
 import path from 'node:path';
 import { args, read, ASD } from './lib.mjs';
+import { tag } from './messages.mjs';
 
 const HELP = `NiyamSutra - Agentic SDLC kit
   setup [flags]                       tell the kit where the code is hosted (GitHub Free/Enterprise, GitLab...), which IDE/AI tools you use, how you want documents
@@ -32,8 +33,20 @@ const HELP = `NiyamSutra - Agentic SDLC kit
   context save|list|restore|clear     where I stopped (per clone) - resume in a new chat
   egress list|verify                  what left this machine (hash-chained receipts)
   redact [--staged|--base|--all]      personal data / secrets before commit or send
+  intel [--yes|--offline] | check p@v vulnerable, exploited or malicious packages (OSV, CISA KEV, EPSS); --yes asks the network
+  agent-scan [folder|git-url]         poisoned AI agent config: hooks, MCP, rules, skills (read only); --baseline records what you accept
+  vet "<install command>" [--yes]     malicious, look-alike or too-new packages before install; --defaults sets a release cooldown
+  leak [--depth N] [--verify --yes]   a key got out: where it is, how far it went, how to rotate it
+  verify [--release <file>]           do the installed kit files still match the install or the release
+  scanners [--write --yes]            propose gate commands from the project's own files; --write is person only
+  fix [--apply [id]] [--yes]          mechanical fixes with a preview; --yes lets it look up action commits
+  offline [export|import <file>]      network switch and age of the offline data
+  mcp                                 MCP server (stdio): any agent asks before it acts; read only
+  compliance cra                      EU Cyber Resilience Act readiness pack and gaps (an aid, not legal advice)
+  eol [--yes]                         runtimes, frameworks and base images at or near end of life; --yes refreshes the data
+  secrets test [value]|rules          which secret rule matches a value (masked); list the rules
   release fragment|plan|stamp         changelog fragments per branch; a person stamps the version
-  upgrade --kit <folder>|--git <url> [--channel stable|main]  upgrade the kit in this project (keeps your edits, runs migrations)
+  upgrade --bundle <tgz>|--kit <folder>|--git <url> [--commit sha]  upgrade the kit here; downloads are verified first; --rollback undoes
   config list|get|set                 edit niyamsutra.config.json by key
   team init required|optional         make sure every clone has the hooks on
   tools [status]                      tools, tiers, which files exist
@@ -55,10 +68,11 @@ const HELP = `NiyamSutra - Agentic SDLC kit
   merge <PR> [--yes]                  gatekeeper merge (workaround when branch protection is unavailable)
   feedback add|list|close             log feedback about the kit (bugs, ideas, questions)
   version                             kit version
+  explain <id>                        why a block or gate failure happened and how to fix it (works offline)
   doctor                              check setup
   protect [--apply]                   GitHub branch protection (prints command unless --apply)`;
 
-const MAP = { deploy: './levelup.mjs#deploycheck', linkcheck: './levelup.mjs#linkcheck', design: './extras.mjs#design', devex: './extras.mjs#devex', modernize: './extras.mjs#modernize', deslop: './audits.mjs#deslop', 'test-audit': './audits.mjs#testaudit', skill: './audits.mjs#skill', diagram: './audits.mjs#diagram', motion: './motiongen.mjs', cleanroom: './cleanroom.mjs', eval: './evalrun.mjs', tune: './tune.mjs', trace: './trace.mjs', brain: './brain.mjs', security: './security.mjs', queue: './queue.mjs', browse: './browse.mjs', decision: './memory.mjs#runDecision', learn: './memory.mjs#runLearn', context: './memory.mjs#runContext', egress: './egress.mjs', redact: './redact.mjs', release: './release.mjs', upgrade: './upgrade.mjs', config: './config.mjs', team: './team.mjs', tools: './tools.mjs', retro: './retro.mjs', health: './health.mjs', canary: './ops.mjs#canary', benchmark: './ops.mjs#benchmark', 'second-opinion': './external.mjs', guard: './guard.mjs', export: './export.mjs', setup: './setup.mjs', 'project-review': './projectreview.mjs', doc: './doc.mjs', gen: './gen.mjs', gate: './gate.mjs', artifact: './artifact.mjs', review: './review.mjs', approve: './hitl.mjs', quality: './quality.mjs', report: './report.mjs', docs: './docs.mjs', maturity: './maturity.mjs', scan: './maturity.mjs', merge: './merge.mjs', feedback: './feedback.mjs', doctor: './doctor.mjs', protect: './protect.mjs' };
+const MAP = { deploy: './levelup.mjs#deploycheck', linkcheck: './levelup.mjs#linkcheck', design: './extras.mjs#design', devex: './extras.mjs#devex', modernize: './extras.mjs#modernize', deslop: './audits.mjs#deslop', 'test-audit': './audits.mjs#testaudit', skill: './audits.mjs#skill', diagram: './audits.mjs#diagram', motion: './motiongen.mjs', cleanroom: './cleanroom.mjs', eval: './evalrun.mjs', tune: './tune.mjs', trace: './trace.mjs', brain: './brain.mjs', security: './security.mjs', queue: './queue.mjs', browse: './browse.mjs', decision: './memory.mjs#runDecision', learn: './memory.mjs#runLearn', context: './memory.mjs#runContext', egress: './egress.mjs', redact: './redact.mjs', secrets: './secrets.mjs', eol: './eol.mjs', mcp: './mcp.mjs', compliance: './compliance.mjs', offline: './net.mjs', fix: './fix.mjs', scanners: './scanners.mjs', verify: './verify.mjs', leak: './leak.mjs', vet: './vet.mjs', 'agent-scan': './agentscan.mjs', intel: './intel.mjs', release: './release.mjs', upgrade: './upgrade.mjs', config: './config.mjs', team: './team.mjs', tools: './tools.mjs', retro: './retro.mjs', health: './health.mjs', canary: './ops.mjs#canary', benchmark: './ops.mjs#benchmark', 'second-opinion': './external.mjs', guard: './guard.mjs', export: './export.mjs', setup: './setup.mjs', 'project-review': './projectreview.mjs', doc: './doc.mjs', gen: './gen.mjs', gate: './gate.mjs', artifact: './artifact.mjs', review: './review.mjs', approve: './hitl.mjs', quality: './quality.mjs', report: './report.mjs', docs: './docs.mjs', maturity: './maturity.mjs', scan: './maturity.mjs', explain: './messages.mjs', merge: './merge.mjs', feedback: './feedback.mjs', doctor: './doctor.mjs', protect: './protect.mjs' };
 const [cmd, ...rest] = process.argv.slice(2);
 try {
   if (cmd === 'version' || cmd === '--version') {
@@ -78,7 +92,7 @@ try {
     await (await import(file))[fn](args(rest));
   }
 } catch (e) { // friendly message instead of a stack trace; NIYAMSUTRA_DEBUG=1 shows the trace
-  console.error('NiyamSutra: ' + (e && e.message ? e.message : e));
+  console.error('NiyamSutra: ' + tag(e && e.message ? e.message : e));
   if (process.env.NIYAMSUTRA_DEBUG) console.error(e && e.stack);
   process.exit(1);
 }

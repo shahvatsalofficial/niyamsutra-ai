@@ -58,13 +58,13 @@ for (const k of VALUE_FLAGS) if (a[k] === true) die(`--${k} needs a value (--${k
     process.exit(bad ? 1 : 0);
   }
 }
-const { ALL, detectTools } = await import(pathToFileURL(path.join(PAY, 'scripts/gen.mjs')).href);
+const { detectTools, toolIds } = await import(pathToFileURL(path.join(PAY, 'scripts/gen.mjs')).href);
 const { TOOL_CALLS, callFor } = await import(pathToFileURL(path.join(PAY, 'scripts/toolcalls.mjs')).href);
 if (a.tracker && !['jira', 'redmine', 'none'].includes(a.tracker)) die('--tracker must be jira, redmine or none');
 if (a.ci && !['repo', 'central', 'none'].includes(a.ci)) die('--ci must be repo, central or none');
 if (a.docs && !['md', 'md+html'].includes(a.docs)) die('--docs must be md or md+html');
 if (a.profile && !['standard', 'strict'].includes(a.profile)) die('--profile must be standard or strict');
-if (a.tools) { const bad = String(a.tools).split(',').filter((t) => !ALL.includes(t)); if (bad.length) die(`unknown tool(s): ${bad.join(', ')}. Valid: ${ALL.join(', ')}`); }
+if (a.tools) { const t = toolIds(String(a.tools).split(',').filter(Boolean)); if (t.error) die(t.error); a.tools = t.ids.join(','); }
 
 const T = (p) => path.join(target, p);
 const exists = (p) => fs.existsSync(T(p));
@@ -253,18 +253,18 @@ function toolchain() {
   const w = (uses, withs) => `      - uses: ${uses}${withs ? `\n        with: ${withs}` : ''}`;
   const L = [];
   const text = JSON.stringify(cmds);
-  if (keys.has('python')) { L.push(w('actions/setup-python@v5', "{ python-version: '3.x' }")); const tl = ['pytest', 'ruff', 'mypy', 'pip-audit'].filter((t) => text.includes(t)).concat(text.includes('--cov') ? ['pytest-cov'] : []); if (exists('requirements.txt')) L.push('      - run: pip install -r requirements.txt'); if (tl.length) L.push(`      - run: pip install ${[...new Set(tl)].join(' ')}`); }
-  if (keys.has('go')) L.push(w('actions/setup-go@v5', '{ go-version-file: go.mod }'));
-  if (keys.has('java')) L.push(w('actions/setup-java@v4', "{ distribution: temurin, java-version: '21' }"));
-  if (keys.has('dotnet')) L.push(w('actions/setup-dotnet@v4', "{ dotnet-version: '8.0.x' }"));
-  if (keys.has('ruby')) L.push(w('ruby/setup-ruby@v1', '{ bundler-cache: true }'));
-  if (keys.has('php')) { L.push(w('shivammathur/setup-php@v2', "{ php-version: '8.3' }")); L.push('      - run: composer install --no-interaction --prefer-dist'); }
-  if (keys.has('rust')) L.push(w('dtolnay/rust-toolchain@stable', "{ components: 'clippy, rustfmt' }"));
-  if (keys.has('dart')) L.push(w('dart-lang/setup-dart@v1'));
-  if (keys.has('flutter')) L.push(w('subosito/flutter-action@v2', '{ channel: stable }'));
-  if (keys.has('deno')) L.push(w('denoland/setup-deno@v2', '{ deno-version: v2.x }'));
-  if (keys.has('elixir')) L.push(w('erlef/setup-beam@v1', "{ otp-version: '27', elixir-version: '1.17' }"));
-  if (keys.has('terraform')) L.push(w('hashicorp/setup-terraform@v3'));
+  if (keys.has('python')) { L.push(w('actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0', "{ python-version: '3.x' }")); const tl = ['pytest', 'ruff', 'mypy', 'pip-audit'].filter((t) => text.includes(t)).concat(text.includes('--cov') ? ['pytest-cov'] : []); if (exists('requirements.txt')) L.push('      - run: pip install -r requirements.txt'); if (tl.length) L.push(`      - run: pip install ${[...new Set(tl)].join(' ')}`); }
+  if (keys.has('go')) L.push(w('actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0', '{ go-version-file: go.mod }'));
+  if (keys.has('java')) L.push(w('actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0', "{ distribution: temurin, java-version: '21' }"));
+  if (keys.has('dotnet')) L.push(w('actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0', "{ dotnet-version: '8.0.x' }"));
+  if (keys.has('ruby')) L.push(w('ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0', '{ bundler-cache: true }'));
+  if (keys.has('php')) { L.push(w('shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0', "{ php-version: '8.3' }")); L.push('      - run: composer install --no-interaction --prefer-dist'); }
+  if (keys.has('rust')) L.push(w('dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1', "{ toolchain: stable, components: 'clippy, rustfmt' }"));
+  if (keys.has('dart')) L.push(w('dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1.9.0'));
+  if (keys.has('flutter')) L.push(w('subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0', '{ channel: stable }'));
+  if (keys.has('deno')) L.push(w('denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5', '{ deno-version: v2.x }'));
+  if (keys.has('elixir')) L.push(w('erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1', "{ otp-version: '27', elixir-version: '1.17' }"));
+  if (keys.has('terraform')) L.push(w('hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1'));
   if (keys.has('swift')) L.push('      # Swift needs a macOS runner: set runs-on: macos-latest on the gate job (macOS minutes cost 10x on GitHub Free private repos).');
   return L.join('\n') || '      # (no extra toolchain detected)';
 }
@@ -349,6 +349,10 @@ if (tools.includes('claude')) {
       put(sp, JSON.stringify(s, null, 2) + '\n', { overwrite: true });
     }
   }
+}
+{
+  const { writeHooks } = await import(pathToFileURL(path.join(PAY, 'scripts/adapters.mjs')).href);
+  writeHooks(target, tools, (n) => notes.push(n));
 }
 if (tools.includes('aider')) { if (!put('.aider.conf.yml', 'read: [CONVENTIONS.md]\n') && !/CONVENTIONS\.md/.test(readT('.aider.conf.yml'))) notes.push('.aider.conf.yml exists without CONVENTIONS.md: add "read: [CONVENTIONS.md]" or start aider with --read CONVENTIONS.md'); }
 

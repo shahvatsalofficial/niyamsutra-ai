@@ -34,6 +34,7 @@ jobs:
           if out=$(npm view "niyamsutra@$v" version 2>/dev/null) && [ -n "$out" ]; then
             echo "::notice::niyamsutra@$v is already on npm; nothing to release"
           else
+            node tools/release-notes.mjs > /dev/null
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -68,7 +69,9 @@ jobs:
           v=$(cat payload/VERSION)
           zip -qr "niyamsutra-ready-v$v.zip" ready
           npm pack
-          sha256sum niyamsutra-ready-*.zip niyamsutra-*.tgz > SHA256SUMS.txt
+          node tools/build-release-files.mjs
+          sha256sum niyamsutra-ready-*.zip niyamsutra-*.tgz kit-files.sha256.json niyamsutra.cdx.json > SHA256SUMS.txt
+          node tools/build-release-files.mjs --check
       - name: Publish to npm
         run: npm publish --provenance --access public
       - name: Tag and create the GitHub release
@@ -76,4 +79,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="v$(cat payload/VERSION)"
-          gh release create "$tag" niyamsutra-ready-*.zip niyamsutra-*.tgz SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "NiyamSutra AI $tag" --notes-file CHANGELOG.md
+          node tools/release-notes.mjs > notes.md
+          gh release create "$tag" niyamsutra-ready-*.zip niyamsutra-*.tgz kit-files.sha256.json niyamsutra.cdx.json SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "NiyamSutra AI $tag" --notes-file notes.md

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ARTIFACTS, SRC, config, read, write, walk, parseFM, setFM, slug, today, rel, die, currentBranch, ticketOf, git } from './lib.mjs';
+import { netFetch } from './net.mjs';
 
 // kind: issue = creates a tracker item, comment = posts to the ticket, worklog = time entry
 export const TYPES = {
@@ -128,7 +129,7 @@ async function push(a) {
   if (!token) die('set env NIYAMSUTRA_TRACKER_TOKEN (and NIYAMSUTRA_TRACKER_USER for Jira). Never commit them.');
   if (jira && !process.env.NIYAMSUTRA_TRACKER_USER) die('Jira needs env NIYAMSUTRA_TRACKER_USER (your account email)');
   const auth = jira ? { Authorization: 'Basic ' + Buffer.from(`${process.env.NIYAMSUTRA_TRACKER_USER}:${token}`).toString('base64') } : { 'X-Redmine-API-Key': token };
-  const r = await fetch(req.url, { method: req.method, headers: { 'Content-Type': 'application/json', ...auth }, body: JSON.stringify(req.body), redirect: 'error' });
+  const r = await netFetch(req.url, { method: req.method, headers: { 'Content-Type': 'application/json', ...auth }, body: JSON.stringify(req.body), redirect: 'error' }, { kind: 'tracker-push', bytes: JSON.stringify(req.body).length, why: 'niyamsutra artifact push' });
   const raw = await r.text();
   if (!r.ok) die(`tracker said ${r.status}: ${raw.slice(0, 300)}`);
   let j = {}; try { j = JSON.parse(raw); } catch { /* empty body on PUT */ }

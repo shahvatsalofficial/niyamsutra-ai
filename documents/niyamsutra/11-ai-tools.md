@@ -1,13 +1,15 @@
 # AI tools and compatibility
 
+**In short:** Which AI tools the kit supports, how far, and which files it writes for each.
+
 Generated from the kit's tool table (version 0.3.0). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
 
 ## Support levels
 
 | Level | Meaning |
 |---|---|
-| enforced | hooks stop the action on the machine (plus rules, skills, agents) |
-| generated | rules/skills/commands written in the vendor documented layout; advisory in the tool, enforced by git hooks + CI |
+| enforced | [hooks](16-limits-and-glossary.md#glossary) stop the action on the machine (plus rules, [skills](16-limits-and-glossary.md#glossary), [agents](16-limits-and-glossary.md#glossary)) |
+| generated | rules/skills/commands written in the vendor documented layout; advisory in the tool, enforced by git hooks + [CI](16-limits-and-glossary.md#glossary) |
 | experimental | layout follows vendor documentation found by search; not opened in the real tool by us |
 | rules-only | the tool has no file-based skills/agents/commands: rules + an index only |
 
@@ -39,4 +41,29 @@ Generated from the kit's tool table (version 0.3.0). 23 tools are built in. Any 
 | Factory Droid | `--tools=factory` | experimental | AGENTS.md, .factory/droids, .factory/commands | `/niyamsutra-workflow` |
 | Codex / Jules / Devin / other AGENTS.md tools | `--tools=agents` | generated | AGENTS.md, .agents/skills | `Read and follow .niyamsutra/src/skills/niyamsutra-workflow/SKILL.md` |
 
+## Blocking hooks
+
+`init` writes the hook file of each tool you select and keeps your own hooks. Each result below comes from running the adapter on a recorded payload, not inside the vendor's app. Codex runs a project hook only after you trust it with `/hooks`. Where a tool continues after a hook crash, the git hooks and CI are what still stop the change.
+
+| Tool | Hook file | Blocks a command | Blocks a protected write | Bad payload refused | If the hook process dies | Vendor doc used |
+|---|---|---|---|---|---|---|
+| Claude Code | .claude/settings.json | yes | yes | see note | continues | docs of Claude Code hooks |
+| Cursor | .cursor/hooks.json | yes | yes | yes | blocks (failClosed) | docs.grok.com/build/agents-window/hooks (cursor.com redirects there), read 2026-12-29 |
+| Codex | .codex/hooks.json | yes | yes | yes | continues | developers.openai.com/codex/hooks, read 2026-12-29 (summary only); trust the hook once with /hooks |
+| Gemini CLI | .gemini/settings.json | yes | yes | yes | continues | geminicli.com/docs/hooks/reference, dated 2026-12-09 |
+| GitHub Copilot | .github/hooks/niyamsutra.json | yes | yes | yes | blocks; a timeout continues | docs.github.com/en/copilot/reference/hooks-configuration, read 2026-12-29 |
+| Antigravity | .agents/hooks.json | yes | yes | yes | continues | antigravity.google/docs/hooks, read 2026-12-29 |
+
 Product names belong to their owners. No affiliation or endorsement is implied. Vendors change their file formats; if a command does not appear, ask the tool to read `.niyamsutra/src/skills/<name>/SKILL.md`.
+
+## Try it
+
+```bash runnable
+npx niyamsutra gen --check
+```
+
+You will see:
+
+```text output
+NiyamSutra generated files are in sync.
+```

@@ -9,7 +9,7 @@
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { ROOT, ASD, readJson, writeJson, write, today, slug, die, config } from './lib.mjs';
-import { egress } from './egress.mjs';
+import { netFetch } from './net.mjs';
 
 export const isLocal = (u) => /^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/.test(new URL(u).hostname);
 export function urlOf(a) {
@@ -23,7 +23,7 @@ export async function hit(url, ms = 15000, needle = '') { // redirects are follo
   try {
     let cur = url, r;
     for (let hop = 0; hop <= 5; hop++) {
-      r = await fetch(cur, { redirect: 'manual', signal: AbortSignal.timeout(ms), headers: { 'user-agent': 'niyamsutra-ops/1' } });
+      r = await netFetch(cur, { redirect: 'manual', signal: AbortSignal.timeout(ms), headers: { 'user-agent': 'niyamsutra-ops/1' } }, { kind: 'http-probe', why: 'request ' + (hop + 1) });
       const loc = r.status >= 300 && r.status < 400 && r.headers.get('location');
       if (!loc) break;
       const next = new URL(loc, cur);
@@ -39,7 +39,6 @@ export async function hit(url, ms = 15000, needle = '') { // redirects are follo
 const pct = (xs, p) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)] : 0; };
 export const consent = (a, url, why, bytes = 0) => {
   if (!isLocal(url) && !a.yes) die(`this sends requests to ${new URL(url).origin} (off this machine). Add --yes to allow it. An egress receipt is written first.`);
-  if (!isLocal(url)) egress({ kind: 'http-probe', target: url, bytes, why });
 };
 
 export async function canary(a) {

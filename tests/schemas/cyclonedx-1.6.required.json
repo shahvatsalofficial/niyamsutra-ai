@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "required": [
+    "bomFormat",
+    "specVersion",
+    "version",
+    "components"
+  ],
+  "properties": {
+    "bomFormat": {
+      "const": "CycloneDX"
+    },
+    "specVersion": {
+      "const": "1.6"
+    },
+    "version": {
+      "type": "number"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "name",
+          "version",
+          "purl",
+          "bom-ref"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "pattern": "^(library|container|application|framework)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "purl": {
+            "type": "string",
+            "pattern": "^pkg:[a-z]+/.+@.+"
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(required|optional|excluded)$"
+          }
+        }
+      }
+    }
+  }
+}

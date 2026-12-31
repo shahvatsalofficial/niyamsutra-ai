@@ -1,0 +1,30 @@
+{
+  "deny": {
+    "sessionId": "s",
+    "timestamp": 0,
+    "cwd": ".",
+    "toolName": "bash",
+    "toolArgs": "{\"command\":\"git push --force origin main\"}"
+  },
+  "safe": {
+    "sessionId": "s",
+    "timestamp": 0,
+    "cwd": ".",
+    "toolName": "bash",
+    "toolArgs": "{\"command\":\"ls -la\"}"
+  },
+  "denyWrite": {
+    "sessionId": "s",
+    "toolName": "edit",
+    "toolArgs": {
+      "path": ".niyamsutra/niyamsutra.config.json"
+    }
+  },
+  "safeWrite": {
+    "sessionId": "s",
+    "toolName": "edit",
+    "toolArgs": {
+      "path": "src/app.js"
+    }
+  }
+}

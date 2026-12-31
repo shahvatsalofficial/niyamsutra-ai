@@ -2,12 +2,20 @@
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // Builds the documentation site inside documents/ from the Markdown chapters and the code itself. documents/ is what GitHub
 // Pages serves. Writes: three generated chapters (commands, tools, skills), one HTML page per chapter, the landing page,
-// the samples index, copies of the shipped guides, llms.txt, llms-full.txt, sitemap.xml, robots.txt. No dependencies.
+// the samples index, copies of the shipped guides, pages from the root Markdown files, the docs hub, llms.txt, llms-full.txt, sitemap.xml,
+// robots.txt. No dependencies.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { grouped } from './skill-groups.mjs';
+import * as faq from './build-faq.mjs';
+import * as tokens from './site/tokens.mjs';
+import { describe } from './site/descriptions.mjs';
+import { link as glossaryLinks, terms, GLOSSARY } from './check-docs.mjs';
+import { KEY } from './site/indexnow.mjs';
+import { decodePng, encodePng } from '../payload/scripts/png.mjs';
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(KIT, 'documents');
@@ -21,14 +29,28 @@ const wr = (file, text) => {
 };
 const VERSION = rd(KIT, 'payload/VERSION').trim();
 const { TOOL_CALLS, TOOL_ORDER, TIER, TIER_TEXT } = await import(pathToFileURL(path.join(KIT, 'payload/scripts/toolcalls.mjs')).href);
-const CSS = rd(KIT, 'tools/site/style.css');
+const { light: LIGHT, dark: DARK, status, vars } = tokens;
+const CSS = rd(KIT, 'tools/site/style.css').replace(':root {', () => `:root { ${vars({ ...LIGHT, ...tokens.fixed })}\n`).replace(':root[data-theme="dark"] {', () => `:root[data-theme="dark"] { ${vars(DARK)}`);
 await import('./build-diagrams.mjs');
+
+// ---------------------------------------------------------------- FAQ copies, all from documents/faq.json
+const FAQ_CHAPTER = '15-troubleshooting-faq';
+for (const [file, text] of [[path.join(KIT, 'README.md'), faq.readme()], [path.join(MD, FAQ_CHAPTER + '.md'), faq.chapter()]]) wr(file, faq.setBlock(rd(file), text));
 
 // ---------------------------------------------------------------- generated chapters
 const cell = (s) => String(s).replace(/\|/g, '/').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-function generateChapters() {
+async function generateChapters() {
+  const { hookTable } = await import('./hook-support.mjs');
+  const hooks = await hookTable();
+  const { RULES: cloudRules } = await import('../payload/scripts/rules/cloud.mjs');
+  const sec = path.join(MD, '10-security-and-privacy.md');
+  wr(sec, rd(sec).replace(/\r\n/g, '\n').replace(/(<!-- cloud-rules:start -->\n)[\s\S]*?(<!-- cloud-rules:end -->)/, (_, a, b) => a + ['| Rule | Cloud or tool | Safer form |', '|---|---|---|', ...cloudRules.map((r) => `| ${r.id} | ${r.engine} | ${cell(r.fix)} |`)].join('\n') + '\n' + b));
   const help = spawnSync(process.execPath, [path.join(KIT, 'payload/scripts/niyamsutra.mjs'), 'help'], { encoding: 'utf8' }).stdout.replace(/\r\n/g, '\n');
-  wr(path.join(MD, '07-cli-reference.md'), `# Command reference
+  const words = terms(rd(MD, GLOSSARY));
+  const gloss = (text) => glossaryLinks(text, words);
+  wr(path.join(MD, '07-cli-reference.md'), gloss(`# Command reference
+
+**In short:** Every command of the kit, taken from its own help text.
 
 Generated from the command-line help of version ${VERSION}. Do not edit by hand.
 
@@ -49,9 +71,23 @@ Run as \`npx niyamsutra <command>\` or \`node .niyamsutra/scripts/niyamsutra.mjs
 \`\`\`text
 ${help.trimEnd()}
 \`\`\`
-`);
 
-  wr(path.join(MD, '11-ai-tools.md'), `# AI tools and compatibility
+## Try it
+
+\`\`\`bash runnable
+npx niyamsutra config get profile
+\`\`\`
+
+You will see:
+
+\`\`\`text output
+standard
+\`\`\`
+`));
+
+  wr(path.join(MD, '11-ai-tools.md'), gloss(`# AI tools and compatibility
+
+**In short:** Which AI tools the kit supports, how far, and which files it writes for each.
 
 Generated from the kit's tool table (version ${VERSION}). ${TOOL_ORDER.length} tools are built in. Any other tool can be described with \`customTools\` in the configuration.
 
@@ -67,13 +103,33 @@ ${Object.entries(TIER_TEXT).map(([k, v]) => `| ${k} | ${cell(v)} |`).join('\n')}
 |---|---|---|---|---|
 ${TOOL_ORDER.map((t) => `| ${cell(TOOL_CALLS[t].label)} | \`--tools=${t}\` | ${TIER[t] || 'generated'} | ${cell(TOOL_CALLS[t].files)} | \`${cell(TOOL_CALLS[t].call.replace(/\{S_\}/g, 'niyamsutra_workflow').replace(/\{S\}/g, 'niyamsutra-workflow'))}\` |`).join('\n')}
 
+## Blocking hooks
+
+\`init\` writes the hook file of each tool you select and keeps your own hooks. Each result below comes from running the adapter on a recorded payload, not inside the vendor's app. Codex runs a project hook only after you trust it with \`/hooks\`. Where a tool continues after a hook crash, the git hooks and CI are what still stop the change.
+
+`) + `${hooks}
+
 Product names belong to their owners. No affiliation or endorsement is implied. Vendors change their file formats; if a command does not appear, ask the tool to read \`.niyamsutra/src/skills/<name>/SKILL.md\`.
+
+## Try it
+
+\`\`\`bash runnable
+npx niyamsutra gen --check
+\`\`\`
+
+You will see:
+
+\`\`\`text output
+NiyamSutra generated files are in sync.
+\`\`\`
 `);
 
   const roles = fs.readdirSync(path.join(KIT, 'payload/src/agents')).map((f) => f.replace(/\.md$/, ''));
   const templates = fs.readdirSync(path.join(KIT, 'payload/src/templates')).map((f) => f.replace(/\.md$/, ''));
   const groups = grouped();
-  wr(path.join(MD, '12-skills-and-roles.md'), `# Skills, roles and templates
+  wr(path.join(MD, '12-skills-and-roles.md'), gloss(`# Skills, roles and templates
+
+**In short:** The skills, roles and document templates that come with the kit.
 
 Generated from the source (version ${VERSION}): ${groups.reduce((n, [, s]) => n + s.length, 0)} skills, ${roles.length} roles, ${templates.length} templates.
 
@@ -88,7 +144,19 @@ ${groups.map(([g, skills]) => `### ${g}\n\n| Skill | What it does | Starts by it
 ## Artifact templates
 
 ${templates.map((t) => `- ${t}`).join('\n')}
-`);
+
+## Try it
+
+\`\`\`bash runnable
+npx niyamsutra gen --check
+\`\`\`
+
+You will see:
+
+\`\`\`text output
+NiyamSutra generated files are in sync.
+\`\`\`
+`));
 }
 
 // ---------------------------------------------------------------- Markdown to HTML (the subset the chapters use)
@@ -120,23 +188,16 @@ function diagram(lines) {
   return `<ul class="edges" aria-label="Relationship diagram">${edges.map(([a, b]) => `<li><span>${name(a)}</span><b aria-label="leads to">&rarr;</b><span>${name(b)}</span></li>`).join('')}</ul>`;
 }
 
-const picture = (src, alt, caption = '') => `<figure><a href="${src}"><img class="lt" src="${src}" alt="${esc(alt)}" loading="lazy">${src.endsWith('.svg') ? `<img class="dk" src="${src.replace(/\.svg$/, '-dark.svg')}" alt="${esc(alt)}" loading="lazy">` : ''}</a>${caption}</figure>`;
+const picture = (src, alt, caption = '') => `<figure><a href="${src}"><img class="lt" src="${src}" alt="${esc(alt)}" loading="lazy">${src.endsWith('.svg') && fs.existsSync(path.join(DOCS, 'img', path.basename(src, '.svg') + '-dark.svg')) ? `<img class="dk" src="${src.replace(/\.svg$/, '-dark.svg')}" alt="${esc(alt)}" loading="lazy">` : ''}</a>${caption}</figure>`;
 const codeBlock = (html) => `<div class="code"><pre tabindex="0"><code>${html}</code></pre><button class="copy" type="button">Copy</button></div>`;
 
-function toHtml(md, faq = []) {
+function toHtml(md) {
   const lines = md.split('\n');
   const out = [];
   const row = (l) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-  let open = false; // an open FAQ <details>
-  let question = null;
-  const close = () => {
-    if (open) out.push('</details>');
-    open = false;
-    question = null;
-  };
-  let inQuestions = false;
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
+    if (l.startsWith('<!--') && l.endsWith('-->')) continue; // generator markers are not page text
     if (l.startsWith('```')) {
       const lang = l.slice(3).trim();
       const body = [];
@@ -151,15 +212,7 @@ function toHtml(md, faq = []) {
     }
     const h = /^(#{1,4}) (.*)$/.exec(l);
     if (h) {
-      const level = h[1].length;
-      if (level <= 3) close();
-      if (level === 2) inQuestions = h[2] === 'Questions';
-      if (level === 3 && inQuestions) {
-        question = { q: h[2], a: [] };
-        faq.push(question);
-        open = true;
-        out.push(`<details class="faq-item" id="${slug(h[2])}"><summary>${inline(h[2])}</summary>`);
-      } else out.push(`<h${level} id="${slug(h[2])}">${inline(h[2])}</h${level}>`);
+      out.push(`<h${h[1].length} id="${slug(h[2])}">${inline(h[2])}</h${h[1].length}>`);
       continue;
     }
     if (l.startsWith('|') && /^\|[\s:|-]+\|$/.test(lines[i + 1] || '')) {
@@ -191,28 +244,61 @@ function toHtml(md, faq = []) {
       const para = [l];
       while (lines[i + 1] && lines[i + 1].trim() && !/^(#|\||```|>|\s*([-*]|\d+\.) )/.test(lines[i + 1])) para.push(lines[++i]);
       out.push(`<p>${inline(para.join(' '))}</p>`);
-      if (question) question.a.push(para.join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*]/g, ''));
     }
   }
-  close();
   return out.join('\n');
 }
 
 // ---------------------------------------------------------------- page shell
-const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316213a'/%3E%3Cpath d='M7 23V9l18 14V9' fill='none' stroke='%23f0933f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
 const svgIcon = (d, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16213a"/><path d="M7 23V9l18 14V9" fill="none" stroke="#f0933f" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const brand = (up, base = 'index.html') => `<a class="brand ns-brand" href="${up}${base}"><img src="${up}favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>`;
+const CARD_ALT = 'NiyamSutra AI: one rulebook for every AI coding agent';
+// favicon, app icons, manifest, share card and theme colour: the same block on every published page
+const iconLinks = (up) => `<link rel="icon" href="${up}favicon.ico" sizes="48x48">
+<link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
+<link rel="manifest" href="${up}site.webmanifest">
+<meta name="theme-color" content="${LIGHT.paper}">`;
+const CARD = `<meta property="og:image" content="${SITE}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${CARD_ALT}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${SITE}og.png">
+<meta name="twitter:image:alt" content="${CARD_ALT}">`;
+// runs before first paint: light unless the reader chose dark
+const BOOT = `<script>try{if(localStorage.theme==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='${DARK.paper}'}}catch{}</script>`;
+const TOGGLE = `const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'${DARK.paper}':'${LIGHT.paper}';try{localStorage.theme=n}catch{}};`;
 const SCRIPT = `<script>
-document.querySelector('.theme').addEventListener('click',()=>{const d=document.documentElement.dataset,n=d.theme==='dark'?'light':'dark';d.theme=n;try{localStorage.theme=n}catch{}});
+${TOGGLE}
+document.querySelector('.theme').addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));
 const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
 for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
 </script>`;
 
+const urlOf = (file) => SITE + path.relative(DOCS, file).replace(/\\/g, '/').replace(/(^|\/)index\.html$/, '$1');
+const HUB = 'docs.html';
+const PERSON = { '@type': 'Person', name: 'Vatsal Shah' };
+// TechArticle and breadcrumbs for a documentation page
+const docLd = (url, title, description) => [
+  { '@type': 'TechArticle', headline: title, description, url, author: PERSON, isPartOf: { '@type': 'WebSite', name: 'NiyamSutra AI', url: SITE } },
+  { '@type': 'BreadcrumbList', itemListElement: [['NiyamSutra AI', SITE], ['All docs', SITE + HUB], [title, url]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) },
+];
+const ldScript = (ld) => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+const social = (url, title, description, type) => `<link rel="canonical" href="${url}">
+<meta property="og:type" content="${type}">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${url}">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">`;
+
 function page({ file, title, description, body, ld, home = false }) {
   const rel = path.relative(path.dirname(file), DOCS).replace(/\\/g, '/');
   const up = rel ? rel + '/' : '';
-  const url = SITE + path.relative(DOCS, file).replace(/\\/g, '/').replace(/(^|\/)index\.html$/, '$1');
+  const url = urlOf(file);
   const col = (name, links) => `<div><p>${name}</p><ul>${links.map(([l, h]) => `<li><a href="${/^https:/.test(h) ? h : up + h}">${l}</a></li>`).join('')}</ul></div>`;
   wr(file, `<!doctype html>
 <html lang="en">
@@ -222,26 +308,20 @@ function page({ file, title, description, body, ld, home = false }) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="author" content="Vatsal Shah">
-<link rel="canonical" href="${url}">
-<link rel="icon" href="${icon}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="NiyamSutra AI">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(description)}">
-<meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}og.png">
-<meta name="twitter:card" content="summary_large_image">
+${social(url, title, description, ld && !home ? 'article' : 'website')}
+${iconLinks(up)}
+${CARD}
 <link rel="stylesheet" href="${up}style.css">
-<script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
+${BOOT}
+${ld ? ldScript(ld) : ''}
 </head>
 <body${home ? ' class="home"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
-<a class="brand" href="${up}index.html">${MARK}NiyamSutra AI</a>
+${brand(up)}
 <button class="icon-btn theme" type="button" aria-label="Switch light or dark theme">${svgIcon('<path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/>', 'moon')}${svgIcon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/>', 'sun')}</button>
 <details class="menu"><summary class="icon-btn" aria-label="Menu">${svgIcon('<path d="M4 7h16M4 12h16M4 17h16"/>')}</summary><nav aria-label="Main"><ul>
-<li><a href="${up}niyamsutra/html/00-start-here.html">Docs</a></li>
+<li><a href="${up}${HUB}">All docs</a></li>
 <li><a href="${up}niyamsutra/html/02-quick-start.html">Quick start</a></li>
 <li><a href="${up}niyamsutra/html/17-scenarios.html">Scenarios</a></li>
 <li><a href="${up}samples/index.html">Proof</a></li>
@@ -253,11 +333,12 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 ${body}
 </main>
 <footer><div class="wrap">
+${brand(up)}
 <div class="cols">
-${col('Learn', [['Start here', 'niyamsutra/html/00-start-here.html'], ['Quick start', 'niyamsutra/html/02-quick-start.html'], ['Scenarios', 'niyamsutra/html/17-scenarios.html'], ['FAQ', 'niyamsutra/html/15-troubleshooting-faq.html']])}
-${col('Check', [['Real output', 'samples/index.html'], ['Test results', 'niyamsutra/html/14-testing-and-proof.html'], ['Limits', 'niyamsutra/html/16-limits-and-glossary.html'], ['llms.txt', 'llms.txt']])}
-${col('Project', [['GitHub', REPO], ['npm', 'https://www.npmjs.com/package/niyamsutra'], ['Releases', REPO + '/releases'], ['Report a problem', REPO + '/issues/new/choose']])}
-${col('Legal', [['Licence', REPO + '/blob/main/LICENSE'], ['Disclaimer', REPO + '/blob/main/DISCLAIMER.md'], ['Privacy', REPO + '/blob/main/PRIVACY.md'], ['Security', REPO + '/blob/main/SECURITY.md']])}
+${col('Learn', [['All docs', HUB], ['Start here', 'niyamsutra/html/00-start-here.html'], ['Quick start', 'niyamsutra/html/02-quick-start.html'], ['Scenarios', 'niyamsutra/html/17-scenarios.html'], ['FAQ', 'niyamsutra/html/15-troubleshooting-faq.html']])}
+${col('Check', [['Real output', 'samples/index.html'], ['Test results', 'niyamsutra/html/14-testing-and-proof.html'], ['Limits', 'niyamsutra/html/16-limits-and-glossary.html'], ['Brand', 'brand/index.html'], ['llms.txt', 'llms.txt']])}
+${col('Project', [['GitHub', REPO], ['npm', 'https://www.npmjs.com/package/niyamsutra'], ['Releases', REPO + '/releases'], ["What's new", 'whats-new.html'], ['Contribute', 'contribute.html'], ['Report a problem', REPO + '/issues/new/choose']])}
+${col('Legal', [['Licence', REPO + '/blob/main/LICENSE'], ['Disclaimer', REPO + '/blob/main/DISCLAIMER.md'], ['Privacy', 'privacy.html'], ['Security', 'security.html']])}
 </div>
 <p class="legal">NiyamSutra AI ${VERSION}. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
 </div></footer>
@@ -269,25 +350,42 @@ ${SCRIPT}
 }
 
 // ---------------------------------------------------------------- build
-generateChapters();
+await generateChapters();
 wr(path.join(DOCS, 'style.css'), CSS);
 wr(path.join(DOCS, '.nojekyll'), '');
+
+// icons come from documents/brand; a browser asks for them at the site root
+for (const [from, to] of [['logo-mark.svg', 'favicon-mark.svg'], ['favicon.svg', 'favicon.svg'], ['favicon.ico', 'favicon.ico'], ['apple-touch-icon-180x180.png', 'apple-touch-icon.png'], ['logo-mark-192x192.png', 'icon-192.png']]) fs.copyFileSync(path.join(DOCS, 'brand', from), path.join(DOCS, to));
+{ // maskable: the mark on a full square of its own tile gradient, so a round mask never cuts into transparency
+  const { w, h, data } = decodePng(fs.readFileSync(path.join(DOCS, 'brand/logo-mark-512x512.png')));
+  const [a, b] = [tokens.colors['niyam-navy'], tokens.colors['thread-navy']].map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+  const out = Buffer.from(data);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = (y * w + x) * 4, alpha = data[p + 3] / 255;
+    for (let k = 0; k < 3; k++) out[p + k] = Math.round(data[p + k] * alpha + (a[k] + (b[k] - a[k]) * (x + y) / (w + h - 2)) * (1 - alpha));
+    out[p + 3] = 255;
+  }
+  fs.writeFileSync(path.join(DOCS, 'icon-512-maskable.png'), encodePng(w, h, out));
+}
+wr(path.join(DOCS, 'site.webmanifest'), JSON.stringify({ name: 'NiyamSutra AI', short_name: 'NiyamSutra', start_url: './', display: 'browser', background_color: LIGHT.paper, theme_color: LIGHT.paper, icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }, null, 2) + '\n');
 
 const chapters = fs.readdirSync(MD).filter((f) => /^\d\d-.*\.md$/.test(f)).sort().map((f) => {
   const md = rd(MD, f);
   const title = /^# (.*)$/m.exec(md)[1];
   const first = md.split('\n\n').map((p) => p.trim()).find((p) => p && !/^(#|\||```|-|>|!)/.test(p)) || title;
-  return { name: f.replace(/\.md$/, ''), title, md, description: first.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*\n]/g, ' ').slice(0, 155).trim() };
+  const name = f.replace(/\.md$/, '');
+  return { name, title, md, description: describe(name, title, first) };
 });
-const GROUPS = [['Start', ['00', '01', '02', '17']], ['Use it', ['03', '09', '08', '13']], ['How it works', ['04', '06', '05', '11', '12', '07']], ['Trust and help', ['10', '14', '15', '16']]];
+const GROUPS = [['Start', ['00', '01', '02', '17']], ['Use it', ['03', '09', '08', '13', '20']], ['How it works', ['04', '06', '05', '11', '12', '07']], ['Trust and help', ['10', '14', '15', '18', '16']]];
 const order = GROUPS.flatMap(([, ids]) => ids);
-const missing = chapters.filter((c) => !order.includes(c.name.slice(0, 2)));
-if (missing.length) throw new Error('chapter not in a sidebar group: ' + missing.map((c) => c.name));
+// a new chapter is published at once, under More, until someone gives it a group above
+const extra = chapters.map((c) => c.name.slice(0, 2)).filter((id) => !order.includes(id));
+if (extra.length) { GROUPS.push(['More', extra]); order.push(...extra); }
 chapters.sort((a, b) => order.indexOf(a.name.slice(0, 2)) - order.indexOf(b.name.slice(0, 2)));
 const urls = [];
 chapters.forEach((c, i) => {
-  const faq = [];
-  const html = toHtml(c.md, faq);
+  const isFaq = c.name === FAQ_CHAPTER;
+  const html = isFaq ? toHtml(faq.setBlock(c.md, '@@faq@@')).replace('<p>@@faq@@</p>', () => faq.page()) : toHtml(c.md);
   const nav = GROUPS.map(([g, ids]) => `<p>${g}</p><ul>${chapters.filter((x) => ids.includes(x.name.slice(0, 2))).map((x) => `<li><a href="${x.name}.html"${x === c ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('')}</ul>`).join('');
   const prev = chapters[i - 1];
   const next = chapters[i + 1];
@@ -298,9 +396,7 @@ chapters.forEach((c, i) => {
     file: path.join(MD, 'html', c.name + '.html'),
     title: `${c.title} | NiyamSutra AI`,
     description: c.description,
-    ld: faq.length
-      ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((q) => ({ '@type': 'Question', name: q.q, acceptedAnswer: { '@type': 'Answer', text: q.a.join(' ') } })) }
-      : { '@context': 'https://schema.org', '@type': 'TechArticle', headline: c.title, author: { '@type': 'Person', name: 'Vatsal Shah' }, isPartOf: { '@type': 'WebSite', name: 'NiyamSutra AI', url: SITE } },
+    ld: { '@context': 'https://schema.org', '@graph': [...(isFaq ? [faq.ld(faq.FAQ)] : []), ...docLd(urlOf(path.join(MD, 'html', c.name + '.html')), c.title, c.description)] },
     body: `<div class="layout"><aside class="toc"><details><summary>Chapters</summary>${nav}</details><script>if(matchMedia('(min-width:60rem)').matches)document.currentScript.previousElementSibling.open=true</script></aside><article>${html}
 <div class="pager">${turn(prev, 'prev', 'Previous')}${turn(next, 'next', 'Next')}</div></article>${onPage}</div>`,
   }));
@@ -312,6 +408,7 @@ urls.push(page({
   file: path.join(DOCS, 'samples/index.html'),
   title: 'Proof: real command output | NiyamSutra AI',
   description: 'Real output of NiyamSutra AI commands on a demo project: scan, install, gate failures, secret blocking and refusal of AI self-approval.',
+  ld: { '@context': 'https://schema.org', '@graph': docLd(SITE + 'samples/', 'Proof: real command output', 'Real output of NiyamSutra AI commands on a demo project.') },
   body: `<h1>Proof, not promises</h1><p class="lead">Captured from real runs on a small demo project by <code>tools/build-samples.mjs</code>. Exit code 1 means a check stopped something.</p>
 <p class="cta"><a class="btn primary" href="sample-maturity-report.html">Sample maturity report</a><a class="btn" href="sample-gate-report.html">Sample gate report</a></p>
 ${samples.map((s) => `<details class="faq-item" id="${slug(s.file)}"><summary>${esc(s.title)} (exit ${s.exit})</summary>${codeBlock(esc(rd(DOCS, 'samples', s.file).replace(/&/g, '&amp;')))}</details>`).join('\n')}`,
@@ -319,11 +416,50 @@ ${samples.map((s) => `<details class="faq-item" id="${slug(s.file)}"><summary>${
 
 // shipped guides, with a phone layout added to the published copies; published pages are light by default
 const light = (html) => html.replace(/@media\s*\(prefers-color-scheme:\s*dark\)/g, '@media not all');
-for (const f of ['samples/sample-gate-report.html', 'samples/sample-maturity-report.html']) if (fs.existsSync(path.join(DOCS, f))) wr(path.join(DOCS, f), light(rd(DOCS, f)));
+// Guides and sample reports keep their own layout; they get the same icons, logo, colours and theme choice.
+const palette = (t, s) => vars({ bg: t.surface, fg: t.ink, card: t.card, mut: t['ink-soft'], line: t.line, acc: t.link, code: t.surface, on: t.paper, ...s });
+const COPY_CSS = `:root{${palette(LIGHT, status.light)}}:root[data-theme=dark]{color-scheme:dark;${palette(DARK, status.dark)}}
+.ns-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1150px;margin:0 auto;padding:8px 16px}.ns-bar .ns-brand{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--fg);font-weight:750;text-decoration:none}.ns-bar img{width:30px;height:30px}.ns-bar{flex-wrap:wrap}.ns-bar a:not(.ns-brand){display:inline-flex;align-items:center;min-height:44px;color:var(--fg)}
+.ns-bar button{min-height:44px;padding:0 12px;font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.step:before,.tabs button[aria-pressed=true],.filters button[aria-pressed=true]{color:var(--on)!important}:root[data-theme=dark] :is(.t,.tag){color:var(--on)}.t.High{background:var(--bad)}@media print{.ns-bar button{display:none}.ns-bar img{filter:grayscale(1)}}`;
+const reports = [];
+function brandCopy(html, up, rel) {
+  const own = html.includes('class="ns-head"'); // a report from report-page.mjs carries the mark itself
+  const part = (s) => `<!--ns-->${s}<!--/ns-->`;
+  const url = SITE + rel, name = path.basename(rel);
+  const title = /<title>([^<]*)<\/title>/.exec(html)[1];
+  const description = describe(name, title);
+  reports.push({ rel, title, description });
+  const meta = `<meta name="description" content="${esc(description)}">\n${social(url, title, description, 'article')}\n${ldScript({ '@context': 'https://schema.org', '@graph': docLd(url, title, description) })}`;
+  const hub = `<a href="${up}${HUB}">All docs</a>`;
+  return light(html.replace(/<!--ns-->[\s\S]*?<!--\/ns-->\n?/g, ''))
+    // wide tables and code scroll sideways, so the keyboard must reach them
+    .replace(/<(pre|table)(?=[\s>])(?![^<>]*tabindex)/g, '<$1 tabindex=0')
+    .replace('<html lang="en">', '<html lang="en" data-theme="light">')
+    .replace('</head>', () => part(`${iconLinks(up)}\n${CARD}\n${meta}\n<style>${COPY_CSS}</style>\n${BOOT}`) + '\n</head>')
+    .replace(/<body[^<>]*>/, (b) => b + (own ? '' : '\n' + part(`<header class="ns-bar">${brand(up)}${hub}<button type="button" class="ns-theme">Light / dark</button></header>`)))
+    .replace('</body>', () => part(`${own ? `<nav class="ns-bar" aria-label="Website">${hub}</nav>` : `<footer class="ns-bar">${brand(up)}</footer>`}<script>(()=>{${TOGGLE}document.querySelector('.ns-theme')?.addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));document.querySelector('#theme')?.addEventListener('click',()=>set(d.theme))})()</script>`) + '\n</body>');
+}
+for (const f of ['samples/sample-gate-report.html', 'samples/sample-maturity-report.html']) if (fs.existsSync(path.join(DOCS, f))) wr(path.join(DOCS, f), brandCopy(rd(DOCS, f), '../', f));
 const PHONE = '@media (max-width:44rem){body{overflow-wrap:anywhere}main,body>div{max-width:100%}table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-wrap:normal}pre{overflow-x:auto;max-width:100%}img,svg{max-width:100%;height:auto}nav a,summary{display:inline-block;min-height:44px;padding:.65rem 0}}';
 for (const f of fs.readdirSync(path.join(KIT, 'payload/docs')).filter((x) => x.endsWith('.html'))) {
-  wr(path.join(DOCS, 'guides', f), light(rd(KIT, 'payload/docs', f)).replace('</head>', `<style>${PHONE}</style>\n</head>`));
-  urls.push(SITE + 'guides/' + f);
+  wr(path.join(DOCS, 'guides', f), brandCopy(rd(KIT, 'payload/docs', f).replace('</head>', `<style>${PHONE}</style>\n</head>`), '../', 'guides/' + f));
+}
+
+urls.push(...reports.map((r) => SITE + r.rel));
+
+// project pages, each from one root Markdown file
+const PROJECT = [['whats-new', "What's new", 'CHANGELOG.md'], ['contribute', 'Contribute', 'CONTRIBUTING.md'], ['security', 'Security reporting', 'SECURITY.md'], ['privacy', 'Privacy', 'PRIVACY.md']];
+for (const [name, title, source] of PROJECT) {
+  const seen = {};
+  const html = toHtml(rd(KIT, source))
+    // links written for the repository: chapters stay on the site, other files open on GitHub
+    .replace(/href="(?![a-z]+:|#)([^"]*)"/g, (_, h) => `href="${/^documents\/niyamsutra\/.*\.md/.test(h) ? h.replace('documents/niyamsutra/', 'niyamsutra/html/').replace('.md', '.html') : `${REPO}/blob/main/${h.replace(/^\.\//, '')}`}"`)
+    // the changelog repeats headings such as "Added"
+    .replace(/ id="([^"]*)"/g, (_, id) => ` id="${seen[id] ? `${id}-${++seen[id]}` : (seen[id] = 1, id)}"`)
+    .replace(/<h1 [^>]*>.*?<\/h1>/, () => `<h1>${esc(title)}</h1>`);
+  const file = path.join(DOCS, name + '.html');
+  urls.push(page({ file, title: `${title} | NiyamSutra AI`, description: describe(name, title), ld: { '@context': 'https://schema.org', '@graph': docLd(urlOf(file), title, describe(name, title)) }, body: `<article>${html}</article>` }));
 }
 
 // landing page
@@ -333,13 +469,6 @@ const gate = fs.existsSync(path.join(DOCS, 'samples/03-gate-missing-test.txt')) 
 const terminal = ['$ npx niyamsutra gate', ...gate.split('\n').filter((l) => /^\[(PASS|FAIL)\] (1A Branch|1A Commit|2C AI|2B Secret|2B Automated|2A)|^GATE /.test(l))]
   .map((l) => esc(l.length > 74 ? l.slice(0, 71) + '...' : l).replace('[PASS]', '<span class="p">[PASS]</span>').replace('[FAIL]', '<span class="f">[FAIL]</span>'))
   .join('\n');
-const questions = [
-  ['What is NiyamSutra AI?', 'A free, open-source agentic SDLC governance kit. It gives AI coding tools one set of rules and skills, checks changes with one gate on laptops and in CI, records named human approvals and writes evidence reports.'],
-  ['Which AI coding tools does it work with?', `${TOOL_ORDER.length} built in, including Claude Code, Cursor, GitHub Copilot, Codex and other AGENTS.md tools, Gemini CLI, Kiro, Windsurf, Cline and Aider. Support levels differ; some layouts are experimental.`],
-  ['Does it send my code anywhere?', 'No. There is no telemetry, account or server. Data leaves your machine only through commands you run with an explicit yes.'],
-  ['What does it need?', 'Node.js 22 or newer and git. It has no npm dependencies.'],
-  ['Does it certify that my software is secure?', 'No. It is not a certification or a security audit. It enforces the checks you configure and records who accepted the result.'],
-];
 urls.unshift(page({
   file: path.join(DOCS, 'index.html'),
   home: true,
@@ -347,7 +476,7 @@ urls.unshift(page({
   description: 'One rulebook for Claude Code, Cursor, Copilot, Codex and more: shared rules and skills, a CI quality gate, human approvals and evidence. Free, zero dependencies.',
   ld: { '@context': 'https://schema.org', '@graph': [
     { '@type': 'SoftwareApplication', name: 'NiyamSutra AI', alternateName: 'niyamsutra', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, Linux', softwareVersion: VERSION, url: SITE, downloadUrl: 'https://www.npmjs.com/package/niyamsutra', codeRepository: REPO, license: 'https://www.apache.org/licenses/LICENSE-2.0', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, author: { '@type': 'Person', name: 'Vatsal Shah', url: 'https://shahvatsal.com' } },
-    { '@type': 'FAQPage', mainEntity: questions.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    faq.ld(faq.FAQ.filter((f) => f.top)),
   ] },
   body: `<section class="hero"><div class="wrap">
 <div>
@@ -424,11 +553,11 @@ ${figure('maturity', 'Maturity before and after install')}
 <ul class="chips">${TOOL_ORDER.map((t) => `<li>${esc(TOOL_CALLS[t].label)}</li>`).join('')}</ul>
 <p><a href="niyamsutra/html/11-ai-tools.html">See what each tool supports</a>, including which layouts are still experimental.</p>
 <h2 id="proof">Check it yourself</h2>
-<p>Read the <a href="samples/index.html">real command output</a>, the <a href="niyamsutra/html/14-testing-and-proof.html">test results</a>, the <a href="guides/audit-report.html">AI-assisted review report</a> with what is still open, and the <a href="niyamsutra/html/16-limits-and-glossary.html">limits</a>.</p>
+<p>Read the <a href="samples/index.html">real command output</a>, the <a href="niyamsutra/html/14-testing-and-proof.html">test results</a>, the <a href="niyamsutra/html/06-architecture.html">architecture</a>, the <a href="guides/audit-report.html">AI-assisted review report</a> with what is still open, and the <a href="niyamsutra/html/16-limits-and-glossary.html">limits</a>.</p>
 </section>
 <section class="section split">
 <div><h2 id="faq">Questions</h2></div>
-<div>${questions.map(([q, a]) => `<details class="faq-item" id="${slug(q)}"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}</div>
+${faq.home()}
 </section>
 </div>
 
@@ -437,6 +566,36 @@ ${figure('maturity', 'Maturity before and after install')}
 <p>The scan writes only its own report. Run it in any folder and see what is missing.</p>
 <div class="cta"><a class="btn primary" href="niyamsutra/html/02-quick-start.html">Start in five minutes</a><a class="btn" href="${REPO}">View on GitHub</a></div>
 </div></div>`,
+}));
+
+// brand page: the logo files and colours, for anyone who writes about the project
+const files = fs.readdirSync(path.join(DOCS, 'brand')).filter((f) => /\.(svg|png|ico|css|json)$/.test(f)).sort();
+urls.push(page({
+  file: path.join(DOCS, 'brand/index.html'),
+  title: 'Brand: logo and colours | NiyamSutra AI',
+  description: 'NiyamSutra AI logo files, colour tokens and the rules for using them.',
+  body: `<h1>Brand</h1><p class="lead">The logo and colours of NiyamSutra AI. Niyam means rule, Sutra means thread.</p>
+<p class="marks"><img class="lt" src="logo-horizontal-light.svg" alt="NiyamSutra AI" width="320"><img class="dk" src="logo-horizontal-dark.svg" alt="NiyamSutra AI" width="320"></p>
+<h2 id="rules">Rules</h2>
+<ul><li>Keep clear space of one quarter of the mark height on every side.</li><li>Smallest size: mark 16 px, wide logo 120 px.</li><li>Do not stretch, rotate or recolour; no shadows or added outlines.</li><li>Alt text: "NiyamSutra AI".</li><li>Use the name and logo only to refer to this project. The Apache-2.0 licence covers the code, not the name or logo.</li></ul>
+<h2 id="colours">Colours</h2>
+<ul class="swatches">${Object.entries(tokens.colors).map(([n, c]) => `<li><span style="background:${c}"></span><strong>${n}</strong> <code>${c}</code></li>`).join('')}</ul>
+<h2 id="downloads">Downloads</h2>
+<ul>${files.map((f) => `<li><a href="${f}" download>${f}</a></li>`).join('')}</ul>`,
+}));
+
+// docs hub: every page, listed from what was built
+const list = (heading, items) => `<h2 id="${slug(heading)}">${heading}</h2>\n<ul>${items.map(([href, label, note]) => `<li><a href="${href}">${esc(label)}</a>: ${esc(note)}</li>`).join('')}</ul>`;
+const chapterItem = (c) => [`niyamsutra/html/${c.name}.html`, c.title, c.description];
+urls.push(page({
+  file: path.join(DOCS, HUB),
+  title: 'All docs | NiyamSutra AI',
+  description: describe('docs'),
+  ld: { '@context': 'https://schema.org', '@graph': docLd(SITE + HUB, 'All docs', describe('docs')) },
+  body: `<article><h1>All docs</h1><p class="lead">Every page on this website.</p>
+${GROUPS.map(([g, ids]) => list(g, chapters.filter((c) => ids.includes(c.name.slice(0, 2))).map(chapterItem))).join('\n')}
+${list('Project', [['index.html', 'Home', 'What NiyamSutra AI is, in one page.'], ...PROJECT.map(([n, t]) => [`${n}.html`, t, describe(n, t)]), ['brand/index.html', 'Brand', 'Logo files and colours.']])}
+${list('Guides and real output', [['samples/index.html', 'Proof', 'Real command output from a demo project.'], ...reports.map((r) => [r.rel, r.title, r.description])])}</article>`,
 }));
 
 // machine-readable index for search engines and language models
@@ -452,6 +611,12 @@ wr(path.join(DOCS, 'llms.txt'), `${about}
 
 ${chapters.map((c) => `- [${c.title}](${SITE}niyamsutra/html/${c.name}.html): ${c.description}`).join('\n')}
 
+${faq.llms(faq.FAQ, SITE)}
+## Project
+
+- [All docs](${SITE}${HUB}): ${describe('docs')}
+${PROJECT.map(([n, t]) => `- [${t}](${SITE}${n}.html): ${describe(n, t)}`).join('\n')}
+
 ## Optional
 
 - [Full text of all chapters](${SITE}llms-full.txt)
@@ -460,9 +625,33 @@ ${chapters.map((c) => `- [${c.title}](${SITE}niyamsutra/html/${c.name}.html): ${
 `);
 wr(path.join(DOCS, 'llms-full.txt'), about + '\n' + chapters.map((c) => c.md.trim()).join('\n\n---\n\n') + '\n');
 wr(path.join(KIT, 'llms.txt'), rd(DOCS, 'llms.txt'));
-wr(path.join(DOCS, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-wr(path.join(DOCS, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
+// lastmod: a page keeps its date until its HTML changes, so a rebuild in CI (shallow clone, any day) writes the same file.
+// A page seen for the first time takes the date of the last commit of its source; a changed page takes today.
+const SITEMAP = path.join(DOCS, 'sitemap.xml');
+const before = new Map([...(fs.existsSync(SITEMAP) ? rd(SITEMAP) : '').matchAll(/<loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod><\/url><!--(.*?)-->/g)].map((m) => [m[1], { date: m[2], hash: m[3] }]));
+const today = process.env.NIYAMSUTRA_DATE || new Date().toISOString().slice(0, 10);
+function sourceOf(rel) {
+  const chapter = /^niyamsutra\/html\/(.*)\.html$/.exec(rel), project = PROJECT.find(([n]) => rel === n + '.html');
+  if (chapter) return `documents/niyamsutra/${chapter[1]}.md`;
+  if (project) return project[2];
+  return rel.startsWith('guides/') ? 'payload/docs/' + path.basename(rel) : 'tools/build-site.mjs';
+}
+const committed = (rel) => spawnSync('git', ['log', '-1', '--format=%cs', '--', sourceOf(rel)], { cwd: KIT, encoding: 'utf8' }).stdout?.trim();
+wr(SITEMAP, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => {
+  const rel = u.slice(SITE.length).replace(/(^|\/)$/, '$1index.html');
+  const hash = createHash('sha256').update(rd(DOCS, rel)).digest('hex').slice(0, 12);
+  const old = before.get(u);
+  const date = old ? (old.hash === hash ? old.date : today) : committed(rel) || today;
+  return `<url><loc>${u}</loc><lastmod>${date}</lastmod></url><!--${hash}-->`;
+}).join('\n')}\n</urlset>\n`);
+wr(path.join(DOCS, 'robots.txt'), `# Crawlers read robots.txt only at the host root, so they do not read this file under /niyamsutra-ai/.
+# Submit sitemap.xml in Search Console. Root rules belong in the shahvatsalofficial.github.io repository.
+User-agent: *
+Allow: /
+Sitemap: ${SITE}sitemap.xml
+`);
+wr(path.join(DOCS, `${KEY}.txt`), KEY + '\n');
 page({ file: path.join(DOCS, '404.html'), title: 'Page not found | NiyamSutra AI', description: 'Page not found.', body: `<h1>Page not found</h1><p><a href="${SITE}">Go to the start page</a></p>` });
 // GitHub serves 404.html at any depth, so its relative links must be absolute.
-wr(path.join(DOCS, '404.html'), rd(DOCS, '404.html').replace(/href="(?!https?:|data:|#)([^"]*)"/g, `href="${SITE}$1"`));
+wr(path.join(DOCS, '404.html'), rd(DOCS, '404.html').replace(/(href|src)="(?!https?:|data:|#)([^"]*)"/g, `$1="${SITE}$2"`));
 console.log(`site built: ${chapters.length} chapters, ${urls.length} URLs`);

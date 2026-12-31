@@ -5,6 +5,7 @@
 // never guessed as "missing".
 import { spawnSync } from 'node:child_process';
 import { config, git, ciText } from './lib.mjs';
+import { allow } from './net.mjs';
 
 export const PLATFORMS = {
   github: { label: 'GitHub', plans: { free: 'GitHub Free', team: 'GitHub Team', 'enterprise-cloud': 'GitHub Enterprise Cloud', 'enterprise-server': 'GitHub Enterprise Server (self-hosted)' } },
@@ -25,7 +26,8 @@ export const FACTS = {
   ci: 'A CI pipeline runs for this repository (in the repo or defined centrally)',
 };
 
-const tool = (name, args) => { const r = spawnSync(name, args, { encoding: 'utf8' }); return r.error ? { ok: false, missing: true } : { ok: r.status === 0, out: r.stdout || '', err: r.stderr || '' }; };
+// every call that leaves through gh or glab is recorded, and offline mode stops it
+const tool = (name, args) => { if (args[0] === 'api') { const i = args.indexOf('--hostname'); try { allow('https://' + (i < 0 ? (name === 'gh' ? 'github.com' : 'gitlab.com') : args[i + 1]), { kind: name, why: `${name} api` }); } catch { return { ok: false }; } } const r = spawnSync(name, args, { encoding: 'utf8' }); return r.error ? { ok: false, missing: true } : { ok: r.status === 0, out: r.stdout || '', err: r.stderr || '' }; };
 const json = (name, args) => { const r = tool(name, args); if (!r.ok) return { ok: false, missing: r.missing }; try { return { ok: true, json: JSON.parse(r.out || 'null') }; } catch { return { ok: r.ok, json: null }; } };
 
 function remoteInfo() {

@@ -2,14 +2,19 @@
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // The local CI gate (2A, 2B plus the 1A/1C/2C/3A/3B checks). CI runs the exact same file.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, ASD, config, effective, git, gitOk, commits, isAi, AI_RE, AGENT_ENV, readJson, writeJson, readLedger, ledger, currentBranch, ticketOf, read, die, ciText } from './lib.mjs';
+import { RULES } from './secret-rules.mjs';
+import { testProblem, hasOnly, TOOL_CONFIG, unsafeIn, ALLOW_RISK } from './checks.mjs';
 import { lintArtifacts } from './artifact.mjs';
 import { openFindings, openElsewhere } from './review.mjs';
 import { drift, generate } from './gen.mjs';
 import { writeReport, verify } from './report.mjs';
 import { run as docsRun } from './docs.mjs';
+import { netFetch } from './net.mjs';
+import { tag, gateEntry, helpLine } from './messages.mjs';
 
 export const CODE_EXT = '\\.(js|jsx|ts|tsx|mjs|cjs|py|java|kt|kts|cs|go|rb|php|rs|swift|scala|vue|svelte|dart|c|cc|cpp|h|hpp|sql|ex|exs|lua|r|pl|groovy|m|mm|zig|clj|erl|hs|ml|fs|vb)$';
 export const TEST_RE = '(^|/)(tests?|__tests__|spec|specs|e2e|cypress|playwright|androidTest|UITests?)/|\\.(test|spec)\\.[a-z]+$|_(test|spec)\\.[a-z]+$|(^|/)test_[^/]+\\.[a-z]+$|(Tests?|Spec)\\.(java|kt|cs|swift|php|scala|groovy)$';
@@ -27,24 +32,29 @@ const stripMap = (s) => String(s).replace(/<!-- NiyamSutra:MAP:BEGIN[\s\S]*?<!--
 const CONTROL_FILES = /^\.niyamsutra\/(scripts\/|niyamsutra\.config\.json|\.kit-manifest\.json)|^\.github\/(workflows\/|CODEOWNERS$)|^\.githooks\//;
 const ENV_FILE = /(^|\/)\.env(\.[\w.-]+)?$/;
 const ENV_OK = /\.(example|sample|template|dist)$/;
-export const SECRETS = [
-  ['AWS access key', /AKIA[0-9A-Z]{16}/],
-  ['Private key', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
-  ['GitHub token', /gh[pousr]_[A-Za-z0-9]{36,}/],
-  ['Slack token', /xox[baprs]-[A-Za-z0-9-]{10,}/],
-  ['Google API key', /AIza[0-9A-Za-z_-]{35}/],
-  ['Stripe live key', /\b[rs]k_live_[0-9a-zA-Z]{16,}/],
-  ['OpenAI-style key', /\bsk-[A-Za-z0-9_-]{32,}/],
-  ['npm token', /\bnpm_[A-Za-z0-9]{36}/],
-  ['JWT', /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/],
-  ['Credentials in URL', /:\/\/[^/\s:@]+:[^/\s@]{4,}@[\w.-]+/],
-  ['Azure storage key', /AccountKey=[A-Za-z0-9+/=]{20,}/],
-  ['Hard-coded credential', /(password|passwd|secret|api[_-]?key|token)["']?\s*[:=]\s*['"][^'"\s]{8,}['"]/i],
-  // JSON / YAML / .properties style: "password": "x1234567", password: hunter2hunter2, token=abcd1234efgh
-  ['Credential assignment', /(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|token|private[_-]?key)[\w.-]{0,40}["']?\s*[:=]\s*["']?([A-Za-z0-9/+_=.@!$%^&*-]{8,})["']?[\s,;}\]]*$/i,
-    (m, line) => /\d/.test(m[1]) && !/^[A-Za-z_]\w*(\.[A-Za-z_]\w*)+$/.test(m[1]) && !/process\.env|os\.environ|getenv|ENV\[|\$\{|\{\{|import\.meta|\(|=>/.test(line) && !/^(true|false|null|undefined|required|string|number|boolean)$/i.test(m[1])],
-  ['Unquoted secret assignment', /^\s*(export\s+)?[A-Z0-9_]*(PASSWORD|SECRET|TOKEN|API_?KEY|PRIVATE_?KEY)[A-Z0-9_]*\s*=\s*[^\s'"#$][^\s#]{7,}/],
-];
+// [name, regex, validator, rule]: rules live in secret-rules.mjs
+export const SECRETS = RULES.map((r) => [r.name, r.regex, r.ok, r]);
+// your own rules: config secrets.rules [{ "id", "name", "regex", "rotate" }]. They only add detection.
+let ownRules = [];
+try { ownRules = config().secrets?.rules || []; } catch { /* a broken config is reported by the command that reads it */ }
+for (const c of ownRules) { try { const r = { id: String(c.id), name: String(c.name || c.id), provider: 'Custom', severity: 'high', regex: new RegExp(c.regex), rotate: c.rotate || '' }; SECRETS.push([r.name, r.regex, undefined, r]); } catch { console.error(`NiyamSutra: config secrets.rules "${c.id}" is not a valid rule`); } }
+// what a change to the config turned off or loosened
+export function weakened(was, now) {
+  const get = (o, k) => k.split('.').reduce((v, p) => v?.[p], o);
+  const out = [];
+  for (const k of ['guard.careful', 'hitl.blockOnUnapprovedArtifacts', 'hitl.requireTerminal', 'hitl.independentReviewer', 'strict', 'artifacts.required', 'docs.enforce', 'redact.enabled', 'redact.block']) if (get(was, k) === true && get(now, k) !== true) out.push(`${k} turned off`);
+  for (const k of ['allowNoTests', 'ledgers.allowRewrite', 'coverage.trustCommand']) if (get(was, k) !== true && get(now, k) === true) out.push(`${k} turned on`);
+  if ((get(now, 'coverage.threshold') ?? 0) < (get(was, 'coverage.threshold') ?? 0)) out.push('coverage.threshold lowered');
+  for (const [k, v] of Object.entries(was.commands || {})) if (v && now.commands?.[k] !== v) out.push(`commands.${k} changed`);
+  for (const k of ['hitl.approvalScope', 'hitl.requirePlatformReview', 'hitl.reviewers', 'hitl.controlApprovers', 'guard.rules', 'branches.protected']) if (get(was, k) !== undefined && JSON.stringify(get(was, k)) !== JSON.stringify(get(now, k))) out.push(`${k} changed`);
+  for (const k of ['tests.exempt', 'redact.ignore']) if ((get(now, k) || []).some((x) => !(get(was, k) || []).includes(x))) out.push(`${k} widened`);
+  return out;
+}
+export function headConfig() {
+  try { return JSON.parse(git(['show', 'HEAD:./.niyamsutra/niyamsutra.config.json'])); } catch { return readJson(path.join(ASD, 'niyamsutra.config.json'), {}); }
+}
+export const configHash = (c) => createHash('sha256').update(JSON.stringify(c)).digest('hex').slice(0, 16);
+
 const KEYS = [
   ['build', 'Build / compile'], ['test', 'Automated tests'], ['coverage', 'Coverage threshold'], ['lint', 'Lint'],
   ['format', 'Formatting'], ['static', 'Static analysis'], ['deps', 'Dependency & vulnerability scan'],
@@ -173,7 +183,7 @@ async function prReview() {
   try { ev = JSON.parse(fs.readFileSync(e.GITHUB_EVENT_PATH, 'utf8')); } catch { return null; }
   const pr = ev.pull_request;
   if (!pr) return null;
-  const r = await fetch(`${e.GITHUB_API_URL || 'https://api.github.com'}/repos/${e.GITHUB_REPOSITORY}/pulls/${pr.number}/reviews?per_page=100`, { headers: { Authorization: `Bearer ${e.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' } });
+  const r = await netFetch(`${e.GITHUB_API_URL || 'https://api.github.com'}/repos/${e.GITHUB_REPOSITORY}/pulls/${pr.number}/reviews?per_page=100`, { headers: { Authorization: `Bearer ${e.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json' } }, { kind: 'gate-review', why: 'who approved this pull request' });
   if (!r.ok) return { error: 'GitHub API ' + r.status };
   const latest = {};
   for (const v of await r.json()) if (['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(v.state)) latest[v.user?.login] = v;
@@ -232,6 +242,18 @@ export async function run(a) {
       const rewritten = git(['diff', '--name-status', '--no-renames', '--relative', '--diff-filter=DM', ...sc.spec, '--', '.niyamsutra/data/events', '.niyamsutra/data/review-findings.json', '.niyamsutra/data/approvals.json', '.niyamsutra/data/quality-events.json', '.niyamsutra/data/feedback.json']).split('\n').filter(Boolean);
       add('ledger-tamper', '2C', 'Evidence ledgers only grow (nothing deleted or edited)', !rewritten.length ? 'pass' : (ci || strict) && !cfg.ledgers?.allowRewrite ? 'fail' : 'warn', rewritten.length ? `${rewritten.length} ledger file(s) deleted or modified in this branch (${rewritten.slice(0, 3).join(', ')}). Ledgers are append-only: add a new event instead (e.g. reopen/close a finding). Fixing a corrupt file? set ledgers.allowRewrite:true in the BASE branch first.` : 'append-only');
     }
+    // weakening a control needs a person's recorded approval, so a shell trick the hooks missed is still caught here
+    if (sc.range) {
+      let was = null;
+      try { was = JSON.parse(git(['show', `${sc.base}:./.niyamsutra/niyamsutra.config.json`])); } catch { /* first install */ }
+      if (was) {
+        const now = headConfig();
+        const weak = weakened(was, now);
+        const okd = weak.length && readLedger('approvals').some((r) => r.kind === 'controls' && r.status === 'approved' && r.ref === configHash(now));
+        add('controls-weakened', '1A', 'No control was weakened without approval', !weak.length || okd ? 'pass' : ci || strict ? 'fail' : 'warn',
+          !weak.length ? 'no control was weakened' : okd ? `weakened with approval: ${weak.join(', ')}` : `weakened without approval: ${weak.join(', ')}. A person reviews it and runs: node .niyamsutra/scripts/niyamsutra.mjs approve controls`);
+      }
+    }
     // the controls themselves changed in this branch: whoever reviews must know
     const ctl = files.filter((f) => CONTROL_FILES.test(f.file));
     ctlFiles = ctl;
@@ -239,7 +261,7 @@ export async function run(a) {
       let note = '';
       let bc = null;
       try { bc = JSON.parse(git(['show', `${sc.base}:./.niyamsutra/niyamsutra.config.json`])); } catch { /* base has no config */ }
-      if (bc) { const ch = ['commands', 'coverage', 'pr', 'strict', 'tests', 'branches', 'commits', 'hitl'].filter((k) => JSON.stringify(bc[k]) !== JSON.stringify(cfg[k])); if (ch.length) note = ` Config sections changed: ${ch.join(', ')}.`; }
+      if (bc) { const ch = ['commands', 'coverage', 'pr', 'strict', 'tests', 'branches', 'commits', 'hitl', 'secrets'].filter((k) => JSON.stringify(bc[k]) !== JSON.stringify(cfg[k])); if (ch.length) note = ` Config sections changed: ${ch.join(', ')}.`; }
       add('controls-changed', '1A', 'Gate/CI controls unchanged in this branch', 'warn', `${ctl.length} control file(s) changed (${ctl.slice(0, 3).map((f) => f.file).join(', ')}).${note} A code owner must review these; commands run on every developer machine. In CI the base branch's scripts and config are used.`);
     }
   }
@@ -256,7 +278,7 @@ export async function run(a) {
   const KIT = kitFiles(sc);
   const scanLines = [...addedLines(sc.spec), ...(sc.range ? addedLinesPerCommit(sc.range) : [])];
   for (const l of scanLines) {
-    if (KIT.has(l.file)) continue;
+    if (KIT.has(l.file) || l.file === '.niyamsutra/.kit-manifest.json') continue; // the manifest is file names and hashes
     const s = SECRETS.find(([, r, v]) => { if (v && l.text.length > 2000) return false; const m = r.exec(l.text); return m && (!v || v(m, l.text)); }); // the heuristic detector skips minified/huge lines (bounded run time)
     if (!s) continue;
     const m = l.text.match(/niyamsutra-allow-secret:\s*(\S.{4,})/);
@@ -265,21 +287,62 @@ export async function run(a) {
   for (const f of files) if (ENV_FILE.test(f.file) && !ENV_OK.test(f.file)) hits.add(`${f.file} environment file must not be committed (use .env.example)`);
   add('secrets', '2B', 'Secret & credential scan', hits.size ? 'fail' : allowed.length ? 'warn' : 'pass', [...hits].join('; ') || (allowed.length ? `allowed with reason: ${[...new Set(allowed)].join('; ')}` : 'no secrets in added lines'));
 
+  { // database and cloud rules, judged on added lines only; old code is the security report's job
+    const added = new Set(scanLines.map((l) => l.file + ':' + l.line));
+    const changed = [...new Set(scanLines.map((l) => l.file))].filter((f) => !KIT.has(f));
+    const tracked = (git(['ls-files']) || '').split('\n').filter(Boolean), rd = (f) => read(path.join(ROOT, f));
+    const { dbScan } = await import('./rules/db.mjs'), { cloudScan } = await import('./rules/cloud.mjs'), { say } = await import('./rules/pack.mjs');
+    const report = (id, name, applicable, found, extra = '') => {
+      const mine = found.filter((f) => added.has(f.file + ':' + f.line));
+      add(id, '2B', name, !applicable ? 'skip' : mine.some((f) => f.severity === 'high') ? 'fail' : mine.length || extra ? 'warn' : 'pass', !applicable ? 'NOT_APPLICABLE: no such files in this project' : [mine.slice(0, 5).map(say).join('; '), extra].filter(Boolean).join('; ') || 'no finding in the added lines');
+    };
+    const db = dbScan(tracked, rd, cfg.database?.engines), cloud = cloudScan(tracked, rd);
+    report('database', 'Database safety', db.applicable, db.findings.filter((f) => changed.includes(f.file)));
+    report('cloud', 'Cloud and infrastructure safety', cloud.applicable, cloud.findings.filter((f) => changed.includes(f.file)), cloud.notRun.length ? 'NOT_RUN: ' + cloud.notRun.slice(0, 3).join(', ') : '');
+  }
+  { // 2A: did the change get green by looking away?
+    const { fakeGreen } = await import('./fakegreen.mjs');
+    const diff = git(['-c', 'core.quotepath=off', 'diff', '-U0', '--no-color', '--no-ext-diff', ...sc.spec]) || '';
+    const re = new RegExp(cfg.tests?.testPattern || TEST_RE, 'i');
+    const fg = fakeGreen(diff, (f) => re.test(f), (f) => KIT.has(f));
+    add('fake-green', '2A', 'No weakened tests or hidden failures', fg.findings.length ? 'fail' : fg.excused.length ? 'warn' : 'pass', [...fg.findings, ...fg.excused].slice(0, 8).join('; ') || 'nothing was skipped, removed or silenced');
+  }
+  // 2A new unsafe lines: high severity fails; old code is left to the security report
+  const risks = new Set(), excused = new Set(), testPath = new RegExp(cfg.tests?.testPattern || TEST_RE, 'i');
+  for (const l of scanLines) {
+    if (KIT.has(l.file) || testPath.test(l.file)) continue;
+    const found = unsafeIn(l.file, l.text), allow = l.text.match(ALLOW_RISK);
+    if (allow && !(allow[1] || '').replace(/(\*\/|--!?>)\s*$/, '').trim()) { risks.add(`${l.file}:${l.line} suppression without a written reason`); continue; }
+    for (const r of found) (allow ? excused : risks).add(`${l.file}:${l.line} ${r.name}${allow ? ` (allowed: ${allow[1].trim()})` : ''}`);
+  }
+  { // known-bad dependencies, from the local snapshot only: the gate never touches the network
+    const intel = await import('./intel.mjs'), comps = intel.locked();
+    if (comps.length) { const r = intel.judge(comps); add('intel', '2B', 'No malicious or exploited dependency', r.status === 'FAIL' ? 'fail' : r.status === 'WARN' ? 'warn' : r.status === 'PASS' ? 'pass' : 'skip', r.status === 'NOT_RUN' ? 'NOT_RUN: ' + r.why : r.findings.slice(0, 3).map((f) => f.package + ' ' + f.id).join('; ') || r.why); }
+  }
+  { // hooks, MCP servers and tasks run on someone's machine: new or changed ones need a person
+    const changed = (await import('./agentscan.mjs')).changedSinceBaseline(ROOT);
+    add('agent-config', '1A', 'No unreviewed agent hook or MCP server', changed === null ? 'skip' : changed.length ? 'fail' : 'pass', changed === null ? 'no baseline: a person runs `agent-scan --baseline` to record the accepted hooks and MCP servers' : changed.length ? `new or changed in ${changed.join(', ')}: a person reviews it (agent-scan), then: agent-scan --baseline` : 'as recorded');
+  }
+  add('unsafe-code', '2A', 'No new unsafe code', risks.size ? 'fail' : excused.size ? 'warn' : 'pass', [...risks].join('; ') || [...excused].join('; ') || 'no high-severity pattern in added lines');
+
   // 2A tests ship with implementation (added/modified tests count; deleting tests does not)
   if (!a.staged) {
     const codeRe = new RegExp(cfg.tests?.codeExt || CODE_EXT, 'i');
     const testRe = new RegExp(cfg.tests?.testPattern || TEST_RE, 'i');
-    const ex = rx(cfg.tests?.exempt);
+    // the old broad defaults (all of docs/, any *.config.*) hid real code: they are replaced by the known tool-config list
+    const ex = rx((cfg.tests?.exempt || []).filter((x) => x !== '^docs?/' && x !== '\\.config\\.[a-z]+$')).concat(TOOL_CONFIG);
     const ns = nameStatus(sc.spec);
     const impl = files.filter((f) => codeRe.test(f.file) && !testRe.test(f.file) && !ex.some((r) => r.test(f.file)) && !GEN.has(f.file));
     const testsAll = ns.filter((f) => testRe.test(f.file) && !/^\.niyamsutra\//.test(f.file));
     const tests = testsAll.filter((f) => f.status !== 'D');
     if (!impl.length) add('tests', '2A', 'Tests ship with implementation', 'skip', 'no implementation files changed');
     else if (!tests.length) add('tests', '2A', 'Tests ship with implementation', 'fail', `${impl.length} source file(s) changed with ${testsAll.length ? 'only DELETED test files' : 'NO test file'} in the same PR: ${impl.slice(0, 5).map((f) => f.file).join(', ')}`);
+    else if (tests.every((t) => testProblem(t.file, read(path.join(ROOT, t.file)).slice(0, 500000)))) add('tests', '2A', 'Tests ship with implementation', 'fail', `no real test in this change: ${tests.slice(0, 5).map((t) => `${t.file} (${testProblem(t.file, read(path.join(ROOT, t.file)).slice(0, 500000))})`).join('; ')}`);
     else {
+      const weak = tests.flatMap((t) => { const c = read(path.join(ROOT, t.file)).slice(0, 500000), why = testProblem(t.file, c); return [...(why ? [`${t.file}: ${why}`] : []), ...(hasOnly(t.file, c) ? [`${t.file}: .only hides the other tests`] : [])]; });
       const stems = impl.map((f) => path.basename(f.file).replace(/\.[^.]+$/, '').toLowerCase()).filter((s) => s.length > 2);
       const related = !stems.length || tests.some((t) => stems.some((s) => t.file.toLowerCase().includes(s) || read(path.join(ROOT, t.file)).slice(0, 200000).toLowerCase().includes(s)));
-      add('tests', '2A', 'Tests ship with implementation', related ? 'pass' : 'warn', related ? `${impl.length} source / ${tests.length} test file(s)` : `${tests.length} test file(s) changed but none mentions the changed code (${stems.slice(0, 3).join(', ')}): are the tests about this change?`);
+      add('tests', '2A', 'Tests ship with implementation', related && !weak.length ? 'pass' : 'warn', (related ? `${impl.length} source / ${tests.length} test file(s)` : `${tests.length} test file(s) changed but none mentions the changed code (${stems.slice(0, 3).join(', ')}): are the tests about this change?`) + (weak.length ? `; ${weak.slice(0, 5).join('; ')}` : ''));
     }
     if (impl.length) {
       const docs = files.filter((f) => DOC_RE.test(f.file) && !GEN_DOC.test(f.file));
@@ -352,8 +415,8 @@ export async function run(a) {
       if (!cmds.length) {
         if (k === 'sast' && /semgrep|codeql|sonar|snyk|bandit/i.test(CI)) { add('cmd:sast', '2B', name, 'skip', 'runs as its own CI job'); continue; }
         if (k === 'deps' && /osv-scanner|dependency-review|trivy|snyk|dependabot/i.test(CI)) { add('cmd:deps', '2B', name, 'skip', 'runs as its own CI job'); continue; }
-        if (k === 'test' && ci && !E.allowNoTests) { add('cmd:test', '2B', name, 'fail', 'no test command configured: the gate cannot run in CI without tests (set commands.test; allowNoTests:true only for projects that really have none)'); continue; }
-        add('cmd:' + k, '2B', name, strict ? 'fail' : 'warn', 'not configured (set commands.' + k + ' in .niyamsutra/niyamsutra.config.json)');
+        if (k === 'test' && ci && !E.allowNoTests) { add('cmd:test', '2B', name, 'fail', 'no test command configured: NOT_RUN, and the gate cannot run in CI without tests (set commands.test; allowNoTests:true only for projects that really have none)'); continue; }
+        add('cmd:' + k, '2B', name, strict ? 'fail' : 'warn', 'NOT_RUN: not configured (run: niyamsutra scanners, or set commands.' + k + ' in .niyamsutra/niyamsutra.config.json)');
         continue;
       }
       const bad = [];
@@ -376,13 +439,14 @@ export async function run(a) {
   }
 
   const tag = { pass: 'PASS', fail: 'FAIL', warn: 'WARN', skip: 'SKIP' };
-  for (const r of res) console.log(`[${tag[r.status]}] ${r.area} ${r.name}${r.detail ? ' - ' + r.detail.split('\n')[0] : ''}`);
+  for (const r of res) console.log(`[${tag[r.status]}] ${r.area} ${r.name}${r.detail ? ' - ' + r.detail.split('\n')[0] : ''}${r.status === 'fail' && gateEntry(r.id) ? '\n       ' + helpLine(gateEntry(r.id)) : ''}`);
   const fails = res.filter((r) => r.status === 'fail');
   console.log(fails.length ? `\nGATE FAILED: ${fails.length} check(s). No bypass: fix them.` : '\nGATE PASSED');
   if (!a.staged) {
     writeJson(ledger('last-gate'), { at: new Date().toISOString(), branch, scope: sc.label, fast, results: res });
     try { console.log(writeReport()); } catch (e) { console.log('report not written: ' + e.message); }
   }
+  if (a.json || a.sarif) (await import('./sarif.mjs')).emit(a, 'gate', res.map(({ id, name, status, detail }) => ({ id, name, status, detail })));
   process.exitCode = fails.length ? 1 : 0;
 }
 
@@ -392,6 +456,44 @@ const dirtyGenerated = () => git(['status', '--porcelain', '--', '.niyamsutra/sr
 const HUMAN_ONLY = /niyamsutra(\.mjs|\.cmd|\.sh)?\s+(approve\b|maturity\s+(mark|unmark)\b|review\s+(reject|defer)\b|guard\s+(unfreeze|careful\s+off)\b|browse\s+(login|reset)\b|browse\s+compare\b[^\n]*--update|queue\s+run\b[^\n]*--yes|release\s+stamp\b|eval\s+lock\b|team\s+init\b|decision\s+redact\b|upgrade\b[^\n]*--yes|export\b[^\n]*--install|second-opinion\b[^\n]*--send-anyway)/i;
 
 // git + Claude Code hooks
+// the one rule engine for an agent's shell command: -> null (allow) | { level: 'deny' | 'ask', why }
+export async function judgeCommand(cmd) {
+  const block = (why) => ({ level: 'deny', why });
+    const s = cmd.replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, '""'); // flags are judged outside quoted text ("... -n flag ..." is fine)
+    const isGit = /\bgit\b/.test(s);
+    if ((await import('./guard.mjs')).maskedSegments(cmd).some((t) => HUMAN_ONLY.test(t))) return block('this command records a HUMAN decision (approve / reject / defer / maturity mark). Ask the human to run it; an agent must not.');
+    if (/niyamsutra/.test(cmd) && /\$[A-Za-z_{(]|`/.test(s)) return block('shell variables / substitution inside a niyamsutra command are not allowed (they hide which command runs).');
+    if (/\bnode\b[^|;&]*(\s-e\b|\s-p\b|--eval|--print|--input-type)/.test(s) && /\.niyamsutra|niyamsutra/.test(cmd)) return block('do not run niyamsutra modules through node -e: use the niyamsutra commands.');
+    if (/(\$env:|\b)NIYAMSUTRA_HUMAN\s*=|Env:\\?NIYAMSUTRA_HUMAN/i.test(s)) return block('NIYAMSUTRA_HUMAN is for a person at their own terminal. An agent may not set it.');
+    if (isGit && /--no-v\w*/.test(s)) return block('--no-verify (also abbreviated) is not allowed. Fix the cause, do not bypass hooks.');
+    if (isGit && /\bcommit\b/.test(s) && s.split(/\s+/).some((x) => /^-[a-zA-Z]*n[a-zA-Z]*$/.test(x))) return block('git commit -n skips the hooks. Not allowed.');
+    if (/\bHUSKY=0\b|\bHUSKY_SKIP_HOOKS\b/.test(cmd)) return block('disabling hooks via environment is not allowed.');
+    if (/core\.hooksPath/.test(cmd) && (isGit || /\brm\b/.test(cmd))) return block('do not change the git hooks path.');
+    if (/(\brm\b|\bmv\b|\bcp\b|\bsed\s+-i|\btee\b|\btruncate\b|chmod\s+-x|git\s+rm|>>?)[^\n;|&]*(\.githooks|\.niyamsutra[\\/]+data|\.niyamsutra[\\/]+scripts|\.niyamsutra[\\/]+budget\.json|\.git[\\/]+niyamsutra|\.niyamsutra[\\/]+\.kit-manifest)/i.test(cmd)) return block('hooks, kit scripts and evidence ledgers are not editable from the shell. Ask the human.');
+    if (isGit && /\bpush\b/.test(s) && (/\s-f\b|--force(?!-with-lease)/.test(s) || /\s\+\S/.test(s))) return block('force push (including +refspec) is not allowed.');
+    if (/\bgh\s+pr\s+merge\b[^\n]*--admin/.test(s)) return block('--admin merge bypasses the controls. Not allowed.');
+    if (isGit && /\bpush\b/.test(s)) {
+      const errs = verify();
+      if (errs.length) return block('push blocked - the gate report is required and must be fresh:\n- ' + errs.join('\n- ') + '\nRun: node .niyamsutra/scripts/niyamsutra.mjs gate, then commit .niyamsutra/reports');
+    }
+    { const t = (await import('./guard.mjs')).protectedWrite(cmd); if (t) return block(`${t} is a NiyamSutra control: an agent may read it but not change it. Ask the human.`); }
+    { // careful / freeze (guard.mjs): never-allowed commands are blocked, destructive ones ask the person first
+      const g = (await import('./guard.mjs')).decide(cmd);
+      if (g && g.level === 'deny') return block('guard: ' + g.why);
+      const vet = await (await import('./vet.mjs')).vetCommand(cmd);
+      if (vet) return vet;
+      if (g && g.level === 'ask') return { level: 'ask', why: 'guard (careful): ' + g.why };
+    }
+  return null;
+}
+
+export async function judgeWrite(file) {
+  const g = await import('./guard.mjs'), p = String(file).replace(/\\/g, '/');
+  if (g.isProtected(p)) return { level: 'deny', why: p + ' is evidence or a NiyamSutra control: an agent may not change it. Ask the human.' };
+  const f = g.checkEditPath(p);
+  return f ? { level: 'deny', why: 'guard: ' + f } : null;
+}
+
 export async function hook(a) {
   const kind = a._[0];
   if (kind === 'commit-msg') {
@@ -447,36 +549,18 @@ export async function hook(a) {
   if (kind === 'claude-edit') { // Claude Code PreToolUse hook for Write/Edit: evidence, kit scripts, hooks and Claude settings are not editable by the agent
     let p = '';
     try { const j = JSON.parse(fs.readFileSync(0, 'utf8')).tool_input || {}; p = String(j.file_path || j.notebook_path || '').replace(/\\/g, '/'); } catch { return; }
-    if (/(^|\/)\.niyamsutra\/(data\/|scripts\/|budget\.json|\.kit-manifest\.json)|(^|\/)\.git\/niyamsutra\/|(^|\/)\.githooks\/|(^|\/)\.claude\/settings(\.local)?\.json$|(^|\/)\.github\/codeowners$/.test(p.toLowerCase().replace(/^\/+/, ''))) { console.error('NiyamSutra: this path is evidence or a control (.niyamsutra/data, .niyamsutra/scripts, .githooks, .claude/settings). Ask the human to change it, or use the niyamsutra commands.'); process.exit(2); } // (also guards the manifest and CODEOWNERS; names are matched case-insensitively for Windows/macOS)
-    { const f = (await import('./guard.mjs')).checkEditPath(p); if (f) { console.error('NiyamSutra guard: ' + f); process.exit(2); } }
+    if ((await import('./guard.mjs')).isProtected(p)) { console.error('NiyamSutra: ' + tag('this path is evidence or a control (NiyamSutra config, data and scripts, git hooks, AI tool hook settings, CODEOWNERS). Ask the human to change it, or use the niyamsutra commands.')); process.exit(2); } // (also guards the manifest and CODEOWNERS; names are matched case-insensitively for Windows/macOS)
+    { const f = (await import('./guard.mjs')).checkEditPath(p); if (f) { console.error('NiyamSutra ' + tag('guard: ' + f)); process.exit(2); } }
     return;
   }
   if (kind === 'claude-bash') { // Claude Code PreToolUse hook: exit 2 blocks the command. A convenience guard; CI is the real control.
     let cmd = '';
     try { cmd = JSON.parse(fs.readFileSync(0, 'utf8')).tool_input?.command || ''; } catch { return; }
-    const block = (m) => { console.error('NiyamSutra: ' + m); process.exit(2); };
-    const s = cmd.replace(/"(?:[^"\\]|\\.)*"|'[^']*'/g, '""'); // flags are judged outside quoted text ("... -n flag ..." is fine)
-    const isGit = /\bgit\b/.test(s);
-    if ((await import('./guard.mjs')).maskedSegments(cmd).some((t) => HUMAN_ONLY.test(t))) block('this command records a HUMAN decision (approve / reject / defer / maturity mark). Ask the human to run it; an agent must not.');
-    if (/niyamsutra/.test(cmd) && /\$[A-Za-z_{(]|`/.test(s)) block('shell variables / substitution inside a niyamsutra command are not allowed (they hide which command runs).');
-    if (/\bnode\b[^|;&]*(\s-e\b|\s-p\b|--eval|--print|--input-type)/.test(s) && /\.niyamsutra|niyamsutra/.test(cmd)) block('do not run niyamsutra modules through node -e: use the niyamsutra commands.');
-    if (isGit && /--no-v\w*/.test(s)) block('--no-verify (also abbreviated) is not allowed. Fix the cause, do not bypass hooks.');
-    if (isGit && /\bcommit\b/.test(s) && s.split(/\s+/).some((x) => /^-[a-zA-Z]*n[a-zA-Z]*$/.test(x))) block('git commit -n skips the hooks. Not allowed.');
-    if (/\bHUSKY=0\b|\bHUSKY_SKIP_HOOKS\b/.test(cmd)) block('disabling hooks via environment is not allowed.');
-    if (/core\.hooksPath/.test(cmd) && (isGit || /\brm\b/.test(cmd))) block('do not change the git hooks path.');
-    if (/(\brm\b|\bmv\b|\bcp\b|\bsed\s+-i|\btee\b|\btruncate\b|chmod\s+-x|git\s+rm|>>?)[^\n;|&]*(\.githooks|\.niyamsutra[\\/]+data|\.niyamsutra[\\/]+scripts|\.niyamsutra[\\/]+budget\.json|\.git[\\/]+niyamsutra|\.niyamsutra[\\/]+\.kit-manifest)/i.test(cmd)) block('hooks, kit scripts and evidence ledgers are not editable from the shell. Ask the human.');
-    if (isGit && /\bpush\b/.test(s) && (/\s-f\b|--force(?!-with-lease)/.test(s) || /\s\+\S/.test(s))) block('force push (including +refspec) is not allowed.');
-    if (/\bgh\s+pr\s+merge\b[^\n]*--admin/.test(s)) block('--admin merge bypasses the controls. Not allowed.');
-    if (isGit && /\bpush\b/.test(s)) {
-      const errs = verify();
-      if (errs.length) block('push blocked - the gate report is required and must be fresh:\n- ' + errs.join('\n- ') + '\nRun: node .niyamsutra/scripts/niyamsutra.mjs gate, then commit .niyamsutra/reports');
-    }
-    { // careful / freeze (guard.mjs): never-allowed commands are blocked, destructive ones ask the person first
-      const g = (await import('./guard.mjs')).decide(cmd);
-      if (g && g.level === 'deny') block('guard: ' + g.why);
-      if (g && g.level === 'ask') { process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'NiyamSutra guard (careful): ' + g.why + '. Confirm only if you meant it.' } })); }
-    }
+    const v = await judgeCommand(cmd);
+    if (v?.level === 'deny') { console.error('NiyamSutra: ' + tag(v.why)); process.exit(2); }
+    if (v?.level === 'ask') process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: 'NiyamSutra ' + tag(v.why + '. Confirm only if you meant it.') } }));
     return;
   }
+  if (kind === 'agent') { await (await import('./adapters.mjs')).handle(a._[1]); return; }
   die('unknown hook ' + kind);
 }

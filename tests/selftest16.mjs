@@ -11,6 +11,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 // Tests decide for themselves when they run as an AI agent; the shell that started them must not.
 for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT']) delete process.env[k];
+for (const k of ['CODEX_SANDBOX', 'CODEX_THREAD_ID', 'OPENCODE', 'CLINE_ACTIVE', 'AI_AGENT']) delete process.env[k];
+process.env.NIYAMSUTRA_HUMAN = '1'; // the tests play the person; pipes are not a terminal
 for (const k of Object.keys(process.env)) if (/^(CI$|GITHUB_|RUNNER_)/.test(k)) delete process.env[k]; // a CI runner's own variables must not reach the test repositories
 
 process.env.NIYAMSUTRA_INSTALL_NO_TERMINAL = '1'; // approvals here have no terminal to type into
@@ -194,7 +196,7 @@ function proj(tools = 'claude', extra = []) {
   p.wr('src/pii.js', '// contact: jane.roe@acme-corp.io card 4111 1111 1111 1111\n'); p.wr('tests/fixtures/data.txt', 'jane.roe@acme-corp.io\n');
   p.g('add', '-A');
   const r = p.A('redact');
-  ok(r.code === 1 && /src\/pii\.js:1/.test(r.out) && !/tests\/fixtures\/data/.test(r.out) && !/jane\.roe/.test(r.out), 'redact command: finds staged files, skips fixtures, never prints the value', r.out);
+  ok(r.code === 1 && /src\/pii\.js:1/.test(r.out) && !/tests\/fixtures\/data[^\n]*:\d/.test(r.out) && /skipped tests\/fixtures\/data\.txt: ignored path/.test(r.out) && !/jane\.roe/.test(r.out), 'redact command: finds staged files, skips fixtures, never prints the value', r.out);
   const c0 = JSON.parse(p.rd('.niyamsutra/niyamsutra.config.json')); c0.redact = { ignore: ['^src/pii\\.js$'] }; p.wr('.niyamsutra/niyamsutra.config.json', JSON.stringify(c0));
   ok(p.A('redact').code === 0, 'redact.ignore silences a known-fake path');
 }

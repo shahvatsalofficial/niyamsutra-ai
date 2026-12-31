@@ -6,6 +6,7 @@ import { createInterface } from 'node:readline';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { tag } from './messages.mjs';
 
 export const ASD = process.env.NIYAMSUTRA_HOME ? path.resolve(process.env.NIYAMSUTRA_HOME) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = process.env.NIYAMSUTRA_ROOT ? path.resolve(process.env.NIYAMSUTRA_ROOT) : path.dirname(ASD);
@@ -33,7 +34,7 @@ export const ledger = (n) => path.join(DATA, n + '.json');
 export const today = () => new Date().toISOString().slice(0, 10);
 export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
 export const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
-export const die = (m, code = 1) => { console.error('NiyamSutra: ' + m); process.exit(code); };
+export const die = (m, code = 1) => { console.error('NiyamSutra: ' + tag(m)); process.exit(code); };
 
 // Ledgers are evidence, stored as APPEND-ONLY EVENT FILES: .niyamsutra/data/events/<ledger>/<time>-<rand>.json, one file per change.
 // Two branches that change the ledger add different files, so git never conflicts. State = fold of the events in name order
@@ -70,9 +71,29 @@ export function putRecord(name, record) {
 export const newId = (prefix) => prefix + '-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
 export const gitEmail = () => git(['config', 'user.email']);
 // Environment markers of an AI agent shell. Human-only commands refuse to run when one is set (any tool that sets a marker is covered, not only Claude Code).
-export const AGENT_ENV = ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT'];
-export const agentShell = () => AGENT_ENV.some((k) => process.env[k]);
-export const humanOnly = (what) => { if (agentShell()) die(`${what} records a HUMAN decision and cannot run in an AI agent shell (one of ${AGENT_ENV.join(', ')} is set). Open your own terminal and run it there.`); };
+export const AGENT_ENV = ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT', 'CODEX_SANDBOX', 'CODEX_THREAD_ID', 'OPENCODE', 'CLINE_ACTIVE', 'AI_AGENT'];
+// Agent CLIs that may set no marker. Not claude (it sets CLAUDECODE, and its desktop app parents a human terminal).
+export const AGENT_PROC = /(^|[\/\\])(codex|aider|opencode|cursor-agent|goose|amp|kiro-cli)(\.exe|\.cmd)?$/i;
+function parents() {
+  const win = process.platform === 'win32';
+  const r = win
+    ? spawnSync('powershell', ['-NoProfile', '-Command', 'Get-CimInstance Win32_Process | % { "$($_.ProcessId) $($_.ParentProcessId) $($_.Name)" }'], { encoding: 'utf8', timeout: 15000, windowsHide: true })
+    : spawnSync('ps', ['-A', '-o', 'pid=,ppid=,comm='], { encoding: 'utf8', timeout: 15000 });
+  const by = new Map(String(r.stdout || '').split('\n').map((l) => /^\s*(\d+)\s+(\d+)\s+(.+?)\s*$/.exec(l)).filter(Boolean).map((m) => [m[1], { ppid: m[2], name: m[3] }]));
+  const out = [];
+  for (let p = by.get(String(process.ppid)); p && out.length < 8; p = by.get(p.ppid)) out.push(p.name);
+  return out;
+}
+// -> why this shell counts as an agent, or ''. Config can add markers, never remove one.
+export function agentReason({ env = process.env, tty = !!process.stdin.isTTY, names = parents, extra = config().hitl?.agentEnv || [] } = {}) {
+  const k = [...AGENT_ENV, ...extra].find((x) => env[x]);
+  if (k) return `${k} is set`;
+  if (!tty && env.NIYAMSUTRA_HUMAN !== '1') return 'this shell is not interactive, so it may be an agent (at your own terminal it is; in Git Bash use winpty; a person scripting can set NIYAMSUTRA_HUMAN=1)';
+  const p = names().find((n) => AGENT_PROC.test(n));
+  return p ? `it was started by ${p}` : '';
+}
+export const agentShell = () => !!agentReason();
+export const humanOnly = (what) => { const why = agentReason(); if (why) die(`${what} records a HUMAN decision and cannot run in an AI agent shell: ${why}. Open your own terminal and run it there.`); };
 
 // Effective settings: "strict" is the one switch that turns every control on (used by the strict profile).
 export function effective(cfg = config()) {

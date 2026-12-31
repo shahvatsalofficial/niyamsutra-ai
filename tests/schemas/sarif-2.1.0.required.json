@@ -1,0 +1,31 @@
+{
+  "$comment": "Required members of SARIF 2.1.0 that the kit writes; a subset, not the OASIS schema.",
+  "root": [
+    "version",
+    "runs"
+  ],
+  "run": [
+    "tool",
+    "results"
+  ],
+  "driver": [
+    "name",
+    "rules"
+  ],
+  "rule": [
+    "id",
+    "shortDescription"
+  ],
+  "result": [
+    "ruleId",
+    "level",
+    "message",
+    "locations"
+  ],
+  "levels": [
+    "error",
+    "warning",
+    "note",
+    "none"
+  ]
+}

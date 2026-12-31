@@ -14,7 +14,6 @@
 //   browse login <url>                                             HUMAN-ONLY: headed window, you sign in, the session is kept
 import fs from 'node:fs';
 import path from 'node:path';
-import http from 'node:http';
 import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { ROOT, ASD, config, read, write, die, humanOnly, safeOut } from './lib.mjs';
@@ -22,6 +21,7 @@ import { stateDir } from './guard.mjs';
 import { pathToFileURL } from 'node:url';
 import { egress } from './egress.mjs';
 import { scanText } from './redact.mjs';
+import { localRequest } from './net.mjs';
 
 const sd = () => stateDir();
 const stateFile = () => path.join(sd(), 'browse.json');
@@ -40,7 +40,7 @@ const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { retu
 function wsOpen(urlStr) {
   return new Promise((resolve, reject) => {
     const u = new URL(urlStr);
-    const req = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, headers: { Connection: 'Upgrade', Upgrade: 'websocket', 'Sec-WebSocket-Key': crypto.randomBytes(16).toString('base64'), 'Sec-WebSocket-Version': '13' } });
+    const req = localRequest({ host: u.hostname, port: u.port, path: u.pathname + u.search, headers: { Connection: 'Upgrade', Upgrade: 'websocket', 'Sec-WebSocket-Key': crypto.randomBytes(16).toString('base64'), 'Sec-WebSocket-Version': '13' } });
     req.on('error', reject);
     req.on('response', (res) => reject(new Error('browser refused the connection: HTTP ' + res.statusCode)));
     req.on('upgrade', (res, socket, head) => {
@@ -83,7 +83,7 @@ class Cdp {
   on(fn) { this.handlers.push(fn); }
   close() { this.ws.close(); }
 }
-const getJson = (port, p, method = 'GET') => new Promise((resolve, reject) => { const r = http.request({ host: '127.0.0.1', port, path: p, method, timeout: 5000 }, (res) => { let s = ''; res.on('data', (d) => (s += d)); res.on('end', () => { try { resolve(JSON.parse(s)); } catch { resolve(s); } }); }); r.on('error', reject); r.on('timeout', () => { r.destroy(); reject(new Error('timeout')); }); r.end(); });
+const getJson = (port, p, method = 'GET') => new Promise((resolve, reject) => { const r = localRequest({ host: '127.0.0.1', port, path: p, method, timeout: 5000 }, (res) => { let s = ''; res.on('data', (d) => (s += d)); res.on('end', () => { try { resolve(JSON.parse(s)); } catch { resolve(s); } }); }); r.on('error', reject); r.on('timeout', () => { r.destroy(); reject(new Error('timeout')); }); r.end(); });
 
 // ---------------- find and start the browser ----------------
 export function findBrowser() {
