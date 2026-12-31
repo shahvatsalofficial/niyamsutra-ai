@@ -1,0 +1,20 @@
+{
+  "name": "NiyamSutra AI",
+  "whatItIs": "Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for 23 tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan.",
+  "whatItIsNot": [
+    "not a certification",
+    "not a sandbox",
+    "not a third-party security audit"
+  ],
+  "version": "0.3.0",
+  "aiToolsBuiltIn": 23,
+  "skills": 64,
+  "agentRoles": 6,
+  "npmDependencies": 0,
+  "requires": "Node.js 22 or newer and git",
+  "installCommand": "npx niyamsutra init",
+  "scanCommand": "npx niyamsutra scan",
+  "licence": "Apache-2.0",
+  "website": "https://shahvatsalofficial.github.io/niyamsutra-ai/",
+  "repository": "https://github.com/shahvatsalofficial/niyamsutra-ai"
+}

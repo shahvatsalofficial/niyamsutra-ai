@@ -82,3 +82,5 @@ The workflows installed into your project pin every action to a commit and every
 The quality workflow also checks that the version is the same everywhere, the [skill](16-limits-and-glossary.md#glossary) folders, action pins and a test coverage floor that is never lowered. Dependabot runs weekly with a 7 day cooldown and groups minor and patch action updates. `npm run check:dependabot-settings` reads the repository settings (needs an admin `gh` login, changes nothing).
 
 Release notes come from the CHANGELOG section of the version. `npm run repo-meta` compares the GitHub About text and topics with `.github/repo-meta.json` without changing them.
+
+The security workflow scans the whole git history for keys with the kit's own leak rules; known fake values are listed with a reason in `.github/secret-allow.json`. `npm run check:repo-settings` reads the repository security settings and changes nothing without `--apply`. Manual steps when automation is off: [maintaining](https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/documents/maintaining.md).

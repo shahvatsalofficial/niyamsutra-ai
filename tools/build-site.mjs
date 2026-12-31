@@ -13,6 +13,7 @@ import { grouped } from './skill-groups.mjs';
 import * as faq from './build-faq.mjs';
 import * as tokens from './site/tokens.mjs';
 import { describe } from './site/descriptions.mjs';
+import * as more from './site/extra.mjs';
 import { link as glossaryLinks, terms, GLOSSARY } from './check-docs.mjs';
 import { KEY } from './site/indexnow.mjs';
 import { decodePng, encodePng } from '../payload/scripts/png.mjs';
@@ -36,6 +37,11 @@ await import('./build-diagrams.mjs');
 // ---------------------------------------------------------------- FAQ copies, all from documents/faq.json
 const FAQ_CHAPTER = '15-troubleshooting-faq';
 for (const [file, text] of [[path.join(KIT, 'README.md'), faq.readme()], [path.join(MD, FAQ_CHAPTER + '.md'), faq.chapter()]]) wr(file, faq.setBlock(rd(file), text));
+
+// the benchmark numbers, from benchmarks/results.json
+const BENCH_CHAPTER = '18-benchmarks';
+const benchFile = path.join(MD, BENCH_CHAPTER + '.md');
+wr(benchFile, rd(benchFile).replace(more.BENCH, () => more.benchMarkdown()));
 
 // ---------------------------------------------------------------- generated chapters
 const cell = (s) => String(s).replace(/\|/g, '/').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -335,8 +341,8 @@ ${body}
 <footer><div class="wrap">
 ${brand(up)}
 <div class="cols">
-${col('Learn', [['All docs', HUB], ['Start here', 'niyamsutra/html/00-start-here.html'], ['Quick start', 'niyamsutra/html/02-quick-start.html'], ['Scenarios', 'niyamsutra/html/17-scenarios.html'], ['FAQ', 'niyamsutra/html/15-troubleshooting-faq.html']])}
-${col('Check', [['Real output', 'samples/index.html'], ['Test results', 'niyamsutra/html/14-testing-and-proof.html'], ['Limits', 'niyamsutra/html/16-limits-and-glossary.html'], ['Brand', 'brand/index.html'], ['llms.txt', 'llms.txt']])}
+${col('Learn', [['All docs', HUB], ['Start here', 'niyamsutra/html/00-start-here.html'], ['Quick start', 'niyamsutra/html/02-quick-start.html'], ['Scenarios', 'niyamsutra/html/17-scenarios.html'], ['Answers', 'answers.html'], ['FAQ', 'niyamsutra/html/15-troubleshooting-faq.html']])}
+${col('Check', [['Real output', 'samples/index.html'], ['Test results', 'niyamsutra/html/14-testing-and-proof.html'], ['Benchmark', 'niyamsutra/html/18-benchmarks.html'], ['Limits', 'niyamsutra/html/16-limits-and-glossary.html'], ['Brand', 'brand/index.html'], ['llms.txt', 'llms.txt']])}
 ${col('Project', [['GitHub', REPO], ['npm', 'https://www.npmjs.com/package/niyamsutra'], ['Releases', REPO + '/releases'], ["What's new", 'whats-new.html'], ['Contribute', 'contribute.html'], ['Report a problem', REPO + '/issues/new/choose']])}
 ${col('Legal', [['Licence', REPO + '/blob/main/LICENSE'], ['Disclaimer', REPO + '/blob/main/DISCLAIMER.md'], ['Privacy', 'privacy.html'], ['Security', 'security.html']])}
 </div>
@@ -348,6 +354,9 @@ ${SCRIPT}
 `);
   return url;
 }
+
+// a plain Markdown copy beside a page, for readers that prefer text
+const mdCopy = (rel, text) => wr(path.join(DOCS, rel), text.trim() + '\n');
 
 // ---------------------------------------------------------------- build
 await generateChapters();
@@ -385,7 +394,11 @@ chapters.sort((a, b) => order.indexOf(a.name.slice(0, 2)) - order.indexOf(b.name
 const urls = [];
 chapters.forEach((c, i) => {
   const isFaq = c.name === FAQ_CHAPTER;
-  const html = isFaq ? toHtml(faq.setBlock(c.md, '@@faq@@')).replace('<p>@@faq@@</p>', () => faq.page()) : toHtml(c.md);
+  const html = isFaq ? toHtml(faq.setBlock(c.md, '@@faq@@')).replace('<p>@@faq@@</p>', () => faq.page())
+    : c.name === BENCH_CHAPTER ? toHtml(c.md.replace(more.BENCH, '@@bench@@')).replace('<p>@@bench@@</p>', () => more.benchHtml())
+      : toHtml(c.md);
+  // the copy sits one folder deeper than its source
+  mdCopy(`niyamsutra/html/${c.name}.md`, c.md.replace(/\]\(\.\.\//g, '](../../'));
   const nav = GROUPS.map(([g, ids]) => `<p>${g}</p><ul>${chapters.filter((x) => ids.includes(x.name.slice(0, 2))).map((x) => `<li><a href="${x.name}.html"${x === c ? ' aria-current="page"' : ''}>${esc(x.title)}</a></li>`).join('')}</ul>`).join('');
   const prev = chapters[i - 1];
   const next = chapters[i + 1];
@@ -413,6 +426,9 @@ urls.push(page({
 <p class="cta"><a class="btn primary" href="sample-maturity-report.html">Sample maturity report</a><a class="btn" href="sample-gate-report.html">Sample gate report</a></p>
 ${samples.map((s) => `<details class="faq-item" id="${slug(s.file)}"><summary>${esc(s.title)} (exit ${s.exit})</summary>${codeBlock(esc(rd(DOCS, 'samples', s.file).replace(/&/g, '&amp;')))}</details>`).join('\n')}`,
 }));
+
+const samplesAbout = 'Real output of NiyamSutra AI commands on a demo project.';
+mdCopy('samples/index.md', `# Proof: real command output\n\n${samplesAbout}\n\n${samples.map((s) => `## ${s.title} (exit ${s.exit})\n\n\`\`\`text\n${rd(DOCS, 'samples', s.file).trimEnd()}\n\`\`\``).join('\n\n')}`);
 
 // shipped guides, with a phone layout added to the published copies; published pages are light by default
 const light = (html) => html.replace(/@media\s*\(prefers-color-scheme:\s*dark\)/g, '@media not all');
@@ -452,6 +468,7 @@ urls.push(...reports.map((r) => SITE + r.rel));
 const PROJECT = [['whats-new', "What's new", 'CHANGELOG.md'], ['contribute', 'Contribute', 'CONTRIBUTING.md'], ['security', 'Security reporting', 'SECURITY.md'], ['privacy', 'Privacy', 'PRIVACY.md']];
 for (const [name, title, source] of PROJECT) {
   const seen = {};
+  mdCopy(name + '.md', rd(KIT, source).replace(/\]\((?![a-z]+:|#)(?:\.\/)?([^)]*)\)/g, (_, h) => `](${REPO}/blob/main/${h})`));
   const html = toHtml(rd(KIT, source))
     // links written for the repository: chapters stay on the site, other files open on GitHub
     .replace(/href="(?![a-z]+:|#)([^"]*)"/g, (_, h) => `href="${/^documents\/niyamsutra\/.*\.md/.test(h) ? h.replace('documents/niyamsutra/', 'niyamsutra/html/').replace('.md', '.html') : `${REPO}/blob/main/${h.replace(/^\.\//, '')}`}"`)
@@ -551,9 +568,9 @@ ${figure('maturity', 'Maturity before and after install')}
 <section class="section">
 <h2 id="tools">Works with the tools you already use</h2>
 <ul class="chips">${TOOL_ORDER.map((t) => `<li>${esc(TOOL_CALLS[t].label)}</li>`).join('')}</ul>
-<p><a href="niyamsutra/html/11-ai-tools.html">See what each tool supports</a>, including which layouts are still experimental.</p>
+<p><a href="niyamsutra/html/11-ai-tools.html">See what each tool supports</a>, including which layouts are still experimental. Short <a href="answers.html">answers to common how-to questions</a> are on one page.</p>
 <h2 id="proof">Check it yourself</h2>
-<p>Read the <a href="samples/index.html">real command output</a>, the <a href="niyamsutra/html/14-testing-and-proof.html">test results</a>, the <a href="niyamsutra/html/06-architecture.html">architecture</a>, the <a href="guides/audit-report.html">AI-assisted review report</a> with what is still open, and the <a href="niyamsutra/html/16-limits-and-glossary.html">limits</a>.</p>
+<p>Read the <a href="samples/index.html">real command output</a>, the <a href="niyamsutra/html/14-testing-and-proof.html">test results</a>, the <a href="niyamsutra/html/18-benchmarks.html">benchmark with its misses</a>, the <a href="niyamsutra/html/06-architecture.html">architecture</a>, the <a href="guides/audit-report.html">AI-assisted review report</a> with what is still open, and the <a href="niyamsutra/html/16-limits-and-glossary.html">limits</a>.</p>
 </section>
 <section class="section split">
 <div><h2 id="faq">Questions</h2></div>
@@ -584,6 +601,17 @@ urls.push(page({
 <ul>${files.map((f) => `<li><a href="${f}" download>${f}</a></li>`).join('')}</ul>`,
 }));
 
+// answers: one section per question in documents/questions.json
+urls.push(page({
+  file: path.join(DOCS, 'answers.html'),
+  title: 'Answers: AI coding agent questions | NiyamSutra AI',
+  description: describe('answers'),
+  ld: { '@context': 'https://schema.org', '@graph': [...more.answersLd(), ...docLd(SITE + 'answers.html', 'Answers', describe('answers'))] },
+  body: `<article>${more.answersHtml(codeBlock)}</article>`,
+}));
+mdCopy('answers.md', more.answersMarkdown());
+mdCopy('brand/index.md', `# Brand\n\nThe logo and colours of NiyamSutra AI.\n\n${Object.entries(tokens.colors).map(([n, c]) => `- ${n}: ${c}`).join('\n')}`);
+
 // docs hub: every page, listed from what was built
 const list = (heading, items) => `<h2 id="${slug(heading)}">${heading}</h2>\n<ul>${items.map(([href, label, note]) => `<li><a href="${href}">${esc(label)}</a>: ${esc(note)}</li>`).join('')}</ul>`;
 const chapterItem = (c) => [`niyamsutra/html/${c.name}.html`, c.title, c.description];
@@ -594,14 +622,15 @@ urls.push(page({
   ld: { '@context': 'https://schema.org', '@graph': docLd(SITE + HUB, 'All docs', describe('docs')) },
   body: `<article><h1>All docs</h1><p class="lead">Every page on this website.</p>
 ${GROUPS.map(([g, ids]) => list(g, chapters.filter((c) => ids.includes(c.name.slice(0, 2))).map(chapterItem))).join('\n')}
-${list('Project', [['index.html', 'Home', 'What NiyamSutra AI is, in one page.'], ...PROJECT.map(([n, t]) => [`${n}.html`, t, describe(n, t)]), ['brand/index.html', 'Brand', 'Logo files and colours.']])}
+${list('Project', [['index.html', 'Home', 'What NiyamSutra AI is, in one page.'], ['answers.html', 'Answers', describe('answers')], ...PROJECT.map(([n, t]) => [`${n}.html`, t, describe(n, t)]), ['brand/index.html', 'Brand', 'Logo files and colours.']])}
 ${list('Guides and real output', [['samples/index.html', 'Proof', 'Real command output from a demo project.'], ...reports.map((r) => [r.rel, r.title, r.description])])}</article>`,
 }));
 
 // machine-readable index for search engines and language models
+const WHAT = `Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for ${TOOL_ORDER.length} tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan.`;
 const about = `# NiyamSutra AI
 
-> Open-source (Apache-2.0) agentic SDLC governance kit for AI coding agents: shared rules and skills for ${TOOL_ORDER.length} tools including Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI and Kiro; one quality gate for laptop and CI; named human approvals; evidence reports; maturity scan. Node.js 22+, git, zero npm dependencies, no telemetry. Version ${VERSION}. Created by Vatsal Shah.
+> ${WHAT} Node.js 22+, git, zero npm dependencies, no telemetry. Version ${VERSION}. Created by Vatsal Shah.
 
 Install: \`npx niyamsutra init\`. Scan without installing: \`npx niyamsutra scan\`. Source: ${REPO}
 It is not a certification, not a sandbox and not a third-party security audit.
@@ -619,10 +648,32 @@ ${PROJECT.map(([n, t]) => `- [${t}](${SITE}${n}.html): ${describe(n, t)}`).join(
 
 ## Optional
 
-- [Full text of all chapters](${SITE}llms-full.txt)
-- [Real command output](${SITE}samples/)
-- [Complete guide](${SITE}guides/complete-guide.html)
+- [Answers](${SITE}answers.html): ${describe('answers')}
+- [Facts](${SITE}facts.json): Name, version, tool count, install command and licence in one JSON file.
+- [Full text of all chapters](${SITE}llms-full.txt): Every chapter of the documentation in one text file.
+- [Real command output](${SITE}samples/): ${samplesAbout}
+- [Complete guide](${SITE}guides/complete-guide.html): ${describe('complete-guide.html')}
+
+Most pages have a Markdown copy at the same address ending in .md. The shipped guides and sample reports do not.
 `);
+wr(path.join(DOCS, 'facts.json'), JSON.stringify({
+  name: 'NiyamSutra AI',
+  whatItIs: WHAT,
+  whatItIsNot: ['not a certification', 'not a sandbox', 'not a third-party security audit'],
+  version: VERSION,
+  aiToolsBuiltIn: TOOL_ORDER.length,
+  skills: grouped().reduce((n, [, s]) => n + s.length, 0),
+  agentRoles: fs.readdirSync(path.join(KIT, 'payload/src/agents')).length,
+  npmDependencies: Object.keys(JSON.parse(rd(KIT, 'package.json')).dependencies || {}).length,
+  requires: 'Node.js 22 or newer and git',
+  installCommand: 'npx niyamsutra init',
+  scanCommand: 'npx niyamsutra scan',
+  licence: 'Apache-2.0',
+  website: SITE,
+  repository: REPO,
+}, null, 2) + '\n');
+mdCopy('index.md', `# NiyamSutra AI\n\n${WHAT}\n\nInstall: \`npx niyamsutra init\`. Scan without installing: \`npx niyamsutra scan\`.\n\n- [All docs](docs.md)\n- [Answers](answers.md)\n- [Quick start](niyamsutra/html/02-quick-start.md)`);
+mdCopy('docs.md', `# All docs\n\n${chapters.map((c) => `- [${c.title}](niyamsutra/html/${c.name}.md): ${c.description}`).join('\n')}\n${PROJECT.map(([n, t]) => `- [${t}](${n}.md): ${describe(n, t)}`).join('\n')}\n- [Answers](answers.md): ${describe('answers')}\n- [Proof](samples/index.md): ${samplesAbout}\n- [Brand](brand/index.md): Logo files and colours.`);
 wr(path.join(DOCS, 'llms-full.txt'), about + '\n' + chapters.map((c) => c.md.trim()).join('\n\n---\n\n') + '\n');
 wr(path.join(KIT, 'llms.txt'), rd(DOCS, 'llms.txt'));
 // lastmod: a page keeps its date until its HTML changes, so a rebuild in CI (shallow clone, any day) writes the same file.
@@ -634,6 +685,7 @@ function sourceOf(rel) {
   const chapter = /^niyamsutra\/html\/(.*)\.html$/.exec(rel), project = PROJECT.find(([n]) => rel === n + '.html');
   if (chapter) return `documents/niyamsutra/${chapter[1]}.md`;
   if (project) return project[2];
+  if (rel === 'answers.html') return 'documents/questions.json';
   return rel.startsWith('guides/') ? 'payload/docs/' + path.basename(rel) : 'tools/build-site.mjs';
 }
 const committed = (rel) => spawnSync('git', ['log', '-1', '--format=%cs', '--', sourceOf(rel)], { cwd: KIT, encoding: 'utf8' }).stdout?.trim();

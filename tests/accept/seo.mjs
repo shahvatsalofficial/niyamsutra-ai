@@ -46,6 +46,8 @@ ok(read(`${KEY}.txt`).trim() === KEY, 'the IndexNow key file is published');
 const ping = spawnSync(process.execPath, [path.join(root, 'tools/site/indexnow.mjs'), '--dry-run'], { encoding: 'utf8' });
 ok(ping.status === 0 && ping.stdout.includes(`${entries.length} URLs`), 'the IndexNow dry run lists every page');
 
+const flow = fs.readFileSync(path.join(root, '.github/workflows/pages.yml'), 'utf8').replace(/\r\n/g, '\n');
+ok(flow.indexOf('tools/site/indexnow.mjs', flow.indexOf('actions/deploy-pages')) > 0 && /continue-on-error: true\n\s+run: node tools\/site\/indexnow\.mjs/.test(flow), 'pages.yml pings IndexNow after the deploy, report only');
 const cut = describe('unknown', 'T', 'A first sentence that is long enough to stand. ' + 'word '.repeat(60));
 ok(cut === 'A first sentence that is long enough to stand.', 'a new chapter keeps whole sentences only');
 done('seo');

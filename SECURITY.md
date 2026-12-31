@@ -19,5 +19,9 @@ You will get an answer as soon as a maintainer can read it. This is a small proj
 - The egress log shows what the kit sent, it does not stop a person with write access.
 - The kit has not been run against a live GitHub Enterprise or GitLab instance; see the review report for the full list.
 
+## How the repository is checked
+
+Every pull request scans the git history for keys. Binary files are not scanned. Maintainer steps: [maintaining](documents/maintaining.md).
+
 ## Supported versions
 The newest minor version receives fixes. The kit has had AI-assisted review rounds (not a third-party audit); they are listed in the audit report.

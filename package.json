@@ -83,7 +83,17 @@
     "accept:seo": "node tests/accept/seo.mjs",
     "accept:architecture-page": "node tests/accept/architecture-page.mjs",
     "module-map": "node tools/build-module-map.mjs",
-    "indexnow": "node tools/site/indexnow.mjs"
+    "indexnow": "node tools/site/indexnow.mjs",
+    "accept:readme-redesign": "node tests/accept/readme-redesign.mjs",
+    "accept:benchmark-page": "node tests/accept/benchmark-page.mjs",
+    "accept:answers": "node tests/accept/answers.mjs",
+    "accept:ai-facts": "node tests/accept/ai-facts.mjs",
+    "accept:secret-scan": "node tests/accept/secret-scan.mjs",
+    "accept:repo-settings": "node tests/accept/repo-settings.mjs",
+    "accept:workflow-limits": "node tests/accept/workflow-limits.mjs",
+    "accept:manual-path": "node tests/accept/manual-path.mjs",
+    "check:secrets": "node tools/secret-scan.mjs",
+    "check:repo-settings": "node tools/check-repo-settings.mjs"
   },
   "keywords": [
     "agentic-sdlc",

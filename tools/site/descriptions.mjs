@@ -20,6 +20,8 @@ export const DESCRIPTIONS = {
   '15-troubleshooting-faq': 'Fixes for common problems and plain answers to common questions about NiyamSutra AI.',
   '16-limits-and-glossary': 'Known limits, ideas for later and the meaning of the words used in these pages.',
   '17-scenarios': 'Eight everyday moments with AI coding agents and what the kit does in each one.',
+  '18-benchmarks': 'What NiyamSutra AI caught, missed and wrongly blocked on its own set of test cases.',
+  answers: 'Short answers on AI coding agents: secrets, quality gates, human approval and CI, with steps.',
   '18-error-help': 'Look up a block or gate failure by its id and see how to fix it.',
   '20-remove-it': 'Remove NiyamSutra AI from a project: the commands to run and the files to check by hand.',
   'whats-new': 'What changed in each release of NiyamSutra AI, newest first.',

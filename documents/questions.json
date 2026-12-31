@@ -1,0 +1,71 @@
+[
+  {
+    "id": "stop-an-agent-committing-secrets",
+    "question": "How do I stop an AI agent from committing secrets?",
+    "answer": "NiyamSutra AI scans each change for secrets in its gate, on your machine and in CI. It looks for known patterns, so it can miss some, and the benchmark lists the misses. Require the CI job in your branch rules, because local hooks can be skipped.",
+    "steps": [
+      { "text": "Install the kit in your project.", "command": "npx niyamsutra init --tools=claude", "exit": 0 },
+      { "text": "Point git at the hooks of the kit.", "command": "git config core.hooksPath .githooks", "exit": 0 },
+      { "text": "Run the gate on your branch before you push.", "command": "npx niyamsutra gate" },
+      { "text": "Make the CI gate job a required check on your main branch." }
+    ],
+    "proof": [
+      { "label": "what the benchmark caught and missed", "href": "niyamsutra/html/18-benchmarks.html" },
+      { "label": "real output of a blocked secret", "href": "samples/index.html" }
+    ]
+  },
+  {
+    "id": "quality-gate-for-claude-code",
+    "question": "How do I add a quality gate to Claude Code?",
+    "answer": "Run the installer with the Claude Code option. It writes rules, skills and hooks for Claude Code, and the gate checks your branch. Hooks are not a sandbox, so run the gate in CI as well.",
+    "steps": [
+      { "text": "Install the kit for Claude Code.", "command": "npx niyamsutra init --tools=claude", "exit": 0 },
+      { "text": "Add your build, test and lint commands to the configuration file of the kit." },
+      { "text": "Run the gate on your branch.", "command": "npx niyamsutra gate" }
+    ],
+    "proof": [
+      { "label": "what each tool supports", "href": "niyamsutra/html/11-ai-tools.html" },
+      { "label": "what the gate checks", "href": "niyamsutra/html/09-quality-gate-and-approvals.html" }
+    ]
+  },
+  {
+    "id": "require-a-person-to-approve",
+    "question": "How do I make a person approve code an AI agent wrote?",
+    "answer": "A person runs the approve command in their own terminal. The approval is tied to the exact content and goes stale when the code changes. A typed name is a record, not a signature, so also require reviews on your code host.",
+    "steps": [
+      { "text": "Commit the change on a branch and run the gate." },
+      { "text": "Read the change, then approve it yourself, with your own name.", "command": "npx niyamsutra approve code --reviewer \"Your Name\"" },
+      { "text": "Turn on required reviews on your code host." }
+    ],
+    "proof": [
+      { "label": "how approval works", "href": "niyamsutra/html/09-quality-gate-and-approvals.html#human-approval" },
+      { "label": "real output of a refused AI approval", "href": "samples/index.html" }
+    ]
+  },
+  {
+    "id": "run-the-gate-in-ci",
+    "question": "How do I run the same checks for AI-written code in CI?",
+    "answer": "The installer writes GitHub Actions workflows that run the same gate. For GitLab CI and Azure Pipelines you add the template yourself. A failed job blocks a merge only when your branch rules require it.",
+    "steps": [
+      { "text": "Install the kit and commit the files it adds.", "command": "npx niyamsutra init --tools=claude", "exit": 0 },
+      { "text": "Push a branch and open a pull request, so the workflows run." },
+      { "text": "Print the GitHub command that protects your main branch, then read it before you run it.", "command": "npx niyamsutra protect" }
+    ],
+    "proof": [
+      { "label": "CI and releases", "href": "niyamsutra/html/13-ci-cd-and-releases.html" }
+    ]
+  },
+  {
+    "id": "check-a-repository-before-installing",
+    "question": "How do I check how ready my repository is for AI coding agents?",
+    "answer": "Run the scan in your project folder. It reads the project without installing the kit, writes only its own report and lists the next steps.",
+    "steps": [
+      { "text": "Run the scan in your project folder.", "command": "npx niyamsutra scan", "exit": 0 },
+      { "text": "Open the report it names and start with the first next step." }
+    ],
+    "proof": [
+      { "label": "a sample report", "href": "samples/sample-maturity-report.html" },
+      { "label": "quick start", "href": "niyamsutra/html/02-quick-start.html" }
+    ]
+  }
+]
