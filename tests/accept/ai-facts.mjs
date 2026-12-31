@@ -23,7 +23,7 @@ ok(llms.includes(`for ${facts.aiToolsBuiltIn} tools`) && llms.includes(`Version 
 ok(readme.includes(`Version ${version}`) && readme.includes(`${facts.aiToolsBuiltIn} built in`) && readme.includes(facts.installCommand), 'README.md has the same version, tool count and install command');
 ok(home.includes(`<strong>${facts.aiToolsBuiltIn}</strong><span>AI tools built in`) && home.includes(`<strong>${facts.skills}</strong><span>skills`), 'the home page has the same counts');
 
-const links = [...llms.matchAll(new RegExp(SITE.replace(/[.]/g, '\\.') + '[^\\s)]*', 'g'))].map((m) => m[0]);
+const links = [...llms.matchAll(new RegExp(SITE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '[^\\s)]*', 'g'))].map((m) => m[0]);
 ok(links.length > 20, 'llms.txt has links');
 for (const url of links) {
   const [rel, hash] = url.slice(SITE.length).split('#');

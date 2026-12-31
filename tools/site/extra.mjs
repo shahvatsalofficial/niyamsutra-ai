@@ -54,7 +54,7 @@ export function benchHtml(r = RESULTS()) {
 <ul class="b-chart">
 ${bars}
 </ul>
-<div class="table b-table"><table><thead><tr><th scope="col">Category</th>${COLS.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${Object.entries(r.categories).map(([name, c]) => `<tr><th scope="row">${esc(name)}</th>${COLS.map(([k, l]) => `<td data-label="${l}">${c[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<div class="table b-table" tabindex="0"><table><thead><tr><th scope="col">Category</th>${COLS.map(([, l]) => `<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${Object.entries(r.categories).map(([name, c]) => `<tr><th scope="row">${esc(name)}</th>${COLS.map(([k, l]) => `<td data-label="${l}">${c[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 <h2 id="what-we-missed">What we missed</h2>
 <ul>${missed(r).map((c) => `<li>${esc(c.id)}, ${esc(c.category)}: ${esc(c.name)}</li>`).join('')}</ul>`;
 }

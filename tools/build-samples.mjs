@@ -17,7 +17,7 @@ const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'niyam
 const demo = path.join(base, 'demo-shop');
 
 const env = { ...process.env };
-for (const k of Object.keys(env)) if (/^(CLAUDE|CURSOR|GROK|AI_AGENT|AGENT|CODEX|GEMINI|NIYAMSUTRA)/i.test(k)) delete env[k];
+for (const k of Object.keys(env)) if (/^(CLAUDE|CURSOR|GROK|AI_AGENT|AGENT|CODEX|GEMINI|NIYAMSUTRA|CI$|GITHUB_|GITLAB_|RUNNER_)/i.test(k)) delete env[k];
 Object.assign(env, { GIT_AUTHOR_NAME: 'Demo Developer', GIT_AUTHOR_EMAIL: 'dev@example.com', GIT_COMMITTER_NAME: 'Demo Developer', GIT_COMMITTER_EMAIL: 'dev@example.com', GIT_CONFIG_GLOBAL: path.join(base, 'gitconfig'), GIT_CONFIG_NOSYSTEM: '1' });
 
 const clean = (s) => {

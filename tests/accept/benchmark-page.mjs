@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ok, done, planted, root } from './_lib.mjs';
-import { DOCS, SITE, serve, browser } from './_site.mjs';
+import { SITE, serve, browser } from './_site.mjs';
 import { RESULTS, BENCH, benchMarkdown, benchHtml, missed } from '../../tools/site/extra.mjs';
 import { summarise } from '../../benchmarks/report.mjs';
 
