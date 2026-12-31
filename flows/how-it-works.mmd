@@ -1,0 +1,8 @@
+%% title: How one change moves through NiyamSutra
+%% desc: The agent writes, the gate checks, a person approves, you merge.
+flowchart TD
+A[Your AI tool reads the shared rules and writes a change] --> B[Run: npx niyamsutra gate]
+B -->|exit 1, a check failed| C[Fix what the report names]
+C --> B
+B -->|exit 0, checks passed| D[A person reads the change and runs: npx niyamsutra approve code]
+D --> E[Merge, keeping the report and the approval]

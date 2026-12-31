@@ -6,6 +6,7 @@
 // Run: node tests/selftest18.mjs   (also run at the end of tests/selftest.mjs)
 import fs from 'node:fs';
 import os from 'node:os';
+import { part, seeded } from './selftest-lib.mjs';
 import path from 'node:path';
 import http from 'node:http';
 import zlib from 'node:zlib';
@@ -35,11 +36,13 @@ const browseMod = await import(pathToFileURL(path.join(KIT, 'payload/scripts/bro
 function proj() {
   const d = tmp('niyamsutra18-');
   const g = (...x) => run('git', x, d);
-  g('init', '-q', '-b', 'main'); g('config', 'user.email', 'dev@example.com'); g('config', 'user.name', 'Dev One');
-  fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3' }, null, 2) + '\n'); fs.writeFileSync(path.join(d, 'README.md'), '# demo\n');
-  g('add', '-A'); g('commit', '-qm', 'chore: init', '--no-verify');
-  run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--tools=claude', '--no-git-config', '--quiet'], d);
-  g('add', '-A'); g('commit', '-qm', 'chore: install kit', '--no-verify');
+  seeded('proj-claude', d, () => {
+    g('init', '-q', '-b', 'main'); g('config', 'user.email', 'dev@example.com'); g('config', 'user.name', 'Dev One');
+    fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3' }, null, 2) + '\n'); fs.writeFileSync(path.join(d, 'README.md'), '# demo\n');
+    g('add', '-A'); g('commit', '-qm', 'chore: init', '--no-verify');
+    run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--tools=claude', '--no-git-config', '--quiet'], d);
+    g('add', '-A'); g('commit', '-qm', 'chore: install kit', '--no-verify');
+  });
   const A = (...x) => run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], d);
   const AE = (e, ...x) => run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], d, e);
   return { d, g, A, AE, has: (p) => fs.existsSync(path.join(d, p)), rd: (p) => fs.readFileSync(path.join(d, p), 'utf8'), wr: (p, t) => { fs.mkdirSync(path.dirname(path.join(d, p)), { recursive: true }); fs.writeFileSync(path.join(d, p), t); } };
@@ -57,7 +60,7 @@ function unzip(buf) {
 }
 
 // ---- skills and docs ----
-{
+if (part()) {
   const gx = groups.ungrouped();
   ok(gx.missing.length === 0 && gx.unknown.length === 0 && gx.duplicate.length === 0, 'every skill is in the catalog exactly once', JSON.stringify(gx));
   const sk = fs.readdirSync(path.join(KIT, 'payload/src/skills'));
@@ -65,7 +68,7 @@ function unzip(buf) {
 }
 
 // ---- Word export ----
-{
+if (part()) {
   const md = '---\ntype: spec\ntitle: Demo\n---\n# Title here\n\nA **bold** and *italic* and `code` with <angle> & ampersand, [link](https://example.com).\n\n## List\n\n- one\n- two\n1. first\n2. second\n\n| A | B |\n|---|---|\n| 1 | 2 |\n| x | y |\n\n```\nconst a = 1;\n```\n\n> quoted\n';
   const z = unzip(docx.mdToDocx(md, 'Demo title'));
   const names = z.map((x) => x.name);
@@ -85,7 +88,7 @@ function unzip(buf) {
 }
 
 // ---- security report 2 ----
-{
+if (part()) {
   const p = proj();
   p.wr('.github/workflows/ci.yml', 'name: ci\non:\n  pull_request_target:\njobs:\n  b:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n      - run: echo "${{ github.event.pull_request.title }}"\n');
   p.wr('Dockerfile', 'FROM node:latest\nENV API_TOKEN=abcd1234efgh\nADD https://example.com/x.tgz /x\nCMD ["node","a.js"]\n');
@@ -118,7 +121,7 @@ function unzip(buf) {
 }
 
 // ---- eval runner ----
-{
+if (part()) {
   const p = proj();
   ok(p.A('eval', 'new', 'demo').code === 0 && p.has('.niyamsutra/evals/demo.json'), 'eval new writes a template');
   const j = JSON.parse(p.rd('.niyamsutra/evals/demo.json')); j.cases = [{ id: 'ok', command: 'node -e "console.log(42)"', expect: { exit: 0, contains: ['42'] } }, { id: 'bad', command: 'node -e "process.exit(3)"', expect: { exit: 0 } }]; j.threshold = 0.5;
@@ -141,7 +144,7 @@ function unzip(buf) {
 }
 
 // ---- tune ----
-{
+if (part()) {
   const p = proj();
   ok(p.A('tune', 'get', 'test-style').code === 1, 'nothing remembered: get exits 1');
   ok(p.A('tune', 'set', 'test-style', 'node:test, no mocks', '--why', 'team habit').code === 0 && /node:test, no mocks/.test(p.A('tune', 'get', 'test-style').out), 'set then get');
@@ -152,7 +155,7 @@ function unzip(buf) {
 }
 
 // ---- trace ----
-{
+if (part()) {
   const p = proj();
   p.wr('docs/spec-14.md', '---\ntype: spec\nid: SPEC-14\n---\n# Cart\n\n## Acceptance criteria\n\n1. AC-1: an empty cart cannot be paid\n2. AC-2: the total includes tax\n3. A discount code applies once\n\n## Other\n\n- not a criterion\n');
   p.wr('tests/cart.test.js', "it('AC-1 rejects an empty cart', () => {}); // SPEC-14\n");
@@ -167,7 +170,7 @@ function unzip(buf) {
 }
 
 // ---- brain related ----
-{
+if (part()) {
   const p = proj();
   p.wr('src/retry.js', 'export function retry(fn) { return fn(); }\n'); p.g('add', '-A'); p.g('commit', '-qm', 'retry', '--no-verify');
   const d = p.A('decision', 'add', '--title', 'Keep retry simple', '--why', 'src/retry.js stays a one-liner on purpose', '--files', 'src/retry.js');
@@ -177,7 +180,7 @@ function unzip(buf) {
 }
 
 // ---- png, motion generator, brain digest ----
-{
+if (part()) {
   const w = 5, h = 4, px = Buffer.alloc(w * h * 4); for (let i = 0; i < w * h; i++) { px[i * 4] = i * 9; px[i * 4 + 1] = 255 - i * 7; px[i * 4 + 2] = i; px[i * 4 + 3] = 255; }
   const back = png.decodePng(png.encodePng(w, h, px));
   ok(back.w === w && back.h === h && back.data.equals(px), 'PNG writer and reader round-trip exactly');
@@ -203,7 +206,7 @@ function unzip(buf) {
 }
 
 // ---- deslop, test-audit, skill lint, diagram check ----
-{
+if (part()) {
   const p = proj();
   const blk = () => Array.from({ length: 10 }, (_, i) => '  const value' + i + ' = computeSomethingExpensive(input, ' + i + ", 'shared-constant');").join('\n');
   p.wr('src/a.js', 'export function alpha(input) {\n' + blk() + '\n  return value0;\n}\nexport function unusedThing() { return 1; }\n// const old = 1;\n// const older = 2;\n// const oldest = 3;\n');
@@ -230,7 +233,7 @@ function unzip(buf) {
 }
 
 // ---- design check, devex run, modernize, learn stale, benchmark budget ----
-{
+if (part()) {
   const p = proj();
   ok(p.A('design', 'check').code === 1, 'design check without DESIGN.md says what to do');
   p.wr('DESIGN.md', '# Design\n\n- primary #1a56db\n- surface #f9fafb\n- text #111827\n');
@@ -268,7 +271,7 @@ function unzip(buf) {
 }
 
 // ---- cleanroom ----
-{
+if (part()) {
   const p = proj();
   const none = p.A('cleanroom');
   ok(none.code === 1 && /Nothing was run/.test(none.out), 'cleanroom with no commands runs nothing and says so', none.out);
@@ -286,7 +289,7 @@ function unzip(buf) {
 
 // ---- motion and vitals in a real browser ----
 const exe = browseMod.findBrowser();
-if (!exe) ok(true, 'SKIPPED browser tests: no Chrome / Edge / Brave / Chromium found (set NIYAMSUTRA_BROWSER)');
+if (!part()) { /* another part runs the browser block */ } else if (!exe) ok(true, 'SKIPPED browser tests: no Chrome / Edge / Brave / Chromium found (set NIYAMSUTRA_BROWSER)');
 else {
   const bad = '<!doctype html><title>Moving</title><style>@keyframes slide{from{left:0}to{left:50px}} .m{position:relative;animation:slide 1s infinite alternate}</style><h1>Hello</h1><div class="m">spin</div><p>text</p>';
   const good = '<!doctype html><title>Calm</title><style>@keyframes fade{from{opacity:0}to{opacity:1}} .m{animation:fade 1s infinite alternate} @media (prefers-reduced-motion: reduce){.m{animation:none}}</style><h1>Hello</h1><div class="m">calm</div>';
@@ -327,7 +330,7 @@ else {
 }
 
 // ---- documentation and version ----
-{
+if (part()) {
   const g = fs.readFileSync(path.join(KIT, 'payload/docs/complete-guide.md'), 'utf8');
   const cmds = ['design check', 'devex run', 'modernize', 'learn stale', 'deslop', 'test-audit', 'skill lint', 'diagram check', 'motion new', 'browse compare', 'brain digest', 'cleanroom', 'browse a11y', 'doc docx', 'security --history', 'browse motion', 'browse vitals', 'eval lock', 'tune set', 'trace', 'brain related'];
   const mc = cmds.filter((c) => !g.includes(c)); ok(mc.length === 0, 'new commands are documented', mc.join(', '));

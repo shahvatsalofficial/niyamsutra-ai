@@ -85,6 +85,7 @@ It is not a certification, not a sandbox and not a third-party security audit.
 ## Optional
 
 - [Answers](https://shahvatsalofficial.github.io/niyamsutra-ai/answers.html): Short answers on AI coding agents: secrets, quality gates, human approval and CI, with steps.
+- [Known gaps and flows](https://shahvatsalofficial.github.io/niyamsutra-ai/gaps.html): What NiyamSutra AI does not do yet, with a workaround for each gap, and five flow diagrams.
 - [Facts](https://shahvatsalofficial.github.io/niyamsutra-ai/facts.json): Name, version, tool count, install command and licence in one JSON file.
 - [Full text of all chapters](https://shahvatsalofficial.github.io/niyamsutra-ai/llms-full.txt): Every chapter of the documentation in one text file.
 - [Real command output](https://shahvatsalofficial.github.io/niyamsutra-ai/samples/): Real output of NiyamSutra AI commands on a demo project.

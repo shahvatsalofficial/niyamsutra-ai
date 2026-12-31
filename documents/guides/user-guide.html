@@ -25,13 +25,13 @@ details{background:var(--card);border:1px solid var(--line);border-radius:8px;pa
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <meta name="theme-color" content="#FFFFFF">
-<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/cards/guides-user-guide.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<meta property="og:image:alt" content="NiyamSutra AI: NiyamSutra Developer Guide">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
-<meta name="twitter:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<meta name="twitter:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/cards/guides-user-guide.png">
+<meta name="twitter:image:alt" content="NiyamSutra AI: NiyamSutra Developer Guide">
 <meta name="description" content="Developer guide to daily work with NiyamSutra AI: skills, commands, gate and approvals.">
 <link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/guides/user-guide.html">
 <meta property="og:type" content="article">
@@ -466,5 +466,5 @@ node .niyamsutra/scripts/niyamsutra.mjs maturity unmark 2B.protection</code></pr
 <h2 id="uninstall">21. Upgrade and uninstall</h2>
 <p><b>Upgrade:</b> get the new kit, read its <code>CHANGELOG.md</code>, run its installer on the project again. The installer keeps a manifest of what it wrote: kit-owned files (scripts, docs, CI templates, hooks, version, changelog) are refreshed; files you never edited under <code>.niyamsutra/src</code> are upgraded; files you edited are kept and the new default is written next to them as <code>*.kit-new</code> (only when the kit actually changed that file); new config keys are added with defaults, your values are never touched. It prints "upgraded from X". Then run <code>gen</code>, <code>doctor</code>, the gate, and commit.</p>
 <p><b>Uninstall</b> (no command yet): delete <code>.niyamsutra/</code>, <code>.githooks/</code>, <code>.github/workflows/niyamsutra.yml</code>, <code>niyamsutra-main-watch.yml</code>, <code>.github/dependabot.yml</code> and <code>pull_request_template.md</code> (if untouched), generated <code>niyamsutra-*</code> files and folders under <code>.claude .cursor .kiro .agents .windsurf .clinerules .roo .continue .amazonq .augment .trae .junie .github/prompts</code>, the NiyamSutra marker block in <code>CLAUDE.md AGENTS.md GEMINI.md CONVENTIONS.md .rules .junie/guidelines.md .github/copilot-instructions.md</code>, the NiyamSutra hook in <code>.claude/settings.json</code>, the NiyamSutra block in <code>.gitattributes</code> / <code>.gitignore</code>; then <code>git config --unset core.hooksPath</code>. Remove the required checks from branch protection first or merges will hang.</p>
-</main></div><!--ns--><footer class="ns-bar"><a class="brand ns-brand" href="../index.html"><img src="../favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a></footer><script>(()=>{const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'#0D1321':'#FFFFFF';try{localStorage.theme=n}catch{}};document.querySelector('.ns-theme')?.addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));document.querySelector('#theme')?.addEventListener('click',()=>set(d.theme))})()</script><!--/ns-->
+</main></div><!--ns--><div class="ns-bar"><p class="share">Share this page: <a href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fshahvatsalofficial.github.io%2Fniyamsutra-ai%2Fguides%2Fuser-guide.html&amp;t=NiyamSutra%20Developer%20Guide">Hacker News</a> <a href="https://www.reddit.com/submit?url=https%3A%2F%2Fshahvatsalofficial.github.io%2Fniyamsutra-ai%2Fguides%2Fuser-guide.html&amp;title=NiyamSutra%20Developer%20Guide">Reddit</a> <a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fshahvatsalofficial.github.io%2Fniyamsutra-ai%2Fguides%2Fuser-guide.html">LinkedIn</a></p></div><footer class="ns-bar"><a class="brand ns-brand" href="../index.html"><img src="../favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a></footer><script>(()=>{const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'#0D1321':'#FFFFFF';try{localStorage.theme=n}catch{}};document.querySelector('.ns-theme')?.addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));document.querySelector('#theme')?.addEventListener('click',()=>set(d.theme))})()</script><!--/ns-->
 </body></html>

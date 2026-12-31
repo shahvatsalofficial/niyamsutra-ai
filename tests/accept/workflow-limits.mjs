@@ -4,6 +4,8 @@ import path from 'node:path';
 import { ok, done, planted, root } from './_lib.mjs';
 
 const WRITE = {
+  'automerge.yml automerge': ['contents', 'pull-requests'],
+  'ruleset.yml verify': ['issues'],
   'codeql.yml analyze': ['security-events'],
   'pages.yml deploy': ['pages', 'id-token'],
   'release.yml release': ['contents', 'id-token'],

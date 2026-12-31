@@ -1,0 +1,10 @@
+[
+  { "id": "what-is", "question": "What is NiyamSutra AI?", "expect": ["governance", "AI coding"] },
+  { "id": "install", "question": "How do I install NiyamSutra AI?", "expect": ["npx niyamsutra init"] },
+  { "id": "try-without-install", "question": "Can I try NiyamSutra AI without installing it?", "expect": ["npx niyamsutra scan"] },
+  { "id": "licence", "question": "What licence does NiyamSutra AI use?", "expect": ["Apache"] },
+  { "id": "sandbox", "question": "Is NiyamSutra AI a sandbox for AI agents?", "expect": ["not a sandbox"] },
+  { "id": "certification", "question": "Does using NiyamSutra AI certify my project?", "expect": ["not a certification"] },
+  { "id": "approval", "question": "Who approves code in NiyamSutra AI?", "expect": ["person"] },
+  { "id": "secrets", "question": "How do I stop an AI agent from committing secrets?", "expect": ["gate"] }
+]

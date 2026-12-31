@@ -5,6 +5,7 @@
 // Run: node tests/selftest15.mjs   (also run at the end of tests/selftest.mjs)
 import fs from 'node:fs';
 import os from 'node:os';
+import { part, seeded } from './selftest-lib.mjs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';
@@ -29,9 +30,9 @@ const tc = await import(pathToFileURL(path.join(KIT, 'payload/scripts/toolcalls.
 const exp = await import(pathToFileURL(path.join(KIT, 'payload/scripts/export.mjs')).href);
 
 // ---- the six new tools ----
-ok(NEW.every((t) => gen.ALL.includes(t) && tc.TOOL_CALLS[t]) && tc.TOOL_ORDER.length === gen.ALL.length + 0 && gen.ALL.every((t) => tc.TOOL_ORDER.includes(t)), 'every tool has a call description (22 built in)');
+if (part()) ok(NEW.every((t) => gen.ALL.includes(t) && tc.TOOL_CALLS[t]) && tc.TOOL_ORDER.length === gen.ALL.length + 0 && gen.ALL.every((t) => tc.TOOL_ORDER.includes(t)), 'every tool has a call description (22 built in)');
 const proj = (tools) => { const d = tmp('niyamsutra15-'); run('git', ['init', '-q', '-b', 'main'], d); fs.writeFileSync(path.join(d, 'package.json'), '{}'); const r = run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--tools=' + tools, '--no-git-config', '--quiet'], d); return { d, r, A: (...x) => run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], d), has: (p) => fs.existsSync(path.join(d, p)), rd: (p) => fs.readFileSync(path.join(d, p), 'utf8') }; };
-{
+if (part()) {
   const p = proj(NEW.join(','));
   const want = ['.grok/skills/niyamsutra-codegen/SKILL.md', '.grok/skills/niyamsutra-qa/SKILL.md', '.opencode/agents/niyamsutra-qa.md', '.opencode/commands/niyamsutra-codegen.md', '.gemini/commands/niyamsutra-codegen.toml', '.gemini/commands/niyamsutra-qa.toml', '.goosehints', '.goose/recipes/niyamsutra-codegen.yaml', '.kiro/skills/niyamsutra-codegen/SKILL.md', '.kiro/agents/niyamsutra-qa.md', '.kiro/steering/niyamsutra-core.md', 'niyamsutra-crew/config/agents.yaml', 'niyamsutra-crew/config/tasks.yaml', 'niyamsutra-crew/README.md', 'AGENTS.md', 'GEMINI.md'];
   ok(p.r.code === 0 && want.every(p.has), 'the six new tools get their native skills / agents / commands / recipes / YAML', want.filter((x) => !p.has(x)).join(', ') + p.r.out);
@@ -61,7 +62,7 @@ const proj = (tools) => { const d = tmp('niyamsutra15-'); run('git', ['init', '-
 }
 
 // ---- custom tools: ANY agentic tool from config ----
-{
+if (part()) {
   const v = gen.validateCustom;
   ok(v(undefined).length === 0 && v([]).length === 0, 'no customTools = no problem');
   ok(v([{ id: 'mybot', rules: { path: '.mybot/rules.md' }, skills: { path: '.mybot/skills/{name}/SKILL.md' }, commands: { path: '.mybot/cmd/{name}.toml', format: 'toml' } }]).length === 0, 'a valid custom tool passes');
@@ -103,7 +104,7 @@ const unzip = (buf) => { // reads the central directory; verifies CRC of every e
   }
   return out;
 };
-{
+if (part()) {
   const p = proj('claude,kirocrew');
   const r = p.A('export');
   ok(r.code === 0 && ['cowork', 'kirocrew', 'crewai', 'goose', 'prompts'].every((t) => new RegExp('^  ' + t + ':', 'm').test(r.out)), 'export makes every target', r.out);
@@ -134,7 +135,7 @@ const unzip = (buf) => { // reads the central directory; verifies CRC of every e
 }
 
 // ---- one-click setup ----
-{
+if (part()) {
   const root = tmp('niyamsutra15c-');
   for (const [d, f] of [['shop', 'package.json'], ['api', 'requirements.txt'], ['notes', 'a.txt']]) { fs.mkdirSync(path.join(root, d), { recursive: true }); fs.writeFileSync(path.join(root, d, f), '{}'); }
   fs.mkdirSync(path.join(root, 'shop/.cursor'));
@@ -160,7 +161,7 @@ const unzip = (buf) => { // reads the central directory; verifies CRC of every e
 }
 
 // ---- regressions from the independent review of 1.5.0 (R5-nnn) ----
-{
+if (part()) {
   const v = gen.validateCustom;
   const rej = ['./.git/hooks/pre-commit', './.github/workflows/a.yml', '.niyamsutra/./scripts/x.mjs', '.git./hooks/x', '.git /hooks/x', '.niyamsutra/src/skills/{name}/SKILL.md', '.claude/settings.json', '.claude\\settings.local.json', 'a//b/{name}.md', 'package.json', '.gitignore', 'x/CODEOWNERS', 'a/b~1/{name}.md', 'a:b/{name}.md'];
   for (const x of rej) ok(v([{ id: 'mybot', skills: { path: x.includes('{name}') ? x : x + '/{name}' } }]).length > 0 || v([{ id: 'mybot', rules: { path: x } }]).length > 0, 'R5-001 custom path rejected: ' + x);
@@ -191,7 +192,7 @@ const unzip = (buf) => { // reads the central directory; verifies CRC of every e
   // R5-010
   ok(/task key: niyamsutra_work_artifact/.test(tc.callFor('crewai', 'niyamsutra-work-artifact')), 'R5-010 CrewAI call text uses the underscore key');
 }
-{
+if (part()) {
   // R5-004 / R5-003 / R5-005 / R5-006 one-click and install guards
   const OC = (...x) => run(process.execPath, [path.join(KIT, 'one-click.mjs'), ...x], KIT);
   const root = tmp('niyamsutra15g-'); fs.mkdirSync(path.join(root, 'app')); fs.writeFileSync(path.join(root, 'app/package.json'), '{}');
@@ -214,7 +215,7 @@ const unzip = (buf) => { // reads the central directory; verifies CRC of every e
   const ik = run(process.execPath, [path.join(KIT, 'install.mjs'), path.join(par, 'kitcopy'), '--no-git-config'], KIT);
   ok(ik.code === 1 && /kit folder itself/.test(ik.out) && !fs.existsSync(path.join(par, 'kitcopy/.niyamsutra')), 'R5-006 install refuses the kit folder');
 }
-{
+if (part()) {
   // R5-011 an upgraded project gets the new .gitattributes lines
   const p = proj('claude');
   const ga = path.join(p.d, '.gitattributes');

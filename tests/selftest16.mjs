@@ -5,6 +5,7 @@
 // Run: node tests/selftest16.mjs   (also run at the end of tests/selftest.mjs)
 import fs from 'node:fs';
 import os from 'node:os';
+import { part, seeded } from './selftest-lib.mjs';
 import path from 'node:path';
 import http from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
@@ -30,18 +31,21 @@ const groups = await import(pathToFileURL(path.join(KIT, 'tools/skill-groups.mjs
 function proj(tools = 'claude', extra = []) {
   const d = tmp('niyamsutra16-');
   const g = (...x) => run('git', x, d);
-  g('init', '-q', '-b', 'main'); g('config', 'user.email', 'dev@example.com'); g('config', 'user.name', 'Dev One');
-  fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3' }, null, 2) + '\n'); fs.writeFileSync(path.join(d, 'README.md'), '# demo\n');
-  g('add', '-A'); g('commit', '-qm', 'chore: init', '--no-verify');
-  const i = run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--tools=' + tools, '--no-git-config', '--quiet', ...extra], d);
-  g('add', '-A'); g('commit', '-qm', 'chore: install kit', '--no-verify');
+  const i = seeded('proj-' + [tools, ...extra].join(), d, () => {
+    g('init', '-q', '-b', 'main'); g('config', 'user.email', 'dev@example.com'); g('config', 'user.name', 'Dev One');
+    fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3' }, null, 2) + '\n'); fs.writeFileSync(path.join(d, 'README.md'), '# demo\n');
+    g('add', '-A'); g('commit', '-qm', 'chore: init', '--no-verify');
+    const r = run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--tools=' + tools, '--no-git-config', '--quiet', ...extra], d);
+    g('add', '-A'); g('commit', '-qm', 'chore: install kit', '--no-verify');
+    return r;
+  });
   const A = (...x) => run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], d);
   const AE = (e, ...x) => run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], d, e);
   return { d, g, i, A, AE, has: (p) => fs.existsSync(path.join(d, p)), rd: (p) => fs.readFileSync(path.join(d, p), 'utf8'), wr: (p, t) => { fs.mkdirSync(path.dirname(path.join(d, p)), { recursive: true }); fs.writeFileSync(path.join(d, p), t); } };
 }
 
 // ---- skills, templates, doc types, tools ----
-{
+if (part()) {
   const gx = groups.ungrouped();
   ok(gx.missing.length === 0 && gx.unknown.length === 0 && gx.duplicate.length === 0, 'every skill is in the guide catalog exactly once', JSON.stringify(gx));
   const sk = groups.skills();
@@ -88,7 +92,7 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- guard ----
-{
+if (part()) {
   const p = proj('claude');
   const chk = (c) => (p.A('guard', 'check', c).out.match(/^(DENY|ASK|OK)/) || [])[1];
   const table = [['rm -rf /', 'DENY'], ['rm -rf ~/', 'DENY'], ['rm -rf /*', 'DENY'], ['rm -rf C:\\', 'DENY'], ['rm -fr $HOME', 'DENY'], ['sudo rm -rf /home', 'DENY'], ['mkfs.ext4 /dev/sda1', 'DENY'], ['dd if=/dev/zero of=/dev/sda', 'DENY'], ['psql -c "DROP DATABASE prod"', 'DENY'],
@@ -119,7 +123,7 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- memory ----
-{
+if (part()) {
   const p = proj('claude');
   const d1 = p.A('decision', 'add', '--title', 'Use SQLite', '--why', 'no server needed and it fits the limit', '--tags', 'db,cache');
   const id = (/D-[A-Z0-9]+/.exec(d1.out) || [])[0];
@@ -152,7 +156,7 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- egress + redact ----
-{
+if (part()) {
   const eg = await import(pathToFileURL(path.join(KIT, 'payload/scripts/egress.mjs')).href);
   ok(eg.scrub('https://user:pw@host.com/a?token=abc&x=1') === 'https://host.com/a?token=…&x=…', 'egress scrub removes credentials and query values');
   const p = proj('claude');
@@ -183,7 +187,7 @@ function proj(tools = 'claude', extra = []) {
   // upgrade --git needs --yes and https
   ok(p.A('upgrade', '--git', 'https://example.invalid/kit.git').code === 1 && p.A('upgrade', '--git', 'file:///x', '--yes').code === 1, 'upgrade --git needs --yes and an https/ssh URL');
 }
-{
+if (part()) {
   const rd = await import(pathToFileURL(path.join(KIT, 'payload/scripts/redact.mjs')).href);
   const kinds = (t) => rd.scanText(t).map((x) => x.kind);
   ok(kinds('card 4111 1111 1111 1111 ok').includes('Payment card number') && !kinds('number 4111 1111 1111 1112').includes('Payment card number') && !kinds('order 1234567890123456').includes('Payment card number'), 'redact: card numbers need a valid Luhn sum');
@@ -202,7 +206,7 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- release ----
-{
+if (part()) {
   const p = proj('claude');
   p.g('checkout', '-qb', 'feature/ABC-3-z'); p.wr('src/x.js', 'x'); p.g('add', '-A'); p.g('commit', '-qm', 'feat(x): add the x thing', '--no-verify'); p.wr('src/y.js', 'y'); p.g('add', '-A'); p.g('commit', '-qm', 'fix(y): stop crashing on empty input', '--no-verify');
   const f = p.A('release', 'fragment', '--bump', 'minor');
@@ -220,7 +224,7 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- config + team ----
-{
+if (part()) {
   const p = proj('claude');
   ok(p.A('config', 'set', 'pr.maxChangedLines', '250').code === 0 && p.A('config', 'get', 'pr.maxChangedLines').so.trim() === '250' && p.A('config', 'set', 'commands.test', 'node --test').code === 0 && p.A('config', 'get', 'commands.test').so.trim() === 'node --test', 'config set / get (numbers and text)');
   ok(p.A('config', 'set', 'coverage.threshold', '85').code === 0 && p.A('config', 'set', 'redact.enabled', 'true').code === 0 && p.A('config', 'get', 'redact.enabled').so.trim() === 'true', 'config values are parsed as JSON when they can be');
@@ -240,14 +244,14 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- tools tiers ----
-{
+if (part()) {
   const p = proj('claude,grok');
   const t = p.A('tools');
   ok(/Tools \(23 built in\)/.test(t.out) && /claude\s+Claude Code\s+enforced\s+yes/.test(t.out) && /grok\s+Grok Build \(xAI\)\s+experimental\s+yes/.test(t.out) && /trae\s+.*rules-only/.test(t.out) && /\d+\/\d+/.test(t.out), 'tools status shows tier, selection and file counts for every tool', t.out);
 }
 
 // ---- retro + health ----
-{
+if (part()) {
   const p = proj('claude');
   for (let i = 0; i < 3; i++) { p.wr(`src/f${i}.js`, 'x\n'.repeat(5)); p.wr(`tests/f${i}.test.js`, 'x\n'); p.g('add', '-A'); p.g('commit', '-qm', (i === 2 ? 'fix(a): repair f2' : 'feat(a): add f' + i), '-m', i === 0 ? 'AI-Assisted: yes' : 'plain', '--no-verify'); }
   const r = p.A('retro', '--days', '7');
@@ -267,7 +271,7 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- canary + benchmark (local server) ----
-{
+if (part()) {
   let mode = 'ok', delay = 0;
   const srv = http.createServer((q, s) => setTimeout(() => { s.statusCode = mode === 'ok' ? 200 : 500; s.end('hello'); }, delay));
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
@@ -294,7 +298,7 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- upgrade + migrations ----
-{
+if (part()) {
   const kit = tmp('niyamsutra16k-');
   for (const x of ['install.mjs', 'projects.mjs', 'payload']) fs.cpSync(path.join(KIT, x), path.join(kit, x), { recursive: true });
   fs.writeFileSync(path.join(kit, 'payload/VERSION'), '9.9.9\n');
@@ -315,7 +319,7 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- migration shipped with this version ----
-{
+if (part()) {
   const m = await import(pathToFileURL(path.join(KIT, 'migrations/1.6.0.mjs')).href);
   const p = proj('claude');
   const cf = JSON.parse(p.rd('.niyamsutra/niyamsutra.config.json')); delete cf.guard; p.wr('.niyamsutra/niyamsutra.config.json', JSON.stringify(cf));
@@ -327,7 +331,7 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- regressions from the independent review of 1.6.0 (R6-nnn) ----
-{
+if (part()) {
   const p = proj('claude');
   const cls = (c) => (p.A('guard', 'check', c).out.match(/^(DENY|ASK|OK)/) || [])[1];
   const t6 = [
@@ -377,7 +381,7 @@ function proj(tools = 'claude', extra = []) {
   // --out safety
   ok(p.A('learn', 'export', '--out', '.githooks/pre-push').code === 1 && p.A('retro', '--out', '.claude/settings.json').code === 1 && p.A('retro', '--out', '../outside.md').code === 1 && p.A('learn', 'export', '--out', 'docs/learnings.md').code === 0, 'R6-005 --out may not overwrite hooks, Claude settings, kit files or leave the project');
 }
-{
+if (part()) {
   const p = proj('claude');
   // redact: long lines, base, US phone
   p.wr('src/big.js', 'x'.repeat(4100) + 'AKIAABCDEFGHIJKLMNOP\n'); p.g('add', '-A');
@@ -422,7 +426,7 @@ function proj(tools = 'claude', extra = []) {
   const h = proj('claude'); h.A('config', 'set', 'commands.test', 'node -e "process.exit(1)"');
   ok(h.A('health').code === 1, 'R6-018 health exits 1 when any check fails');
 }
-{
+if (part()) {
   // canary does not follow a redirect to another origin
   const seen = [];
   const srv = http.createServer((q, s) => { seen.push(q.url); if (q.url === '/') { s.statusCode = 302; s.setHeader('location', `http://localhost:${srv.address().port}/followed`); s.end(); } else { s.statusCode = 200; s.end('x'); } });
@@ -439,7 +443,7 @@ function proj(tools = 'claude', extra = []) {
 }
 
 // ---- documents ----
-{
+if (part()) {
   const rd = (p) => fs.readFileSync(path.join(KIT, p), 'utf8');
   const ver = rd('payload/VERSION').trim();
   ok(/^\d+\.\d+\.\d+$/.test(ver) && rd('VERSION').trim() === ver && new RegExp('^## \\[' + ver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\]', 'm').test(rd('payload/CHANGELOG.md')) && new RegExp('^## \\[' + ver.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\]', 'm').test(rd('CHANGELOG.md')), 'the version is in VERSION and in both changelogs');

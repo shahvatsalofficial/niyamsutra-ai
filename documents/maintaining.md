@@ -20,6 +20,7 @@ node tools/check-dependabot-settings.mjs
 ## Start a workflow by hand
 
 ```powershell
+gh workflow run gate.yml --ref main
 gh workflow run ci.yml --ref main
 gh workflow run quality.yml --ref main
 gh workflow run security.yml --ref main
@@ -28,14 +29,17 @@ gh workflow run pages.yml --ref main
 gh run list --limit 10
 ```
 
+`gate.yml` judges the runs that already exist for that commit; it goes red if one of CI, Quality, Security or CodeQL never ran on it. After you re-run a failed job, re-run the gate too.
+
 `release.yml` runs the self-test and the package test before it publishes, and publishes only from `main`. `pages.yml` publishes `documents/` as it is on the branch, without running tests: check that CI is green first.
 
 ## Stop the automation
 
-There is no auto-merge workflow today. If one is added, this variable is its off switch:
+Auto-merge runs only when the repository variable `AUTOMERGE_ENABLED` is `true`. Turning it off stops new decisions; a pull request where auto-merge is already armed needs the second command:
 
 ```powershell
 gh variable set AUTOMERGE_ENABLED --body false --repo $repo
+gh pr merge 123 --disable-auto --repo $repo
 ```
 
 To stop releases or the website:
@@ -55,7 +59,9 @@ gh pr diff 123 --repo $repo
 gh pr merge 123 --squash --repo $repo
 ```
 
-Replace `123` with the pull request number. Merge only when the required checks are green.
+Replace `123` with the pull request number. Merge only when the required checks are green. A held pull request has the label `needs-attention` and a comment with the reason.
+
+A merge made by auto-merge uses the workflow token, and GitHub starts no push workflows for it: start `gate.yml` (and `pages.yml` if `documents/` changed) by hand. GitHub also refuses that token for changes to workflow files, so those Dependabot pull requests stay held: merge them here.
 
 ## Publish by hand
 
@@ -97,6 +103,14 @@ gh release edit "v$bad" --prerelease --repo $repo
 Set the two version numbers first. Then revert the bad change in a pull request (`git revert <commit>`).
 
 ## Repair or relax the branch rules
+
+The ruleset for `main` is kept in `.github/rulesets/main.json`. The first command only says what it would do, the second writes it, the third compares the live rules:
+
+```powershell
+node tools/apply-ruleset.mjs
+node tools/apply-ruleset.mjs --apply
+node tools/verify-ruleset.mjs
+```
 
 Look first, and keep a copy:
 

@@ -1,0 +1,7 @@
+[
+  { "id": "see-where-you-stand", "who": "A developer looking at a project for the first time", "problem": "It is unclear which checks the project already has.", "command": "npx niyamsutra scan", "exit": 0, "expected": "A maturity report with next steps. The scan writes only its own report." },
+  { "id": "change-without-test", "who": "A developer whose agent changed code but no test", "problem": "The change would reach the main branch untested.", "command": "npx niyamsutra gate", "exit": 1, "expected": "The gate fails and the report names the missing test.", "fixture": "untested-change" },
+  { "id": "agent-approves-itself", "who": "A team lead", "problem": "An agent must not record a human approval.", "command": "npx niyamsutra approve code --reviewer \"Your Name\"", "exit": 1, "expected": "Refused when an AI tool shell is detected.", "fixture": "agent-shell" },
+  { "id": "rules-drifted", "who": "A maintainer", "problem": "Rule files for the AI tools may no longer match the shared source.", "command": "npx niyamsutra gen --check", "exit": 0, "expected": "Confirms that the generated files are in sync." },
+  { "id": "what-the-guard-covers", "who": "A developer about to let an agent run commands", "problem": "It is unclear what is enforced and what is advice.", "command": "npx niyamsutra guard status", "exit": 0, "expected": "Shows the guard settings and which tools enforce them." }
+]

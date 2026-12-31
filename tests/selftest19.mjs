@@ -4,6 +4,7 @@
 // docx contents list, linkcheck, design contrast, brain pack/unpack. Run: node tests/selftest19.mjs (also run at the end of tests/selftest.mjs)
 import fs from 'node:fs';
 import os from 'node:os';
+import { part, seeded } from './selftest-lib.mjs';
 import path from 'node:path';
 import { spawnSync, spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -25,11 +26,13 @@ const tmp = (p) => { const d = fs.realpathSync.native(fs.mkdtempSync(path.join(o
 function proj() {
   const d = tmp('niyamsutra19-');
   const g = (...x) => run('git', x, d);
-  g('init', '-q', '-b', 'main'); g('config', 'user.email', 'dev@example.com'); g('config', 'user.name', 'Dev One');
-  fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3' }, null, 2) + '\n'); fs.writeFileSync(path.join(d, 'README.md'), '# demo\n');
-  g('add', '-A'); g('commit', '-qm', 'chore: init', '--no-verify');
-  run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--tools=claude', '--no-git-config', '--quiet'], d);
-  g('add', '-A'); g('commit', '-qm', 'chore: install kit', '--no-verify');
+  seeded('proj-claude', d, () => {
+    g('init', '-q', '-b', 'main'); g('config', 'user.email', 'dev@example.com'); g('config', 'user.name', 'Dev One');
+    fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3' }, null, 2) + '\n'); fs.writeFileSync(path.join(d, 'README.md'), '# demo\n');
+    g('add', '-A'); g('commit', '-qm', 'chore: init', '--no-verify');
+    run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--tools=claude', '--no-git-config', '--quiet'], d);
+    g('add', '-A'); g('commit', '-qm', 'chore: install kit', '--no-verify');
+  });
   const A = (...x) => run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], d);
   const AE = (e, ...x) => run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], d, e);
   return { d, g, A, AE, has: (p) => fs.existsSync(path.join(d, p)), rd: (p) => fs.readFileSync(path.join(d, p), 'utf8'), wr: (p, t) => { fs.mkdirSync(path.dirname(path.join(d, p)), { recursive: true }); fs.writeFileSync(path.join(d, p), t); } };
@@ -44,7 +47,7 @@ async function site(routes) {
 }
 
 // ---- canary: several pages, and the page must contain a text ----
-{
+if (part()) {
   const p = proj();
   const s = await site({ '/': '<h1>hello world</h1>', '/bad': '<h1>Oops, error</h1>' });
   const good = p.A('canary', '--url', s.url, '--paths', '/', '--contains', 'hello', '--minutes', '0.1');
@@ -57,7 +60,7 @@ async function site(routes) {
 }
 
 // ---- retro hotspots and the period before ----
-{
+if (part()) {
   const p = proj();
   for (let i = 0; i < 3; i++) { p.wr('src/hot.js', 'export const a = ' + i + ';\n'); p.g('add', '-A'); p.g('commit', '-qm', 'fix: tweak ' + i, '--no-verify'); }
   const r = p.A('retro', '--days', '7');
@@ -66,7 +69,7 @@ async function site(routes) {
 }
 
 // ---- health: a falling score fails with --max-drop ----
-{
+if (part()) {
   const p = proj();
   p.A('config', 'set', 'commands.test', 'node -e "process.exit(0)"'); p.A('config', 'set', 'commands.lint', 'node -e "process.exit(0)"');
   const first = p.A('health', '--fast');
@@ -77,7 +80,7 @@ async function site(routes) {
 }
 
 // ---- context diff: what happened since I stopped ----
-{
+if (part()) {
   const p = proj();
   p.A('context', 'save', '--name', 'work', '--note', 'next: write the parser');
   p.wr('a.txt', 'x\n'); p.g('add', '-A'); p.g('commit', '-qm', 'feat: add a', '--no-verify');
@@ -87,7 +90,7 @@ async function site(routes) {
 }
 
 // ---- deploy check ----
-{
+if (part()) {
   const p = proj();
   const none = p.A('deploy', 'check');
   ok(none.code === 1 && /FAIL deploy\.command is set/.test(none.out), 'deploy check fails on an empty setup', none.out);
@@ -101,7 +104,7 @@ async function site(routes) {
 }
 
 // ---- doc drift ----
-{
+if (part()) {
   const p = proj();
   p.wr('src/app.js', 'export const a = 1;\n'); p.g('add', '-A'); p.g('commit', '-qm', 'feat: app', '--no-verify');
   p.wr('src/app.js', 'export const a = 2;\n');
@@ -117,7 +120,7 @@ async function site(routes) {
 }
 
 // ---- tune stale ----
-{
+if (part()) {
   const p = proj();
   p.A('tune', 'set', 'test-style', 'arrange-act-assert'); p.A('tune', 'set', 'naming-case', 'camelCase');
   const f = path.join(p.d, '.niyamsutra/data/tune.json'); const db = JSON.parse(fs.readFileSync(f, 'utf8')); db['test-style'].date = '2024-01-01'; fs.writeFileSync(f, JSON.stringify(db));
@@ -126,7 +129,7 @@ async function site(routes) {
 }
 
 // ---- docx contents list ----
-{
+if (part()) {
   const lv = await import(pathToFileURL(path.join(KIT, 'payload/scripts/levelup.mjs')).href);
   const md = '# Title\n\nintro\n\n## One\n\ntext\n\n## Two\n\ntext\n\n### Two A\n\ntext\n';
   const t = lv.withToc(md);
@@ -138,7 +141,7 @@ async function site(routes) {
 }
 
 // ---- linkcheck ----
-{
+if (part()) {
   const p = proj();
   const s = await site({ '/': '<a href="/ok">ok</a> <a href="/gone">gone</a> <a href="https://other.example/">x</a> <a href="#top">t</a>', '/ok': 'fine' });
   const r = p.A('linkcheck', '--url', s.url);
@@ -150,7 +153,7 @@ async function site(routes) {
 }
 
 // ---- design contrast ----
-{
+if (part()) {
   const lv = await import(pathToFileURL(path.join(KIT, 'payload/scripts/levelup.mjs')).href);
   ok(Math.abs(lv.ratio('000000', 'ffffff') - 21) < 0.01, 'contrast: black on white is 21');
   const p = proj();
@@ -165,7 +168,7 @@ async function site(routes) {
 }
 
 // ---- brain pack / unpack ----
-{
+if (part()) {
   const a = proj(), b = proj();
   a.A('decision', 'add', '--title', 'Use PostgreSQL', '--why', 'we need transactions and the team already runs it in production');
   const pk = a.A('brain', 'pack', '--out', 'pack.json');
@@ -182,7 +185,7 @@ async function site(routes) {
 }
 
 // ---- documentation and version ----
-{
+if (part()) {
   const g = fs.readFileSync(path.join(KIT, 'payload/docs/complete-guide.md'), 'utf8');
   const cmds = ['canary --url', '--contains', 'retro', 'hotspots', 'health --max-drop', 'context diff', 'deploy check', 'doc drift', 'tune stale', 'doc docx', '--toc', 'linkcheck', 'design contrast', 'brain pack', 'brain unpack'];
   const mc = cmds.filter((c) => !g.includes(c)); ok(mc.length === 0, 'new commands are documented', mc.join(', '));

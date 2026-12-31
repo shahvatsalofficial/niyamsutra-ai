@@ -4,9 +4,12 @@
 // Run: node tests/selftest.mjs
 import fs from 'node:fs';
 import os from 'node:os';
+import { part, seeded } from './selftest-lib.mjs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+// With no SELFTEST_PART this is the full suite: the runner starts every part of every selftest file in parallel.
+if (!process.env.SELFTEST_PART) process.exit(spawnSync(process.execPath, [fileURLToPath(new URL('selftest-run.mjs', import.meta.url)), ...process.argv.slice(2)], { stdio: 'inherit' }).status ?? 1);
 // Tests decide for themselves when they run as an AI agent; the shell that started them must not.
 const REAL_TEST = "import assert from 'node:assert';\nassert.equal(typeof assert, 'function');\n";
 for (const k of ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'NIYAMSUTRA_AI', 'CURSOR_AGENT', 'GEMINI_CLI', 'KIRO_AGENT', 'CODEX_AGENT']) delete process.env[k];
@@ -28,6 +31,8 @@ const ALLT = ['--tools=claude,cursor,kiro,antigravity,copilot,windsurf,agents,cl
 let pass = 0, fail = 0;
 const ok = (cond, name, extra = '') => { cond ? pass++ : fail++; console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${cond ? '' : '\n' + extra}`); };
 
+const FLOW = part(); // the end-to-end walk below shares one repo, so it is one block
+if (FLOW) {
 git('init', '-q', '-b', 'main'); git('config', 'user.name', 'Dev One'); git('config', 'user.email', 'dev@example.com');
 file('README.md', '# demo\n'); commit('chore: init');
 
@@ -191,16 +196,19 @@ ok(fs.readdirSync(plain).sort().join() === '.niyamsutra,README.md,package.json,s
 const out2 = fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra-out-'));
 ok(spawnSync(process.execPath, [path.join(KIT, 'scan.mjs'), plain, '--no-gh', '--out', out2], { encoding: 'utf8', env }).status === 0 && fs.existsSync(path.join(out2, 'niyamsutra-maturity.html')), 'scan --out writes elsewhere');
 fs.rmSync(plain, { recursive: true, force: true }); fs.rmSync(out2, { recursive: true, force: true });
+}
 
 // ---- v5: regression tests for the independent audit findings (AUD-nnn) ----
 const mk = (opts = {}) => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra-adv-'));
   const g = (...x) => run('git', x, d);
-  g('init', '-q', '-b', opts.base || 'main'); g('config', 'user.name', 'Dev One'); g('config', 'user.email', 'd@e.com');
-  fs.writeFileSync(path.join(d, 'README.md'), '# x\n'); g('add', '-A'); g('commit', '-q', '--no-verify', '-m', 'chore: init');
-  const r = run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--quiet', '--tracker=jira', '--key=ABC', '--url=https://x.atlassian.net', ...ALLT]);
-  if (r.code) throw new Error('install failed: ' + r.out);
-  g('add', '-A'); g('commit', '-q', '--no-verify', '-m', 'chore: install');
+  seeded('mk-' + (opts.base || 'main'), d, () => {
+    g('init', '-q', '-b', opts.base || 'main'); g('config', 'user.name', 'Dev One'); g('config', 'user.email', 'd@e.com');
+    fs.writeFileSync(path.join(d, 'README.md'), '# x\n'); g('add', '-A'); g('commit', '-q', '--no-verify', '-m', 'chore: init');
+    const r = run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--quiet', '--tracker=jira', '--key=ABC', '--url=https://x.atlassian.net', ...ALLT]);
+    if (r.code) throw new Error('install failed: ' + r.out);
+    g('add', '-A'); g('commit', '-q', '--no-verify', '-m', 'chore: install');
+  });
   g('checkout', '-q', '-b', 'feature/ABC-1-adv');
   const A = (...x) => run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], d);
   const F = (p, s) => { fs.mkdirSync(path.dirname(path.join(d, p)), { recursive: true }); fs.writeFileSync(path.join(d, p), s); };
@@ -213,7 +221,7 @@ const hook = (d, cmd) => spawnSync(process.execPath, [path.join(d, '.niyamsutra/
 const cleanup = [];
 
 // AUD-001 corrupt / conflicted ledger is fatal, never "empty"; ledgers are event files so branches never conflict
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.A('review', 'add', '--category', 'security', '--summary', 'no rate limit here');
   const evDir = path.join(p.d, '.niyamsutra/data/events/review-findings');
@@ -240,7 +248,7 @@ const cleanup = [];
   ok(mg.code === 0 && all.length === 3, 'AUD-001 two branches adding findings merge WITHOUT conflict (3 entries kept)', mg.out + all.length);
 }
 // AUD-002 / 022 agent cannot run human-only commands through the Claude hook; guard covers more bypass forms
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   ok(hook(p.d, 'node .niyamsutra/scripts/niyamsutra.mjs approve code --reviewer "Jane Roe"') === 2, 'AUD-002 hook blocks agent running approve');
   ok(hook(p.d, '.niyamsutra\\niyamsutra.cmd approve artifact --file x --reviewer "Jane Roe"') === 2, 'AUD-002 hook blocks approve via wrapper');
@@ -252,7 +260,7 @@ const cleanup = [];
   ok(hook(p.d, 'git status') === 0 && hook(p.d, 'git commit -m "fix: run the tests"') === 0, 'AUD-022 hook does not block normal commands');
 }
 // AUD-004 latest decision wins; AUD-032 reviewer names
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST);
   p.g('add', '-A'); p.g('commit', '--no-verify', '-q', '-m', 'feat(a): add a', '-m', 'Co-Authored-By: Claude <noreply@anthropic.com>');
@@ -268,7 +276,7 @@ const cleanup = [];
   ok(g2.code === 1 && /changed after the approval/.test(g2.out), 'AUD-004 a later HUMAN code change also makes the approval stale', g2.out);
 }
 // AUD-005 / 006 / 008 commands
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.cfg((c) => { c.commands.test = `node -e "console.error('ENOENT command not found'); process.exit(1)"`; });
   p.C('chore: cfg');
@@ -288,14 +296,14 @@ const cleanup = [];
   ok(g.status === 1 && /FAIL\] 2B Automated tests - no test command configured/.test(g.stdout), 'AUD-008 CI fails when no test command is configured', g.stdout);
 }
 // AUD-009 no base branch in CI
-{
+if (part()) {
   const p = mk({ base: 'trunk' }); cleanup.push(p.d);
   p.F('src/a.js', 'export const a = 1;\n'); p.C('feat(a): add a');
   const g = spawnSync(process.execPath, [path.join(p.d, '.niyamsutra/scripts/niyamsutra.mjs'), 'gate', '--ci', '--fast'], { cwd: p.d, encoding: 'utf8', env: { ...env, CI: '1' } });
   ok(g.status === 1 && /FAIL\] 2B Diff against a base branch/.test(g.stdout), 'AUD-009 CI fails when no base branch can be found (checks would be empty)', g.stdout);
 }
 // AUD-010 real hooks run (also in a sub-folder install); AUD-037 hooks were never exercised before
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('x.txt', 'x\n'); p.g('add', '-A');
   const bad = p.g('commit', '-q', '-m', 'totally bad message');
@@ -312,7 +320,7 @@ const cleanup = [];
   const r = spawnSync('git', ['commit', '-q', '-m', 'docs: agent made file'], { cwd: p.d, encoding: 'utf8', env: { ...env, NIYAMSUTRA_AI: '1' } });
   ok(r.status === 0 && /AI-Assisted: yes/.test(p.g('log', '-1', '--format=%B').out), 'AUD-003 prepare-commit-msg discloses agent authorship automatically', r.stdout + r.stderr);
 }
-{
+if (part()) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra-sub-')); cleanup.push(d);
   const g = (...x) => run('git', x, d);
   g('init', '-q', '-b', 'main'); g('config', 'user.name', 'Dev'); g('config', 'user.email', 'd@e.com');
@@ -326,7 +334,7 @@ const cleanup = [];
   ok(/\[OK\] Git hooks active/.test(dr.out), 'AUD-010 doctor probes the real hook file', dr.out);
 }
 // AUD-011 CRLF
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   const f = path.join(p.d, '.cursor/rules/niyamsutra-core.mdc');
   fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/\n/g, '\r\n'));
@@ -334,7 +342,7 @@ const cleanup = [];
   ok(/eol=lf/.test(rd(p.d, '.gitattributes')), 'AUD-011 .gitattributes pins LF');
 }
 // AUD-013 / 014 artifacts
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   ok(p.A('artifact', 'new', '--type', 'story', '--title', 'Trav', '--ticket', '../../../../outside').code === 1, 'AUD-014 --ticket with path characters is refused');
   p.A('artifact', 'new', '--type', 'worklog', '--title', 'Work', '--ticket', 'ABC-9');
@@ -354,7 +362,7 @@ const cleanup = [];
   ok(p.A('artifact', 'push', f).code === 1, 'AUD-013 host allow-list is enforced');
 }
 // AUD-015 / 016 / 017 gate blind spots
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); p.C('feat(a): add a');
   p.g('checkout', '-q', 'main'); p.g('merge', '-q', '--ff-only', 'feature/ABC-1-adv'); p.g('checkout', '-q', '-b', 'feature/ABC-2-next');
@@ -383,7 +391,7 @@ const cleanup = [];
   ok(/FAIL\] 2B Pull request size/.test(p.A('gate', '--fast').out), 'AUD-016 files in tool folders still count for PR size (only generated files are exempt)');
 }
 // AUD-018 review ledger
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.A('review', 'add', '--category', 'logic', '--summary', 'off by one in loop');
   p.A('review', 'add', '--category', 'logic', '--summary', 'second finding here');
@@ -395,7 +403,7 @@ const cleanup = [];
   ok(p.A('review', 'reject', ids[1], '--reason', 'xxxxxxxxxxxxxxxxxxxx').code === 1, 'AUD-018 filler reject reason refused (needs words)');
 }
 // AUD-019 / 020 installer safety and upgrade
-{
+if (part()) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra-up-')); cleanup.push(d);
   const g = (...x) => run('git', x, d);
   g('init', '-q', '-b', 'main'); g('config', 'user.name', 'Dev'); g('config', 'user.email', 'd@e.com');
@@ -427,7 +435,7 @@ const cleanup = [];
   for (const s2 of ['niyamsutra-migration', 'niyamsutra-iac', 'niyamsutra-integration']) ok(fs.existsSync(path.join(d, '.claude/skills', s2, 'SKILL.md')), 'skill generated: ' + s2);
 }
 // AUD-021 maturity output does not break report --verify; AUD-030 fake "Merge" subject; feedback
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); p.F('README.md', '# changed docs\n'); p.C('feat(a): add a');
   p.cfg((c) => { c.commands.test = 'node -e "process.exit(0)"'; });
@@ -447,7 +455,7 @@ const cleanup = [];
   ok(bad.code === 1 && !/at .*\.mjs:\d+/.test(bad.out), 'AUD-040 corrupt config gives a message, not a stack trace', bad.out);
 }
 // strict profile closes the opt-in gaps (AUD-003/004/008/028)
-{
+if (part()) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra-strict-')); cleanup.push(d);
   const g = (...x) => run('git', x, d);
   g('init', '-q', '-b', 'main'); g('config', 'user.name', 'Dev'); g('config', 'user.email', 'd@e.com');
@@ -463,7 +471,7 @@ const cleanup = [];
   ok(/FAIL\] 2B .*not configured/.test(run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), 'gate'], d).out), 'strict: unconfigured gate steps FAIL');
 }
 // CI YAML sanity (no YAML parser available offline: structural checks)
-{
+if (FLOW) {
   const sane = (txt) => {
     const e = [];
     if (/\t/.test(txt)) e.push('tab');
@@ -485,7 +493,7 @@ const gateAsync = (p, extra = [], envx = {}) => runAsync(process.execPath, [path
 const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-verify', '-q', '-m', msg, '-m', 'AI-Assisted: yes'); if (x.code) throw new Error(x.out); };
 
 // R2-001 CI push to the base branch is checked as "what was pushed", not failed
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.g('checkout', '-q', 'main');
   const before = p.g('rev-parse', 'HEAD').out.trim();
@@ -495,7 +503,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   ok(!/FAIL\] 2B Diff against a base branch/.test(g.stdout) && /scope: push /.test(g.stdout) && /PASS\] 2A/.test(g.stdout), 'R2-001 CI push to main: gate checks the pushed commits, no false "no base branch" FAIL', g.stdout);
 }
 // R2-002 strict profile does not deadlock a solo developer
-{
+if (part()) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra-solo-')); cleanup.push(d);
   const g = (...x) => run('git', x, d);
   g('init', '-q', '-b', 'main'); g('config', 'user.name', 'Solo Dev'); g('config', 'user.email', 's@e.com'); fs.writeFileSync(path.join(d, 'README.md'), '# x'); g('add', '-A'); g('commit', '-q', '-m', 'chore: init');
@@ -507,7 +515,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   ok(A('approve', 'code', '--reviewer', 'Solo Dev').code === 0 && /PASS\] 3B/.test(A('gate', '--fast').out), 'R2-002 strict solo: the developer can approve and 3B passes');
 }
 // R2-003 / R2-004 evidence cannot be deleted; approval goes stale on script changes
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.g('checkout', '-q', 'main'); p.A('review', 'add', '--category', 'security', '--summary', 'an open finding that must stay'); p.C('chore: finding'); p.g('checkout', '-q', 'feature/ABC-1-adv'); p.g('merge', '-q', '--no-edit', 'main');
   p.g('rm', '-rq', '.niyamsutra/data/events/review-findings'); p.C('chore: quietly delete the evidence');
@@ -516,7 +524,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   g = spawnSync(process.execPath, [path.join(p.d, '.niyamsutra/scripts/niyamsutra.mjs'), 'gate', '--fast'], { cwd: p.d, encoding: 'utf8', env: { ...env, CI: '1' } });
   ok(g.status === 1 && /FAIL\] 2C Evidence ledgers only grow/.test(g.stdout), 'R2-003 in CI, deleted evidence FAILS the gate', g.stdout);
 }
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); aiCommit(p, 'feat(a): add a');
   p.A('approve', 'code', '--reviewer', 'Asha Patel'); p.C('chore: approval');
@@ -526,7 +534,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   ok(g.code === 1 && /FAIL\] 3B.*changed after the approval/.test(g.out), 'R2-004 changing .niyamsutra scripts/config after approval makes it stale', g.out);
 }
 // R2-005 pre-push gates the branch you push, and the full flow works against a real remote
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra-bare-')); cleanup.push(bare);
   run('git', ['init', '-q', '--bare', '-b', 'main', bare], bare);
@@ -543,7 +551,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   ok(yes.code === 0 && /feature\/ABC-1-adv/.test(run('git', ['ls-remote', bare], bare).out), 'R2-005 gate -> commit report -> push succeeds end to end', yes.out);
 }
 // R2-006 / 007 / 025 / 026 installer
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   const mf = path.join(p.d, '.niyamsutra/.kit-manifest.json'); const m = JSON.parse(fs.readFileSync(mf, 'utf8'));
   m.files['@.github/workflows/niyamsutra-main-watch.yml'] = 'old-kit-hash'; fs.writeFileSync(mf, JSON.stringify(m));
@@ -569,7 +577,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   ok(sc.code === 1 && /not a folder/.test(sc.out) && !/at .*\.mjs:\d+/.test(sc.out), 'R2-026 scan.mjs with a file argument gives a clean message');
 }
 // R2-008 / 013 / 014 / 016 hooks and names
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   const cm = (text) => { p.F('MSG', text); return spawnSync(process.execPath, [path.join(p.d, '.niyamsutra/scripts/niyamsutra.mjs'), 'hook', 'commit-msg', path.join(p.d, 'MSG')], { cwd: p.d, encoding: 'utf8', env }).status; };
   ok(cm('feat(x): good one\r\n') === 0 && cm('﻿feat(x): bom message\n') === 0, 'R2-008 CRLF and BOM commit messages are accepted');
@@ -580,7 +588,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   ok((pm('Co-authored-by: Claude <noreply@anthropic.com>').match(/AI-Assisted/g) || []).length === 0, 'an AI co-author already discloses (no duplicate trailer)');
 }
 // R2-011 / 012 secret scan
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('conf/a.json', '{ "password": "Sup3rS3cretPw" }\n'); p.F('conf/b.yml', 'password: hunter2hunter2\n'); p.F('conf/c.yml', 'token: abcdefghijklmnop12345\n'); p.C('feat(conf): add config');
   const g = p.A('gate', '--fast');
@@ -593,7 +601,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   ok(/FAIL\] 2B Secret/.test(p.A('gate', '--fast').out), 'R2-012 only the kit\'s own files are exempt from the secret scan, not whole folders');
 }
 // R2-015 Claude guards
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   const ed = (fp) => spawnSync(process.execPath, [path.join(p.d, '.niyamsutra/scripts/niyamsutra.mjs'), 'hook', 'claude-edit'], { cwd: p.d, encoding: 'utf8', env, input: JSON.stringify({ tool_input: { file_path: fp } }) }).status;
   ok(ed(path.join(p.d, '.niyamsutra/data/events/approvals/x.json')) === 2 && ed(path.join(p.d, '.githooks/pre-push')) === 2 && ed(path.join(p.d, '.claude/settings.json')) === 2 && ed(path.join(p.d, '.niyamsutra/scripts/gate.mjs')) === 2, 'R2-015 Write/Edit on evidence, hooks, scripts and Claude settings is blocked');
@@ -602,7 +610,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   ok(hook(p.d, 'git commit -m "feat: handle -n flag in parser"') === 0, 'R2-015 no false positive on "-n" inside a quoted message');
 }
 // R2-017 coverage in sub-folders; R2-021 same-millisecond writes; R2-022 malformed event shows a check line
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.cfg((c) => { c.commands.test = 'node -e "process.exit(0)"'; c.commands.coverage = `cd web && node -e "require('fs').mkdirSync('coverage',{recursive:true});require('fs').writeFileSync('coverage/lcov.info','LF:100\\nLH:10\\n')"`; });
   fs.mkdirSync(path.join(p.d, 'web'), { recursive: true }); p.C('chore: cfg');
@@ -621,7 +629,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   fs.rmSync(path.join(evd, '29990101000000000-00000000000000000001-zzzz.json'));
 }
 // R2-029 3C revert and hotfix detection
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   const at = (iso) => ({ GIT_AUTHOR_DATE: iso, GIT_COMMITTER_DATE: iso });
   const cm = (msg, iso, more = []) => { p.g('add', '-A'); const r = spawnSync('git', ['commit', '--no-verify', '-q', '-m', msg, ...more], { cwd: p.d, encoding: 'utf8', env: { ...env, ...at(iso) } }); if (r.status) throw new Error(r.stderr); };
@@ -633,7 +641,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
   ok(/Reverted merges: 1/.test(o.out) && /Hotfixes right after merge: 1/.test(o.out), 'R2-029 reverts and quick fixes of agent commits are detected', o.out);
 }
 // AUD-023 merge gatekeeper with a fake `gh`; AUD-002 / R2-023 GitHub review check with a fake GitHub API
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   const fake = path.join(p.d, 'fakegh.mjs');
   fs.writeFileSync(fake, `import fs from 'node:fs';\nconst a = process.argv.slice(2);\nif (a[0] === 'pr' && a[1] === 'view') console.log(process.env.FAKE_PR);\nelse if (a[0] === 'pr' && a[1] === 'merge') { fs.writeFileSync(process.env.FAKE_LOG, a.join(' ')); console.log('merged'); }\n`);
@@ -696,7 +704,7 @@ const aiCommit = (p, msg) => { p.g('add', '-A'); const x = p.g('commit', '--no-v
 const GATE = (d) => path.join(d, '.niyamsutra/scripts/niyamsutra.mjs');
 const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edit'], { cwd: d, encoding: 'utf8', env, input: JSON.stringify({ tool_input: { file_path: fp } }) }).status;
 // R3-001 / R3-005: a push to a base branch is checked as what was pushed, and an agent commit there does not fail 3B
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.g('checkout', '-q', 'main');
   const before = p.g('rev-parse', 'HEAD').out.trim();
@@ -713,7 +721,7 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
   ok(/scope: push /.test(g.stdout) && !/FAIL\] 2B Pull request size/.test(g.stdout), 'R3-005 a push to develop is gated by the pushed commits, not by the whole delta to main', g.stdout);
 }
 // R3-002 the secret detector cannot be made to hang
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('big/line.txt', 'password' + 'a'.repeat(300000) + '\n'); p.C('docs: huge line');
   const t0 = Date.now();
@@ -721,7 +729,7 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
   ok(Date.now() - t0 < 60000 && g.code !== undefined, 'R3-002 a 300 KB line does not hang the secret scan (bounded run time)', 'took ' + (Date.now() - t0) + ' ms');
 }
 // R3-010 single-line JSON; R3-009 a PR cannot exempt its own files via the manifest
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('conf/one.json', '{"db":{"password":"Sup3rSecret99"}}\n'); p.C('feat(conf): one-line json');
   ok(/FAIL\] 2B Secret/.test(p.A('gate', '--fast').out), 'R3-010 credentials in single-line JSON are caught');
@@ -732,7 +740,7 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
   ok(g.code === 1 && /FAIL\] 2B Secret/.test(g.out) && /WARN\] 1A Gate\/CI controls/.test(g.out), 'R3-009 adding a file to the manifest does not exempt it (the BASE manifest decides) and is flagged as a control change', g.out);
 }
 // R3-003 / R3-008 Claude guards: quotes and case
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   ok(hook(p.d, 'node .niyamsutra/scripts/niyamsutra.mjs "approve" code --reviewer "Ann Lee"') === 2 && hook(p.d, 'node .niyamsutra/scripts/niyamsutra.mjs a""pprove code') === 2 && hook(p.d, 'node .niyamsutra/scripts/niyamsutra.mjs review "defer" F-1') === 2 && hook(p.d, 'node .niyamsutra/scripts/niyamsutra.mjs REVIEW REJECT F-1') === 2, 'R3-003 quoted / split / upper-case human-only subcommands are blocked');
   ok(ed7(p.d, path.join(p.d, '.NiyamSutra/scripts/gate.mjs')) === 2 && ed7(p.d, path.join(p.d, '.NIYAMSUTRA/data/events/x.json')) === 2 && ed7(p.d, path.join(p.d, '.GITHOOKS/pre-push')) === 2 && ed7(p.d, path.join(p.d, '.claude/Settings.json')) === 2 && ed7(p.d, path.join(p.d, '.niyamsutra/.kit-manifest.json')) === 2 && ed7(p.d, path.join(p.d, '.github/CODEOWNERS')) === 2, 'R3-008 edit guard is case-insensitive and covers the manifest and CODEOWNERS');
@@ -744,7 +752,7 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
   ok(agent('review', 'reject', id, '--reason', 'a long enough human reason').status === 1 && p.A('review', 'reject', id, '--reason', 'a long enough human reason').code === 0, 'R3-003 review reject: refused in an agent shell, allowed in a normal one');
 }
 // R3-004 upgrade from the 1.1 layout
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('.niyamsutra/reports/niyamsutra-report.html', '<html>old</html>'); p.F('.niyamsutra/reports/niyamsutra-report.json', '{"areas":[]}');
   p.g('add', '-f', '.niyamsutra/reports/niyamsutra-report.html', '.niyamsutra/reports/niyamsutra-report.json'); p.g('commit', '--no-verify', '-q', '-m', 'chore: old tracked report');
@@ -752,7 +760,7 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
   ok(p.g('ls-files', '.niyamsutra/reports/niyamsutra-report.html').out.trim() === '' && fs.existsSync(path.join(p.d, '.niyamsutra/reports/niyamsutra-report.html')) && /no longer committed/.test(r.out), 'R3-004 upgrade untracks the old top-level report (file stays) and says so', r.out);
 }
 // R3-006 renaming the branch does not hide open findings
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.A('review', 'add', '--category', 'security', '--summary', 'open finding that must follow the ticket');
   p.g('branch', '-m', 'feature/ABC-1-renamed');
@@ -760,7 +768,7 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
   ok(g.code === 1 && /FAIL\] 2C AI review findings/.test(g.out), 'R3-006 after a branch rename the open finding still blocks (matched by ticket)', g.out);
 }
 // R3-007 dependabot
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   ok(/build\(deps\)/.test(rd(p.d, '.github/dependabot.yml')), 'R3-007 generated dependabot.yml uses a conventional commit prefix');
   p.g('checkout', '-q', '-b', 'dependabot/npm_and_yarn/foo-1.2.3'); p.F('package.json', '{"name":"x"}\n'); p.C('build(deps): bump foo from 1.0.0 to 1.2.3');
@@ -768,7 +776,7 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
   ok(!/FAIL\] 1A Branch naming/.test(g.out) && !/FAIL\] 3B/.test(g.out) && /SKIP\] 1A Branch naming.*bot/.test(g.out), 'R3-007 a dependabot branch is not failed on branch naming or ledger approval', g.out);
 }
 // R3-014 report folders: no collisions, safe names
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   const long = 'feature/ABC-2-' + 'a'.repeat(70);
   for (const b of [long + 'x', long + 'y']) { p.g('checkout', '-q', '-b', b); p.A('gate', '--fast'); p.g('checkout', '-q', 'feature/ABC-1-adv'); }
@@ -776,14 +784,14 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
   ok(dirs.filter((x) => x.startsWith('feature-ABC-2-aaaa')).length === 2 && dirs.every((x) => /-[0-9a-f]{6}$/.test(x)), 'R3-014 long branch names that differ only late get separate report folders, every folder ends in a hash', dirs.join(','));
 }
 // R3-013 the folder map is stable between commits (no counts)
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('src/a.js', 'export const a = 1;\n'); p.C('feat(a): a'); p.A('docs'); p.C('chore: docs');
   p.F('src/b.js', 'export const b = 1;\n'); p.C('feat(b): b'); p.A('docs');
   ok(p.g('status', '--porcelain', '--', '.niyamsutra/src', '.claude', '.cursor').out.trim() === '', 'R3-013 adding a file to an existing folder does not change the folder map or the generated files');
 }
 // R3-018 approval goes stale on edits of the context file other than the folder map
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   p.F('src/a.js', 'export const a = 1;\n'); p.F('tests/a.test.js', REAL_TEST); aiCommit(p, 'feat(a): add a');
   p.A('approve', 'code', '--reviewer', 'Asha Patel'); p.C('chore: approval');
@@ -795,7 +803,7 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
   ok(g.code === 1 && /FAIL\] 3B.*changed after the approval/.test(g.out), 'R3-018 any other change to the steering file makes the approval stale', g.out);
 }
 // R3-020 a revert needs a real commit behind it
-{
+if (part()) {
   const p = mk(); cleanup.push(p.d);
   const cm = (text) => { p.F('MSG', text); return spawnSync(process.execPath, [GATE(p.d), 'hook', 'commit-msg', path.join(p.d, 'MSG')], { cwd: p.d, encoding: 'utf8', env }).status; };
   const real = p.g('rev-parse', 'HEAD').out.trim();
@@ -803,62 +811,6 @@ const ed7 = (d, fp) => spawnSync(process.execPath, [GATE(d), 'hook', 'claude-edi
 }
 
 for (const d of cleanup) fs.rmSync(d, { recursive: true, force: true });
-
-// 1.4.0 features (platform questions, tools in use, project review, hooks matrix, documents, scan guide)
-{
-  const r = spawnSync(process.execPath, [path.join(KIT, 'tests/selftest14.mjs')], { encoding: 'utf8', env });
-  const m = /(\d+) passed, (\d+) failed/.exec(r.stdout || '');
-  process.stdout.write((r.stdout || '').replace(/^ok .*\n/gm, ''));
-  if (m) { pass += +m[1]; fail += +m[2]; } else { fail++; console.log('FAIL selftest14 did not finish\n' + (r.stderr || '')); }
-}
-
-// 1.5.0 features (agentic platforms, custom tools, export, one-click setup)
-{
-  const r = spawnSync(process.execPath, [path.join(KIT, 'tests/selftest15.mjs')], { encoding: 'utf8', env });
-  const m = /(\d+) passed, (\d+) failed/.exec(r.stdout || '');
-  process.stdout.write((r.stdout || '').replace(/^ok .*\n/gm, ''));
-  if (m) { pass += +m[1]; fail += +m[2]; } else { fail++; console.log('FAIL selftest15 did not finish\n' + (r.stderr || '')); }
-}
-
-// 1.6.0 features (guard, memory, egress, redact, release, upgrade, config, team, retro, health, canary, second opinion, budget)
-{
-  const r = spawnSync(process.execPath, [path.join(KIT, 'tests/selftest16.mjs')], { encoding: 'utf8', env });
-  const m = /(\d+) passed, (\d+) failed/.exec(r.stdout || '');
-  process.stdout.write((r.stdout || '').replace(/^ok .*\n/gm, ''));
-  if (m) { pass += +m[1]; fail += +m[2]; } else { fail++; console.log('FAIL selftest16 did not finish\n' + (r.stderr || '')); }
-}
-
-// 1.7.0 features (browser engine, brain, security audit, merge queue, release channels, design / QA skills)
-{
-  const r = spawnSync(process.execPath, [path.join(KIT, 'tests/selftest17.mjs')], { encoding: 'utf8', env, timeout: 40 * 60000 });
-  const m = /(\d+) passed, (\d+) failed/.exec(r.stdout || '');
-  process.stdout.write((r.stdout || '').replace(/^ok .*\n/gm, ''));
-  if (m) { pass += +m[1]; fail += +m[2]; } else { fail++; console.log('FAIL selftest17 did not finish\n' + (r.stderr || '')); }
-}
-
-// 1.8.0 features (security report 2, a11y / motion / vitals, Word export, eval, tune, trace, cleanroom, brain related)
-{
-  const r = spawnSync(process.execPath, [path.join(KIT, 'tests/selftest18.mjs')], { encoding: 'utf8', env, timeout: 40 * 60000 });
-  const m = /(\d+) passed, (\d+) failed/.exec(r.stdout || '');
-  process.stdout.write((r.stdout || '').replace(/^ok .*\n/gm, ''));
-  if (m) { pass += +m[1]; fail += +m[2]; } else { fail++; console.log('FAIL selftest18 did not finish\n' + (r.stderr || '')); }
-}
-
-// 1.9.0 features (canary paths, retro hotspots, health max-drop, context diff, deploy check, doc drift, tune stale, linkcheck, design contrast, brain pack)
-{
-  const r = spawnSync(process.execPath, [path.join(KIT, 'tests/selftest19.mjs')], { encoding: 'utf8', env, timeout: 40 * 60000 });
-  const m = /(\d+) passed, (\d+) failed/.exec(r.stdout || '');
-  process.stdout.write((r.stdout || '').replace(/^ok .*\n/gm, ''));
-  if (m) { pass += +m[1]; fail += +m[2]; } else { fail++; console.log('FAIL selftest19 did not finish\n' + (r.stderr || '')); }
-}
-
-// ---- smaller commands, branch by branch ----
-{
-  const r = spawnSync(process.execPath, [path.join(KIT, 'tests/selftest20.mjs')], { encoding: 'utf8', env, timeout: 40 * 60000 });
-  const m = (r.stdout || '').match(/(\d+) passed, (\d+) failed/);
-  for (const l of (r.stdout || '').split('\n')) if (l.startsWith('FAIL')) console.log(l);
-  if (m) { pass += +m[1]; fail += +m[2]; } else { fail++; console.log('FAIL selftest20 did not finish\n' + (r.stderr || '')); }
-}
 
 console.log(`\n${pass} passed, ${fail} failed  (temp repo: ${tmp})`);
 if (!fail) fs.rmSync(tmp, { recursive: true, force: true });

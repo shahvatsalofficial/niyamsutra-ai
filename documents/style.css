@@ -179,3 +179,4 @@ footer { border-top: 1px solid var(--line); background: var(--surface); margin-t
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
 @media print { .top, .toc, .onpage, .pager, .cta, .copy { display: none; } .layout { display: block; } pre { white-space: pre-wrap; } }
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}.share a{display:inline-flex;align-items:center;min-height:44px}
