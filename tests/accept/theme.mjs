@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { root, planted, ok, done } from './_lib.mjs';
-import { DOCS, pages, serve, browser } from './_site.mjs';
+import { pages, serve, browser } from './_site.mjs';
 import * as tokens from '../../tools/site/tokens.mjs';
 
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
