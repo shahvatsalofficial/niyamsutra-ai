@@ -189,7 +189,8 @@ if (part()) {
   const g = fs.readFileSync(path.join(KIT, 'payload/docs/complete-guide.md'), 'utf8');
   const cmds = ['canary --url', '--contains', 'retro', 'hotspots', 'health --max-drop', 'context diff', 'deploy check', 'doc drift', 'tune stale', 'doc docx', '--toc', 'linkcheck', 'design contrast', 'brain pack', 'brain unpack'];
   const mc = cmds.filter((c) => !g.includes(c)); ok(mc.length === 0, 'new commands are documented', mc.join(', '));
-  ok(fs.readFileSync(path.join(KIT, 'payload/VERSION'), 'utf8').trim() === '0.3.0' && /\[0\.3\.0\]/.test(fs.readFileSync(path.join(KIT, 'payload/CHANGELOG.md'), 'utf8')), 'version 0.3.0 and a changelog entry');
+  const released = JSON.parse(fs.readFileSync(path.join(KIT, 'package.json'), 'utf8')).version;
+  ok(fs.readFileSync(path.join(KIT, 'payload/VERSION'), 'utf8').trim() === released && fs.readFileSync(path.join(KIT, 'payload/CHANGELOG.md'), 'utf8').includes('[' + released + ']'), 'the released version has a changelog entry');
 }
 
 for (const d of cleanup) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* a file may still be held for a moment */ } }
