@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import os from 'node:os';
-import { part, seeded } from './selftest-lib.mjs';
+import { part } from './selftest-lib.mjs';
 import path from 'node:path';
 // text between tags, without the tags
 const noTags = (h) => h.split('<').map((part, i) => (i ? part.slice(part.indexOf('>') + 1) : part)).join('');

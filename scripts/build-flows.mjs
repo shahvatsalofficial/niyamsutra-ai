@@ -50,7 +50,8 @@ export function outputs(root = ROOT) {
 export function build(root = ROOT, check = false) {
   return outputs(root).filter(([file, text]) => {
     const at = path.join(root, file);
-    const old = fs.existsSync(at) ? fs.readFileSync(at, 'utf8').replace(/\r\n/g, '\n') : null;
+    let old = null;
+    try { old = fs.readFileSync(at, 'utf8').replace(/\r\n/g, '\n'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     if (!check && old !== text) { fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); }
     return old !== text;
   }).map(([file]) => file);

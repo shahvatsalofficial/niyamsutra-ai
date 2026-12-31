@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // shortcut: today's jobs over 10 minutes, capped where they are; drop each once the job is fast (OSC-1866).
-const LONGER = { 'ci.yml package': 20, 'ci.yml selftest': 150, 'codeql.yml analyze': 30, 'gate.yml gate': 170 };
+const LONGER = { 'ci.yml package': 20, 'ci.yml accept': 20, 'ci.yml selftest': 150, 'codeql.yml analyze': 30, 'gate.yml gate': 170 };
 
 const root = path.resolve(process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const dir = path.join(root, '.github/workflows');

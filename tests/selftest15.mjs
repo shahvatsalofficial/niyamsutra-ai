@@ -5,7 +5,7 @@
 // Run: node tests/selftest15.mjs   (also run at the end of tests/selftest.mjs)
 import fs from 'node:fs';
 import os from 'node:os';
-import { part, seeded } from './selftest-lib.mjs';
+import { part } from './selftest-lib.mjs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { spawnSync } from 'node:child_process';

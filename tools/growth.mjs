@@ -15,7 +15,7 @@ async function get(url, headers = {}) {
   } catch { return null; }
 }
 const gh = (p) => get(`${API}/repos/${repo}${p}`, { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) });
-const pick = (o, k) => o?.[k] ?? 'NOT_AVAILABLE';
+const pick = (o, k) => (Number.isFinite(o?.[k]) ? Number(o[k]) : 'NOT_AVAILABLE'); // numbers only: nothing else from the network is written
 
 const [info, views, clones, npm] = await Promise.all([gh(''), gh('/traffic/views'), gh('/traffic/clones'), get(`${NPM}/downloads/point/last-week/niyamsutra`)]);
 const record = {
