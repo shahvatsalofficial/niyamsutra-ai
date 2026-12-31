@@ -107,7 +107,13 @@
     "check:launch": "node tools/check-launch.mjs",
     "growth": "node tools/growth.mjs",
     "ai-questions": "node tools/ai-questions.mjs",
-    "precheck": "node tools/check-all.mjs --fast"
+    "precheck": "node tools/check-all.mjs --fast",
+    "check:syntax": "node tools/check-syntax.mjs",
+    "check:versions": "node tools/check-versions.mjs",
+    "check:deps": "node tools/check-deps.mjs",
+    "check:skills": "node tools/check-skills.mjs",
+    "check:pins": "node tools/check-pins.mjs",
+    "check:links": "node tools/check-links.mjs"
   },
   "keywords": [
     "agentic-sdlc",
@@ -142,5 +148,17 @@
   "homepage": "https://shahvatsalofficial.github.io/niyamsutra-ai/",
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "preflight": [
+    "check:syntax",
+    "check:versions",
+    "check:deps",
+    "check:skills",
+    "check:pins",
+    "check:ci-rules",
+    "check:links",
+    "check:data",
+    "check:launch",
+    "check:secrets"
+  ]
 }
