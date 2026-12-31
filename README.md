@@ -27,7 +27,7 @@ That prints a report on your project and installs nothing. Proof: in the [benchm
 [![npm](https://img.shields.io/npm/v/niyamsutra)](https://www.npmjs.com/package/niyamsutra)
 [![License](https://img.shields.io/badge/license-Apache--2.0-b4530f)](LICENSE)
 
-Version 0.3.0 · [Website and docs](https://shahvatsalofficial.github.io/niyamsutra-ai/) · [Quick start](documents/niyamsutra/02-quick-start.md) · [Proof](documents/samples/README.md) · [Benchmark results, with what was missed](documents/niyamsutra/18-benchmarks.md)
+Version 0.4.0 · [Website and docs](https://shahvatsalofficial.github.io/niyamsutra-ai/) · [Quick start](documents/niyamsutra/02-quick-start.md) · [Proof](documents/samples/README.md) · [Benchmark results, with what was missed](documents/niyamsutra/18-benchmarks.md)
 
 ## New here?
 

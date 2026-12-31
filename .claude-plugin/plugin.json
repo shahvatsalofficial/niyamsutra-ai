@@ -1,6 +1,6 @@
 {
   "name": "niyamsutra",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Core NiyamSutra skills and six agent roles. For the quality gate, human approval and git hooks, also run: npx niyamsutra init --light",
   "author": {
     "name": "Vatsal Shah",
