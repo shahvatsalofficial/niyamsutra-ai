@@ -24,6 +24,10 @@ Tests that need a browser use Chrome, Edge, Brave or Chromium on your machine (`
 - **A tool layout** (a new AI tool): `payload/scripts/gen.mjs` (build), `payload/scripts/toolcalls.mjs` (how to call a skill, tier), `tools/build-ready.mjs` (label); mark it `experimental` until someone has opened it in the real tool.
 - After changes: `npm run build && node tools/build-samples.mjs && node tools/build-site.mjs`.
 
+## Publishing needs a green gate
+
+The npm release and the website deploy first wait until CI, quality, security and CodeQL passed on the same commit. A red, cancelled or missing result stops them, also when you start the workflow by hand.
+
 ## Pull requests
 One concern per PR, tests included, the template filled in. Sign off every commit (`git commit -s`, Developer Certificate of Origin). Commit messages: `type(scope): summary` (feat, fix, docs, test, chore ...). If an AI tool wrote part of it, say so (`AI-Assisted: yes`); a person must have read every line.
 

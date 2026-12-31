@@ -17,5 +17,5 @@ const job = rel.slice(rel.indexOf('\n  release:'));
 const publish = job.indexOf('npm publish');
 ok(publish > 0 && ['node tests/selftest.mjs', 'node tests/package.mjs'].every((s) => job.indexOf(s) > 0 && job.indexOf(s) < publish), 'release tests before it publishes');
 ok(/github\.ref == 'refs\/heads\/main'/.test(job) && !/continue-on-error|always\(\)/.test(rel), 'release by hand: main only, and a failed step stops it');
-console.log('NOT_RUN: pages.yml has no gate step, so "pages refuses a red gate" is not proven');
+ok(/\n {4}needs: green\r?\n/.test(read('.github/workflows/pages.yml')), 'pages deploys only after a green gate');
 done('manual-path');
