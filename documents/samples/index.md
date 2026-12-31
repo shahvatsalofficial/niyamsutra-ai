@@ -29,7 +29,7 @@ Report: demo-shop\.niyamsutra\reports\niyamsutra-maturity.html
 $ npx niyamsutra init . --tools=claude,cursor
 NiyamSutra docs: folder map updated, 282 tool file(s) regenerated.
 
-NiyamSutra kit 0.3.0 installed in demo-shop
+NiyamSutra kit 0.4.0 installed in demo-shop
   files added: 224, refreshed: 0, kept (you edited): 0   git hooks: active (core.hooksPath=.githooks)
   tools: claude, cursor
   stack detected: - Node.js / JavaScript-TypeScript (npm)

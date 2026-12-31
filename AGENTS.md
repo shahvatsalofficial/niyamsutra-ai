@@ -35,7 +35,7 @@ Cursor reads `AGENTS.md`, Claude Code reads `CLAUDE.md`, Antigravity and Gemini 
 | `bin/`, `package.json` | The npm package `niyamsutra` (`npm run test:package`) |
 | `documents/` | Documentation and website. Edit `niyamsutra/*.md` (not 07, 11, 12: generated), then `node tools/build-samples.mjs; node tools/build-site.mjs`. Never edit the HTML |
 | `install.*`, `scan.*`, `one-click.mjs`, `projects.mjs`, `NiyamSutra-Setup.*` | Installers and scanners for a person to run |
-| `COMPLETE-GUIDE.*`, `SCAN-GUIDE.html`, `AUDIT-REPORT-v0.3.0.html`, `GETTING-STARTED.html` | Generated documents for developers and management |
+| `COMPLETE-GUIDE.*`, `SCAN-GUIDE.html`, `AUDIT-REPORT-v0.4.0.html`, `GETTING-STARTED.html` | Generated documents for developers and management |
 
 ## Rules
 
