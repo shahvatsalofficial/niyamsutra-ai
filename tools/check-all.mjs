@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: 2026 Vatsal Shah <https://shahvatsal.com>
 // `npm run check:all`: what the pull request workflows run, on your machine. Checks that need GitHub or Docker are NOT_RUN.
-// Usage: node tools/check-all.mjs [--list]
+// Usage: node tools/check-all.mjs [--list] [--fast]
+// --fast (`npm run precheck`): run before a push. Leaves out the full self-test, planted problems and sample rebuilds.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -13,6 +14,11 @@ export const STEPS = [
   'tests/package.mjs', 'tools/build-all.mjs', 'tools/build-samples.mjs', 'tools/build-site.mjs', 'tools/build-plugin.mjs',
   'tools/check-links.mjs', 'tests/accept/all.mjs', 'tools/check-coverage.mjs', 'tests/selftest.mjs', 'tests/planted.mjs',
 ];
+const SLOW = ['tools/build-all.mjs', 'tools/build-samples.mjs', 'tools/check-coverage.mjs', 'tests/selftest.mjs', 'tests/planted.mjs'];
+export const FAST = STEPS.filter((s) => !SLOW.includes(s));
+// a push check takes the cheap acceptance scripts plus the ones this branch changed; CI runs them all
+const CORE = ['check-all.mjs', 'ci-hardening.mjs', 'docs-hub.mjs', 'manual-path.mjs', 'seo.mjs', 'workflow-limits.mjs'];
+const quick = () => [...new Set([...CORE, ...spawnSync('git', ['diff', '--name-only', 'origin/main', '--', 'tests/accept'], { cwd: KIT, encoding: 'utf8', windowsHide: true }).stdout.split('\n').filter(Boolean).map((p) => path.basename(p))])];
 // these must leave the committed files as they are
 const SYNC = ['tools/build-site.mjs', 'tools/build-plugin.mjs'];
 export const CI_ONLY = {
@@ -59,15 +65,16 @@ const state = () => ['status --porcelain', 'diff'].map((a) => spawnSync('git', a
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--list')) { console.log(STEPS.join('\n')); process.exit(0); }
   const failed = uncovered().map((u) => `not in check:all: ${u}`);
-  for (const s of STEPS) {
+  const steps = process.argv.includes('--fast') ? FAST : STEPS;
+  for (const s of steps) {
     console.log(`\n== ${s}`);
     const before = SYNC.includes(s) ? state() : '';
-    if (spawnSync(process.execPath, [s], { cwd: KIT, stdio: 'inherit' }).status !== 0) failed.push(s);
+    if (spawnSync(process.execPath, s === 'tests/accept/all.mjs' && process.argv.includes('--fast') ? [s, '--clean', ...quick()] : [s], { cwd: KIT, stdio: 'inherit', windowsHide: true }).status !== 0) failed.push(s);
     else if (SYNC.includes(s) && state() !== before) failed.push(`${s}: committed files were out of date`);
   }
   console.log('');
   for (const name of Object.keys(CI_ONLY)) console.log(`NOT_RUN (CI only): ${name}`);
   for (const f of failed) console.log(`FAIL ${f}`);
-  console.log(failed.length ? `check:all: ${failed.length} failed` : `check:all: ${STEPS.length} local checks passed; the NOT_RUN checks are not covered`);
+  console.log(failed.length ? `check:all: ${failed.length} failed` : `check:all: ${steps.length} local checks passed; the NOT_RUN checks are not covered`);
   process.exit(failed.length ? 1 : 0);
 }

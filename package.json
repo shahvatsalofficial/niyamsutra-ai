@@ -106,7 +106,8 @@
     "check:data": "node tools/check-data.mjs",
     "check:launch": "node tools/check-launch.mjs",
     "growth": "node tools/growth.mjs",
-    "ai-questions": "node tools/ai-questions.mjs"
+    "ai-questions": "node tools/ai-questions.mjs",
+    "precheck": "node tools/check-all.mjs --fast"
   },
   "keywords": [
     "agentic-sdlc",
