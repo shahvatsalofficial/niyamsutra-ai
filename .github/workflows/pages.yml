@@ -18,6 +18,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       pages: write
@@ -35,3 +36,7 @@ jobs:
           path: documents
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # report only: a failed ping never fails the run
+      - name: Tell IndexNow which pages exist
+        continue-on-error: true
+        run: node tools/site/indexnow.mjs

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answers: AI coding agent questions | NiyamSutra AI</title>
+<meta name="description" content="Short answers on AI coding agents: secrets, quality gates, human approval and CI, with steps.">
+<meta name="author" content="Vatsal Shah">
+<link rel="canonical" href="https://shahvatsalofficial.github.io/niyamsutra-ai/answers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NiyamSutra AI">
+<meta property="og:title" content="Answers: AI coding agent questions | NiyamSutra AI">
+<meta property="og:description" content="Short answers on AI coding agents: secrets, quality gates, human approval and CI, with steps.">
+<meta property="og:url" content="https://shahvatsalofficial.github.io/niyamsutra-ai/answers.html">
+<meta name="twitter:title" content="Answers: AI coding agent questions | NiyamSutra AI">
+<meta name="twitter:description" content="Short answers on AI coding agents: secrets, quality gates, human approval and CI, with steps.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#FFFFFF">
+<meta property="og:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shahvatsalofficial.github.io/niyamsutra-ai/og.png">
+<meta name="twitter:image:alt" content="NiyamSutra AI: one rulebook for every AI coding agent">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.theme==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0D1321'}}catch{}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I stop an AI agent from committing secrets?","acceptedAnswer":{"@type":"Answer","text":"NiyamSutra AI scans each change for secrets in its gate, on your machine and in CI. It looks for known patterns, so it can miss some, and the benchmark lists the misses. Require the CI job in your branch rules, because local hooks can be skipped."}},{"@type":"Question","name":"How do I add a quality gate to Claude Code?","acceptedAnswer":{"@type":"Answer","text":"Run the installer with the Claude Code option. It writes rules, skills and hooks for Claude Code, and the gate checks your branch. Hooks are not a sandbox, so run the gate in CI as well."}},{"@type":"Question","name":"How do I make a person approve code an AI agent wrote?","acceptedAnswer":{"@type":"Answer","text":"A person runs the approve command in their own terminal. The approval is tied to the exact content and goes stale when the code changes. A typed name is a record, not a signature, so also require reviews on your code host."}},{"@type":"Question","name":"How do I run the same checks for AI-written code in CI?","acceptedAnswer":{"@type":"Answer","text":"The installer writes GitHub Actions workflows that run the same gate. For GitLab CI and Azure Pipelines you add the template yourself. A failed job blocks a merge only when your branch rules require it."}},{"@type":"Question","name":"How do I check how ready my repository is for AI coding agents?","acceptedAnswer":{"@type":"Answer","text":"Run the scan in your project folder. It reads the project without installing the kit, writes only its own report and lists the next steps."}}]},{"@type":"HowTo","name":"How do I stop an AI agent from committing secrets?","step":[{"@type":"HowToStep","text":"Install the kit in your project. npx niyamsutra init --tools=claude"},{"@type":"HowToStep","text":"Point git at the hooks of the kit. git config core.hooksPath .githooks"},{"@type":"HowToStep","text":"Run the gate on your branch before you push. npx niyamsutra gate"},{"@type":"HowToStep","text":"Make the CI gate job a required check on your main branch."}]},{"@type":"HowTo","name":"How do I add a quality gate to Claude Code?","step":[{"@type":"HowToStep","text":"Install the kit for Claude Code. npx niyamsutra init --tools=claude"},{"@type":"HowToStep","text":"Add your build, test and lint commands to the configuration file of the kit."},{"@type":"HowToStep","text":"Run the gate on your branch. npx niyamsutra gate"}]},{"@type":"HowTo","name":"How do I make a person approve code an AI agent wrote?","step":[{"@type":"HowToStep","text":"Commit the change on a branch and run the gate."},{"@type":"HowToStep","text":"Read the change, then approve it yourself, with your own name. npx niyamsutra approve code --reviewer \"Your Name\""},{"@type":"HowToStep","text":"Turn on required reviews on your code host."}]},{"@type":"HowTo","name":"How do I run the same checks for AI-written code in CI?","step":[{"@type":"HowToStep","text":"Install the kit and commit the files it adds. npx niyamsutra init --tools=claude"},{"@type":"HowToStep","text":"Push a branch and open a pull request, so the workflows run."},{"@type":"HowToStep","text":"Print the GitHub command that protects your main branch, then read it before you run it. npx niyamsutra protect"}]},{"@type":"HowTo","name":"How do I check how ready my repository is for AI coding agents?","step":[{"@type":"HowToStep","text":"Run the scan in your project folder. npx niyamsutra scan"},{"@type":"HowToStep","text":"Open the report it names and start with the first next step."}]},{"@type":"TechArticle","headline":"Answers","description":"Short answers on AI coding agents: secrets, quality gates, human approval and CI, with steps.","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/answers.html","author":{"@type":"Person","name":"Vatsal Shah"},"isPartOf":{"@type":"WebSite","name":"NiyamSutra AI","url":"https://shahvatsalofficial.github.io/niyamsutra-ai/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NiyamSutra AI","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/"},{"@type":"ListItem","position":2,"name":"All docs","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/docs.html"},{"@type":"ListItem","position":3,"name":"Answers","item":"https://shahvatsalofficial.github.io/niyamsutra-ai/answers.html"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand ns-brand" href="index.html"><img src="favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
+<button class="icon-btn theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button>
+<details class="menu"><summary class="icon-btn" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="Main"><ul>
+<li><a href="docs.html">All docs</a></li>
+<li><a href="niyamsutra/html/02-quick-start.html">Quick start</a></li>
+<li><a href="niyamsutra/html/17-scenarios.html">Scenarios</a></li>
+<li><a href="samples/index.html">Proof</a></li>
+<li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li>
+<li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li>
+</ul></nav></details>
+</div></header>
+<main id="main" class="wrap">
+<article><h1>Answers</h1><p class="lead">Short answers first, then the steps and where to check them.</p>
+<ul><li><a href="#stop-an-agent-committing-secrets">How do I stop an AI agent from committing secrets?</a></li><li><a href="#quality-gate-for-claude-code">How do I add a quality gate to Claude Code?</a></li><li><a href="#require-a-person-to-approve">How do I make a person approve code an AI agent wrote?</a></li><li><a href="#run-the-gate-in-ci">How do I run the same checks for AI-written code in CI?</a></li><li><a href="#check-a-repository-before-installing">How do I check how ready my repository is for AI coding agents?</a></li></ul>
+<section><h2 id="stop-an-agent-committing-secrets">How do I stop an AI agent from committing secrets?</h2>
+<p>NiyamSutra AI scans each change for secrets in its gate, on your machine and in CI. It looks for known patterns, so it can miss some, and the benchmark lists the misses. Require the CI job in your branch rules, because local hooks can be skipped.</p>
+<ol><li><p>Install the kit in your project.</p><div class="code"><pre tabindex="0"><code>npx niyamsutra init --tools=claude</code></pre><button class="copy" type="button">Copy</button></div></li><li><p>Point git at the hooks of the kit.</p><div class="code"><pre tabindex="0"><code>git config core.hooksPath .githooks</code></pre><button class="copy" type="button">Copy</button></div></li><li><p>Run the gate on your branch before you push.</p><div class="code"><pre tabindex="0"><code>npx niyamsutra gate</code></pre><button class="copy" type="button">Copy</button></div></li><li><p>Make the CI gate job a required check on your main branch.</p></li></ol>
+<p>Check it: <a href="niyamsutra/html/18-benchmarks.html">what the benchmark caught and missed</a>, <a href="samples/index.html">real output of a blocked secret</a></p></section>
+<section><h2 id="quality-gate-for-claude-code">How do I add a quality gate to Claude Code?</h2>
+<p>Run the installer with the Claude Code option. It writes rules, skills and hooks for Claude Code, and the gate checks your branch. Hooks are not a sandbox, so run the gate in CI as well.</p>
+<ol><li><p>Install the kit for Claude Code.</p><div class="code"><pre tabindex="0"><code>npx niyamsutra init --tools=claude</code></pre><button class="copy" type="button">Copy</button></div></li><li><p>Add your build, test and lint commands to the configuration file of the kit.</p></li><li><p>Run the gate on your branch.</p><div class="code"><pre tabindex="0"><code>npx niyamsutra gate</code></pre><button class="copy" type="button">Copy</button></div></li></ol>
+<p>Check it: <a href="niyamsutra/html/11-ai-tools.html">what each tool supports</a>, <a href="niyamsutra/html/09-quality-gate-and-approvals.html">what the gate checks</a></p></section>
+<section><h2 id="require-a-person-to-approve">How do I make a person approve code an AI agent wrote?</h2>
+<p>A person runs the approve command in their own terminal. The approval is tied to the exact content and goes stale when the code changes. A typed name is a record, not a signature, so also require reviews on your code host.</p>
+<ol><li><p>Commit the change on a branch and run the gate.</p></li><li><p>Read the change, then approve it yourself, with your own name.</p><div class="code"><pre tabindex="0"><code>npx niyamsutra approve code --reviewer &quot;Your Name&quot;</code></pre><button class="copy" type="button">Copy</button></div></li><li><p>Turn on required reviews on your code host.</p></li></ol>
+<p>Check it: <a href="niyamsutra/html/09-quality-gate-and-approvals.html#human-approval">how approval works</a>, <a href="samples/index.html">real output of a refused AI approval</a></p></section>
+<section><h2 id="run-the-gate-in-ci">How do I run the same checks for AI-written code in CI?</h2>
+<p>The installer writes GitHub Actions workflows that run the same gate. For GitLab CI and Azure Pipelines you add the template yourself. A failed job blocks a merge only when your branch rules require it.</p>
+<ol><li><p>Install the kit and commit the files it adds.</p><div class="code"><pre tabindex="0"><code>npx niyamsutra init --tools=claude</code></pre><button class="copy" type="button">Copy</button></div></li><li><p>Push a branch and open a pull request, so the workflows run.</p></li><li><p>Print the GitHub command that protects your main branch, then read it before you run it.</p><div class="code"><pre tabindex="0"><code>npx niyamsutra protect</code></pre><button class="copy" type="button">Copy</button></div></li></ol>
+<p>Check it: <a href="niyamsutra/html/13-ci-cd-and-releases.html">CI and releases</a></p></section>
+<section><h2 id="check-a-repository-before-installing">How do I check how ready my repository is for AI coding agents?</h2>
+<p>Run the scan in your project folder. It reads the project without installing the kit, writes only its own report and lists the next steps.</p>
+<ol><li><p>Run the scan in your project folder.</p><div class="code"><pre tabindex="0"><code>npx niyamsutra scan</code></pre><button class="copy" type="button">Copy</button></div></li><li><p>Open the report it names and start with the first next step.</p></li></ol>
+<p>Check it: <a href="samples/sample-maturity-report.html">a sample report</a>, <a href="niyamsutra/html/02-quick-start.html">quick start</a></p></section></article>
+</main>
+<footer><div class="wrap">
+<a class="brand ns-brand" href="index.html"><img src="favicon-mark.svg" alt="" width="30" height="30">NiyamSutra AI</a>
+<div class="cols">
+<div><p>Learn</p><ul><li><a href="docs.html">All docs</a></li><li><a href="niyamsutra/html/00-start-here.html">Start here</a></li><li><a href="niyamsutra/html/02-quick-start.html">Quick start</a></li><li><a href="niyamsutra/html/17-scenarios.html">Scenarios</a></li><li><a href="answers.html">Answers</a></li><li><a href="niyamsutra/html/15-troubleshooting-faq.html">FAQ</a></li></ul></div>
+<div><p>Check</p><ul><li><a href="samples/index.html">Real output</a></li><li><a href="niyamsutra/html/14-testing-and-proof.html">Test results</a></li><li><a href="niyamsutra/html/18-benchmarks.html">Benchmark</a></li><li><a href="niyamsutra/html/16-limits-and-glossary.html">Limits</a></li><li><a href="brand/index.html">Brand</a></li><li><a href="llms.txt">llms.txt</a></li></ul></div>
+<div><p>Project</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai">GitHub</a></li><li><a href="https://www.npmjs.com/package/niyamsutra">npm</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/releases">Releases</a></li><li><a href="whats-new.html">What's new</a></li><li><a href="contribute.html">Contribute</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/issues/new/choose">Report a problem</a></li></ul></div>
+<div><p>Legal</p><ul><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/LICENSE">Licence</a></li><li><a href="https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/DISCLAIMER.md">Disclaimer</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="security.html">Security</a></li></ul></div>
+</div>
+<p class="legal">NiyamSutra AI 0.3.0. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
+</div></footer>
+<script>
+const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'#0D1321':'#FFFFFF';try{localStorage.theme=n}catch{}};
+document.querySelector('.theme').addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));
+const m=document.querySelector('.menu'),wide=matchMedia('(min-width:56rem)'),fit=()=>{m.open=wide.matches};fit();wide.addEventListener('change',fit);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wide.matches)m.open=false});
+for(const b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.innerText);b.textContent='Copied'}catch{b.textContent='Select and copy'}setTimeout(()=>{b.textContent='Copy'},1800)});
+</script>
+</body>
+</html>

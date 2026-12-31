@@ -94,13 +94,14 @@ jobs:
         shell: bash
         env:
           NIYAMSUTRA_VISUAL: '1'
-        run: NIYAMSUTRA_SHOTS="$PWD/shots" node tests/accept/site-brand.mjs && node tests/accept/theme.mjs && node tests/accept/report-brand.mjs
+        run: NIYAMSUTRA_SHOTS="$PWD/shots" node tests/accept/site-brand.mjs && node tests/accept/theme.mjs && node tests/accept/report-brand.mjs && node tests/accept/benchmark-page.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "report-screenshots-${{ matrix.os }}", path: shots/ }
 
   action:
     name: reusable action on a planted fixture
+    timeout-minutes: 10
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

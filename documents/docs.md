@@ -1,0 +1,30 @@
+# All docs
+
+- [Start here](niyamsutra/html/00-start-here.md): Where to begin with NiyamSutra AI: what the kit does, and which chapter to read for your role.
+- [Executive overview](niyamsutra/html/01-executive-overview.md): The problem NiyamSutra AI solves for teams using AI coding tools, and what it does not promise.
+- [Quick start](niyamsutra/html/02-quick-start.md): Scan a project, install the kit, run the first gate and remove it again, step by step.
+- [Real-world scenarios](niyamsutra/html/17-scenarios.md): Eight everyday moments with AI coding agents and what the kit does in each one.
+- [How to use it](niyamsutra/html/03-how-to-use.md): How to use the skills for each stage of work, from the first idea to the release.
+- [Quality gate and approvals](niyamsutra/html/09-quality-gate-and-approvals.md): What the quality gate checks, what the command guard blocks and how a person approves a change.
+- [Configuration](niyamsutra/html/08-configuration.md): Every setting in the configuration file and how to change one safely.
+- [CI/CD and releases](niyamsutra/html/13-ci-cd-and-releases.md): Run the gate in CI, protect the main branch and ship a release.
+- [How to remove it](niyamsutra/html/20-remove-it.md): Remove NiyamSutra AI from a project: the commands to run and the files to check by hand.
+- [Functional specification](niyamsutra/html/04-functional-specification.md): What the kit must do: its goals, users, functions and the rules it enforces.
+- [Architecture](niyamsutra/html/06-architecture.md): The layers of NiyamSutra AI, what each one catches and which ones can be skipped.
+- [Technical reference](niyamsutra/html/05-technical-reference.md): Files, data formats and ledgers the kit writes, for people who extend or check it.
+- [AI tools and compatibility](niyamsutra/html/11-ai-tools.md): Which AI coding tools are supported, at what level, and which files the kit writes for each.
+- [Skills, roles and templates](niyamsutra/html/12-skills-and-roles.md): The list of skills, agent roles and document templates, generated from the source.
+- [Command reference](niyamsutra/html/07-cli-reference.md): Every niyamsutra command and option, generated from the command-line help.
+- [Security and privacy](niyamsutra/html/10-security-and-privacy.md): The protections in the kit, when data leaves your machine and what is not claimed.
+- [Testing and proof](niyamsutra/html/14-testing-and-proof.md): How the kit is tested, how to run the tests yourself and what they do not cover.
+- [Troubleshooting and FAQ](niyamsutra/html/15-troubleshooting-faq.md): Fixes for common problems and plain answers to common questions about NiyamSutra AI.
+- [Benchmark results](niyamsutra/html/18-benchmarks.md): What NiyamSutra AI caught, missed and wrongly blocked on its own set of test cases.
+- [Error messages and fixes](niyamsutra/html/18-error-help.md): Look up a block or gate failure by its id and see how to fix it.
+- [Limits, roadmap and glossary](niyamsutra/html/16-limits-and-glossary.md): Known limits, ideas for later and the meaning of the words used in these pages.
+- [What's new](whats-new.md): What changed in each release of NiyamSutra AI, newest first.
+- [Contribute](contribute.md): How to set up the source, run the tests and send a pull request to NiyamSutra AI.
+- [Security reporting](security.md): How to report a vulnerability in NiyamSutra AI privately, and what counts as one.
+- [Privacy](privacy.md): NiyamSutra AI collects nothing. See what stays on your machine and when data leaves it.
+- [Answers](answers.md): Short answers on AI coding agents: secrets, quality gates, human approval and CI, with steps.
+- [Proof](samples/index.md): Real output of NiyamSutra AI commands on a demo project.
+- [Brand](brand/index.md): Logo files and colours.

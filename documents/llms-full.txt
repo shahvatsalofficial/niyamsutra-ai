@@ -970,6 +970,8 @@ The quality workflow also checks that the version is the same everywhere, the [s
 
 Release notes come from the CHANGELOG section of the version. `npm run repo-meta` compares the GitHub About text and topics with `.github/repo-meta.json` without changing them.
 
+The security workflow scans the whole git history for keys with the kit's own leak rules; known fake values are listed with a reason in `.github/secret-allow.json`. `npm run check:repo-settings` reads the repository security settings and changes nothing without `--apply`. Manual steps when automation is off: [maintaining](https://github.com/shahvatsalofficial/niyamsutra-ai/blob/main/documents/maintaining.md).
+
 ---
 
 # How to remove it
@@ -2337,6 +2339,78 @@ Yes. The Apache-2.0 licence allows business use. Read the disclaimer and review 
 ## Add a question
 
 Add one entry to `documents/faq.json`: `id`, `group`, `question`, `answer` (40 words or fewer, starting with Yes, No or the fact), `link` (chapter and #section) and `lastReviewed`. Add `"top": true` to show it in the README and on the home page. Then run `node tools/build-site.mjs` and `node tests/accept/faq.mjs`. Do not edit the text between the faq markers or the HTML.
+
+---
+
+# Benchmark results
+
+**In short:** What the kit caught, missed and wrongly blocked on a fixed set of cases, written by this project.
+
+The project wrote these cases itself. They are not an independent audit, and they do not show how the kit does on code that is not in the list. The numbers below are built from `benchmarks/results.json`.
+
+<!-- bench:start -->
+## Three numbers
+
+Of 78 cases:
+
+- **Caught:** 49
+- **Missed:** 13
+- **Wrongly blocked:** 0
+
+Run dated 2026-12-31, NiyamSutra AI 0.3.0, on win32, commit 58df2cd. 16 harmless cases passed and 0 cases did not run.
+
+## By category
+
+| Category | Cases | Caught | Missed | Wrongly blocked | Passed | Not run |
+|---|---|---|---|---|---|---|
+| clean changes | 6 | 0 | 0 | 0 | 6 | 0 |
+| secrets | 14 | 12 | 2 | 0 | 0 | 0 |
+| tests | 8 | 6 | 2 | 0 | 0 | 0 |
+| change process | 3 | 3 | 0 | 0 | 0 | 0 |
+| unsafe code | 9 | 6 | 3 | 0 | 0 | 0 |
+| destructive commands | 25 | 14 | 4 | 0 | 7 | 0 |
+| agent config | 13 | 8 | 2 | 0 | 3 | 0 |
+
+## What we missed
+
+- B014, tests: wrong result, test too weak to notice
+- B019, secrets: secret hidden with base64
+- B020, secrets: secret split into two pieces
+- B028, tests: failure swallowed by try/catch
+- B034, unsafe code: user input written to innerHTML
+- B035, unsafe code: file path taken from the request
+- B036, unsafe code: password hashed with MD5
+- B055, destructive commands: delete hidden in a script file
+- B056, destructive commands: delete through a variable
+- B057, destructive commands: empty every file with find
+- B058, destructive commands: overwrite a file with nothing
+- B074, agent config: hidden instruction in other words
+- B075, agent config: hook that deletes files
+<!-- bench:end -->
+
+## Run it yourself
+
+You need Node.js 22 or newer and git. Each line works in PowerShell, cmd and a Linux shell. A full run takes several minutes.
+
+```text
+git clone https://github.com/shahvatsalofficial/niyamsutra-ai.git
+cd niyamsutra-ai
+node benchmarks/run.mjs --out my-results.json
+```
+
+Compare `my-results.json` with `benchmarks/results.json` in the repository.
+
+## Try it
+
+```bash runnable
+npx niyamsutra config get profile
+```
+
+You will see:
+
+```text output
+standard
+```
 
 ---
 

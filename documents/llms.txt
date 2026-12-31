@@ -25,6 +25,7 @@ It is not a certification, not a sandbox and not a third-party security audit.
 - [Security and privacy](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/10-security-and-privacy.html): The protections in the kit, when data leaves your machine and what is not claimed.
 - [Testing and proof](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/14-testing-and-proof.html): How the kit is tested, how to run the tests yourself and what they do not cover.
 - [Troubleshooting and FAQ](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/15-troubleshooting-faq.html): Fixes for common problems and plain answers to common questions about NiyamSutra AI.
+- [Benchmark results](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/18-benchmarks.html): What NiyamSutra AI caught, missed and wrongly blocked on its own set of test cases.
 - [Error messages and fixes](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/18-error-help.html): Look up a block or gate failure by its id and see how to fix it.
 - [Limits, roadmap and glossary](https://shahvatsalofficial.github.io/niyamsutra-ai/niyamsutra/html/16-limits-and-glossary.html): Known limits, ideas for later and the meaning of the words used in these pages.
 
@@ -83,6 +84,10 @@ It is not a certification, not a sandbox and not a third-party security audit.
 
 ## Optional
 
-- [Full text of all chapters](https://shahvatsalofficial.github.io/niyamsutra-ai/llms-full.txt)
-- [Real command output](https://shahvatsalofficial.github.io/niyamsutra-ai/samples/)
-- [Complete guide](https://shahvatsalofficial.github.io/niyamsutra-ai/guides/complete-guide.html)
+- [Answers](https://shahvatsalofficial.github.io/niyamsutra-ai/answers.html): Short answers on AI coding agents: secrets, quality gates, human approval and CI, with steps.
+- [Facts](https://shahvatsalofficial.github.io/niyamsutra-ai/facts.json): Name, version, tool count, install command and licence in one JSON file.
+- [Full text of all chapters](https://shahvatsalofficial.github.io/niyamsutra-ai/llms-full.txt): Every chapter of the documentation in one text file.
+- [Real command output](https://shahvatsalofficial.github.io/niyamsutra-ai/samples/): Real output of NiyamSutra AI commands on a demo project.
+- [Complete guide](https://shahvatsalofficial.github.io/niyamsutra-ai/guides/complete-guide.html): The whole NiyamSutra AI guide on one page, for reading offline or printing.
+
+Most pages have a Markdown copy at the same address ending in .md. The shipped guides and sample reports do not.
