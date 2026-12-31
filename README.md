@@ -125,6 +125,10 @@ A verdict first, then counts, what needs action, filters and search. Works on a 
 
 More: [known gaps, workarounds and flow diagrams](https://shahvatsalofficial.github.io/niyamsutra-ai/gaps.html).
 
+## Publishing needs a green gate
+
+The npm release and the website deploy first wait until CI, quality, security and CodeQL passed on the same commit. A red, cancelled or missing result stops them, also when you start the workflow by hand.
+
 ## More checks
 
 ### Files an agent cannot change
