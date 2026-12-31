@@ -11,7 +11,7 @@ for (const s of scripts) ok(fs.existsSync(path.join(root, s)), `${s} exists`);
 const npm = JSON.parse(read('package.json')).scripts;
 for (const [, s] of guide.matchAll(/\bnpm run ([\w:-]+)/g)) ok(npm[s], `npm run ${s} exists`);
 const started = [...guide.matchAll(/gh workflow run ([\w-]+\.yml)/g)].map((m) => m[1]);
-for (const f of new Set([...started, 'ci.yml', 'pages.yml', 'release.yml', 'security.yml'])) ok(/^ {2}workflow_dispatch:/m.test(read(`.github/workflows/${f}`)), `${f} can be started by hand`);
+for (const f of new Set([...started, 'ci.yml', 'gate.yml', 'pages.yml', 'release.yml', 'security.yml'])) ok(/^ {2}workflow_dispatch:/m.test(read(`.github/workflows/${f}`)), `${f} can be started by hand`);
 const rel = read('.github/workflows/release.yml');
 const job = rel.slice(rel.indexOf('\n  release:'));
 const publish = job.indexOf('npm publish');

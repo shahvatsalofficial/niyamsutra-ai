@@ -1,0 +1,8 @@
+%% title: Each result and the next step
+%% desc: What the exit code of a command means.
+flowchart TD
+A[Run: npx niyamsutra gate] -->|exit 0| B[No check failed. Read any WARN lines, then ask for approval]
+A -->|exit 1| C[A check failed. Read the report]
+C --> D[Look up the message with: npx niyamsutra explain]
+D --> E[Fix it and run the gate again]
+E --> A

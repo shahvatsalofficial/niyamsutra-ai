@@ -1,0 +1,7 @@
+%% title: What runs offline and what leaves your machine
+%% desc: Rules, hooks and the gate run locally. Data leaves only when you push or explicitly say yes.
+flowchart TD
+A[Offline: rules and skills in your repository] --> B[Offline: tool hooks, guard and git hooks]
+B --> C[Offline: the gate and its ledgers]
+C -->|you push| D[Leaves your machine: your code host receives the branch and CI runs the gate there]
+C -->|you run a sending command with --yes| E[Leaves your machine: only that request, recorded in an egress receipt]

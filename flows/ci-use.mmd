@@ -1,0 +1,8 @@
+%% title: What blocks a merge
+%% desc: The CI gate job blocks a merge only when your branch rules require it.
+flowchart TD
+A[Push a branch and open a pull request] --> B[CI runs: npx niyamsutra gate]
+B -->|exit 1| C[The job is red]
+C -->|the job is a required check| D[The merge is blocked]
+C -->|the job is not required| E[The merge is still possible]
+B -->|exit 0| F[The job is green. Required reviews, if you turned them on, still apply]

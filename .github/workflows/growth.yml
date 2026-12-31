@@ -1,0 +1,30 @@
+# Weekly, report only: records numbers as an artifact. Posts nothing and never runs on pull requests.
+name: growth record
+on:
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  record:
+    name: record stars, forks, downloads and traffic
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Record
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/growth.mjs growth.json
+      - name: Gap issue links, report only
+        continue-on-error: true
+        run: node scripts/check-gap-issues.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: growth-${{ github.run_id }}
+          path: growth.json
+          retention-days: 90

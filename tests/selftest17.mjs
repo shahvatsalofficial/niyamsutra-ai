@@ -6,6 +6,7 @@
 // Run: node tests/selftest17.mjs   (also run at the end of tests/selftest.mjs)
 import fs from 'node:fs';
 import os from 'node:os';
+import { part, seeded } from './selftest-lib.mjs';
 import path from 'node:path';
 import http from 'node:http';
 import { spawnSync } from 'node:child_process';
@@ -32,18 +33,21 @@ const maskCheck = (u) => browseMod.maskUrl(u);
 function proj(tools = 'claude') {
   const d = tmp('niyamsutra17-');
   const g = (...x) => run('git', x, d);
-  g('init', '-q', '-b', 'main'); g('config', 'user.email', 'dev@example.com'); g('config', 'user.name', 'Dev One');
-  fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3' }, null, 2) + '\n'); fs.writeFileSync(path.join(d, 'README.md'), '# demo\n');
-  g('add', '-A'); g('commit', '-qm', 'chore: init', '--no-verify');
-  const i = run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--tools=' + tools, '--no-git-config', '--quiet'], d);
-  g('add', '-A'); g('commit', '-qm', 'chore: install kit', '--no-verify');
+  const i = seeded('proj-' + tools, d, () => {
+    g('init', '-q', '-b', 'main'); g('config', 'user.email', 'dev@example.com'); g('config', 'user.name', 'Dev One');
+    fs.writeFileSync(path.join(d, 'package.json'), JSON.stringify({ name: 'demo', version: '1.2.3' }, null, 2) + '\n'); fs.writeFileSync(path.join(d, 'README.md'), '# demo\n');
+    g('add', '-A'); g('commit', '-qm', 'chore: init', '--no-verify');
+    const r = run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--tools=' + tools, '--no-git-config', '--quiet'], d);
+    g('add', '-A'); g('commit', '-qm', 'chore: install kit', '--no-verify');
+    return r;
+  });
   const A = (...x) => run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], d);
   const AE = (e, ...x) => run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), ...x], d, e);
   return { d, g, i, A, AE, has: (p) => fs.existsSync(path.join(d, p)), rd: (p) => fs.readFileSync(path.join(d, p), 'utf8'), wr: (p, t) => { fs.mkdirSync(path.dirname(path.join(d, p)), { recursive: true }); fs.writeFileSync(path.join(d, p), t); } };
 }
 
 // ---- skills, templates ----
-{
+if (part()) {
   const gx = groups.ungrouped();
   ok(gx.missing.length === 0 && gx.unknown.length === 0 && gx.duplicate.length === 0, 'every skill is in the catalog exactly once', JSON.stringify(gx));
   const sk = groups.skills();
@@ -60,7 +64,7 @@ function proj(tools = 'claude') {
 }
 
 // ---- brain ----
-{
+if (part()) {
   const p = proj('claude');
   p.wr('src/payments.js', '// charge a card and retry with backoff when the gateway is down\nexport async function chargeWithRetry(card, attempts = 5) {\n  for (let i = 0; i < attempts; i++) { try { return await gateway.charge(card); } catch (e) { await sleep(2 ** i * 100); } }\n}\n');
   p.wr('src/users.js', 'export const listUsers = () => db.query("select * from users");\nconst key = "AKIAIOSFODNN7EXAMPLE";\n');
@@ -84,7 +88,7 @@ function proj(tools = 'claude') {
 }
 
 // ---- security ----
-{
+if (part()) {
   const p = proj('claude');
   p.wr('.env', 'DB_PASSWORD=hunter2hunter2\n'); p.wr('src/a.js', 'const k = "AKIAIOSFODNN7EXAMPLE";\nel.innerHTML = userInput;\nconst r = eval(code);\n'); p.g('add', '-A', '-f');
   const bad = p.A('security');
@@ -111,7 +115,7 @@ function proj(tools = 'claude') {
 }
 
 // ---- merge queue (fake gh) ----
-{
+if (part()) {
   const p = proj('claude');
   const db = path.join(p.d, 'fakegh.json'); const ghjs = path.join(p.d, 'fakegh.js');
   fs.writeFileSync(db, JSON.stringify({ 11: { title: 'one' }, 12: { title: 'two' }, 13: { title: 'three', fail: true }, 14: { title: 'four' } }));
@@ -138,7 +142,7 @@ else process.exit(2);`);
 }
 
 // ---- release channels (upgrade from a git repository) ----
-{
+if (part()) {
   const src = tmp('niyamsutra17k-');
   for (const x of ['install.mjs', 'projects.mjs', 'payload', 'migrations']) fs.cpSync(path.join(KIT, x), path.join(src, x), { recursive: true });
   const g = (...x) => run('git', x, src);
@@ -164,7 +168,7 @@ else process.exit(2);`);
 }
 
 // ---- retro / health for many projects ----
-{
+if (part()) {
   const root = tmp('niyamsutra17m-');
   const mk = (name, kit) => { const d = path.join(root, name); fs.mkdirSync(d, { recursive: true }); run('git', ['init', '-q', '-b', 'main'], d); run('git', ['config', 'user.email', 'a@b.c'], d); run('git', ['config', 'user.name', 'Dev'], d); fs.writeFileSync(path.join(d, 'package.json'), '{}'); fs.writeFileSync(path.join(d, 'a.js'), 'x\n'); run('git', ['add', '-A'], d); run('git', ['commit', '-qm', 'feat: a', '--no-verify'], d); if (kit) { run(process.execPath, [path.join(KIT, 'install.mjs'), d, '--tools=claude', '--no-git-config', '--quiet'], d); run(process.execPath, [path.join(d, '.niyamsutra/scripts/niyamsutra.mjs'), 'config', 'set', 'commands.test', 'node -e "process.exit(0)"'], d); } return d; };
   mk('one', true); mk('two', true); mk('plain', false);
@@ -184,14 +188,14 @@ else process.exit(2);`);
 }
 
 // ---- config: browse keys are human-only ----
-{
+if (part()) {
   const p = proj('claude');
   ok(p.AE(AGENT, 'config', 'set', 'browse.allowedHosts', '["evil.test"]').code === 1 && p.A('config', 'set', 'browse.allowedHosts', '["good.test"]').code === 0 && p.AE(AGENT, 'config', 'set', 'upgrade.channel', 'main').code === 1, 'browse.* and upgrade.* settings are human-only');
 }
 
 // ---- the browser engine ----
 const exe = browseMod.findBrowser();
-if (!exe) ok(true, 'SKIPPED browser tests: no Chrome / Edge / Brave / Chromium found (set NIYAMSUTRA_BROWSER)');
+if (!part()) { /* another part runs the browser block */ } else if (!exe) ok(true, 'SKIPPED browser tests: no Chrome / Edge / Brave / Chromium found (set NIYAMSUTRA_BROWSER)');
 else {
   const html = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo shop</title><h1>Welcome</h1><a href="/about">About us</a> <button id="b" onclick="document.getElementById('o').textContent='clicked!'">Press me</button><p id="o"></p>
 <form onsubmit="event.preventDefault();document.getElementById('o').textContent='hello '+document.getElementById('n').value"><input id="n" placeholder="Your name"><input id="pw" type="password" placeholder="Password"><select id="s"><option>red</option><option>blue</option></select><button type="submit">Send</button></form>
@@ -292,7 +296,7 @@ else {
 }
 
 // documentation
-{
+if (part()) {
   const g = fs.readFileSync(path.join(KIT, 'payload/docs/complete-guide.md'), 'utf8');
   const skills = fs.readdirSync(path.join(KIT, 'payload/src/skills'));
   ok(/^## 26\./m.test(g) && /^## 27\./m.test(g) && /^## 28\./m.test(g) && /^## 29\./m.test(g), 'complete guide has sections 26-29');

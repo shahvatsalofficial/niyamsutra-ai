@@ -123,6 +123,8 @@ A verdict first, then counts, what needs action, filters and search. Works on a 
 - Developed on Windows. Linux is covered by CI, not by hands-on use. macOS is not tested.
 - This page describes the source on the main branch. The npm release can be older.
 
+More: [known gaps, workarounds and flow diagrams](https://shahvatsalofficial.github.io/niyamsutra-ai/gaps.html).
+
 ## More checks
 
 ### Files an agent cannot change

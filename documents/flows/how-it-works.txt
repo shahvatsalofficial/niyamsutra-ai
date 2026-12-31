@@ -1,0 +1,8 @@
+How one change moves through NiyamSutra
+The agent writes, the gate checks, a person approves, you merge.
+
+1. Your AI tool reads the shared rules and writes a change (next: step 2)
+2. Run: npx niyamsutra gate (exit 1, a check failed: step 3; exit 0, checks passed: step 4)
+3. Fix what the report names (next: step 2)
+4. A person reads the change and runs: npx niyamsutra approve code (next: step 5)
+5. Merge, keeping the report and the approval

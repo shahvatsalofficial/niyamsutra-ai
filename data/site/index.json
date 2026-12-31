@@ -1,0 +1,8 @@
+{
+  "gaps": "data/gaps.json",
+  "flows": ["flows/how-it-works.mmd", "flows/architecture.mmd", "flows/setup.mmd", "flows/ci-use.mmd", "flows/results.mmd"],
+  "scenarios": "data/scenarios.json",
+  "faq": "documents/faq.json",
+  "benchmark": "benchmarks/results.json",
+  "compare": "NOT_AVAILABLE"
+}

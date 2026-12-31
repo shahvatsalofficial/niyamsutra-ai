@@ -17,6 +17,8 @@ import * as more from './site/extra.mjs';
 import { link as glossaryLinks, terms, GLOSSARY } from './check-docs.mjs';
 import { KEY } from './site/indexnow.mjs';
 import { decodePng, encodePng } from '../payload/scripts/png.mjs';
+import { card } from './site/card.mjs';
+import * as flows from '../scripts/build-flows.mjs';
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(KIT, 'documents');
@@ -265,13 +267,26 @@ const iconLinks = (up) => `<link rel="icon" href="${up}favicon.ico" sizes="48x48
 <link rel="apple-touch-icon" href="${up}apple-touch-icon.png">
 <link rel="manifest" href="${up}site.webmanifest">
 <meta name="theme-color" content="${LIGHT.paper}">`;
-const CARD = `<meta property="og:image" content="${SITE}og.png">
+// one share card per page: the home page keeps og.png, the others get the logo plus their title
+const OG = fs.readFileSync(path.join(DOCS, 'og.png'));
+function shareCard(rel, title) {
+  const name = rel === 'index.html' ? '' : `cards/${rel.replace(/\.html$/, '').replace(/\//g, '-')}.png`;
+  const text = title.replace(/ \| NiyamSutra AI$/, '');
+  if (name) { fs.mkdirSync(path.join(DOCS, 'cards'), { recursive: true }); fs.writeFileSync(path.join(DOCS, name), card(OG, text, DARK.ink)); }
+  const image = SITE + (name || 'og.png'), alt = esc(name ? `NiyamSutra AI: ${text}` : CARD_ALT);
+  return `<meta property="og:image" content="${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${CARD_ALT}">
+<meta property="og:image:alt" content="${alt}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="${SITE}og.png">
-<meta name="twitter:image:alt" content="${CARD_ALT}">`;
+<meta name="twitter:image" content="${image}">
+<meta name="twitter:image:alt" content="${alt}">`;
+}
+// plain links to the share forms: no script, no tracking parameter
+function shareLinks(url, title) {
+  const u = encodeURIComponent(url), t = encodeURIComponent(title);
+  return `<p class="share">Share this page: <a href="https://news.ycombinator.com/submitlink?u=${u}&amp;t=${t}">Hacker News</a> <a href="https://www.reddit.com/submit?url=${u}&amp;title=${t}">Reddit</a> <a href="https://www.linkedin.com/sharing/share-offsite/?url=${u}">LinkedIn</a></p>`;
+}
 // runs before first paint: light unless the reader chose dark
 const BOOT = `<script>try{if(localStorage.theme==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='${DARK.paper}'}}catch{}</script>`;
 const TOGGLE = `const d=document.documentElement.dataset,t=document.querySelector('meta[name="theme-color"]'),set=n=>{d.theme=n;t.content=n==='dark'?'${DARK.paper}':'${LIGHT.paper}';try{localStorage.theme=n}catch{}};`;
@@ -316,7 +331,8 @@ function page({ file, title, description, body, ld, home = false }) {
 <meta name="author" content="Vatsal Shah">
 ${social(url, title, description, ld && !home ? 'article' : 'website')}
 ${iconLinks(up)}
-${CARD}
+${shareCard(path.relative(DOCS, file).replace(/\\/g, '/'), title)}
+<link rel="alternate" type="application/rss+xml" title="NiyamSutra AI releases" href="${up}releases.xml">
 <link rel="stylesheet" href="${up}style.css">
 ${BOOT}
 ${ld ? ldScript(ld) : ''}
@@ -339,11 +355,12 @@ ${brand(up)}
 ${body}
 </main>
 <footer><div class="wrap">
+${shareLinks(url, title)}
 ${brand(up)}
 <div class="cols">
 ${col('Learn', [['All docs', HUB], ['Start here', 'niyamsutra/html/00-start-here.html'], ['Quick start', 'niyamsutra/html/02-quick-start.html'], ['Scenarios', 'niyamsutra/html/17-scenarios.html'], ['Answers', 'answers.html'], ['FAQ', 'niyamsutra/html/15-troubleshooting-faq.html']])}
-${col('Check', [['Real output', 'samples/index.html'], ['Test results', 'niyamsutra/html/14-testing-and-proof.html'], ['Benchmark', 'niyamsutra/html/18-benchmarks.html'], ['Limits', 'niyamsutra/html/16-limits-and-glossary.html'], ['Brand', 'brand/index.html'], ['llms.txt', 'llms.txt']])}
-${col('Project', [['GitHub', REPO], ['npm', 'https://www.npmjs.com/package/niyamsutra'], ['Releases', REPO + '/releases'], ["What's new", 'whats-new.html'], ['Contribute', 'contribute.html'], ['Report a problem', REPO + '/issues/new/choose']])}
+${col('Check', [['Real output', 'samples/index.html'], ['Test results', 'niyamsutra/html/14-testing-and-proof.html'], ['Benchmark', 'niyamsutra/html/18-benchmarks.html'], ['Limits', 'niyamsutra/html/16-limits-and-glossary.html'], ['Brand', 'brand/index.html'], ['Gaps and flows', 'gaps.html'], ['llms.txt', 'llms.txt']])}
+${col('Project', [['GitHub', REPO], ['npm', 'https://www.npmjs.com/package/niyamsutra'], ['Releases', REPO + '/releases'], ["What's new", 'whats-new.html'], ['Release feed', 'releases.xml'], ['Contribute', 'contribute.html'], ['Report a problem', REPO + '/issues/new/choose']])}
 ${col('Legal', [['Licence', REPO + '/blob/main/LICENSE'], ['Disclaimer', REPO + '/blob/main/DISCLAIMER.md'], ['Privacy', 'privacy.html'], ['Security', 'security.html']])}
 </div>
 <p class="legal">NiyamSutra AI ${VERSION}. Apache-2.0. Created by <a href="https://shahvatsal.com">Vatsal Shah</a>. Provided as is, without warranty. Not a certification or a security audit. Product names belong to their owners; no affiliation is implied.</p>
@@ -452,9 +469,9 @@ function brandCopy(html, up, rel) {
     // wide tables and code scroll sideways, so the keyboard must reach them
     .replace(/<(pre|table)(?=[\s>])(?![^<>]*tabindex)/g, '<$1 tabindex=0')
     .replace('<html lang="en">', '<html lang="en" data-theme="light">')
-    .replace('</head>', () => part(`${iconLinks(up)}\n${CARD}\n${meta}\n<style>${COPY_CSS}</style>\n${BOOT}`) + '\n</head>')
+    .replace('</head>', () => part(`${iconLinks(up)}\n${shareCard(rel, title)}\n${meta}\n<style>${COPY_CSS}</style>\n${BOOT}`) + '\n</head>')
     .replace(/<body[^<>]*>/, (b) => b + (own ? '' : '\n' + part(`<header class="ns-bar">${brand(up)}${hub}<button type="button" class="ns-theme">Light / dark</button></header>`)))
-    .replace('</body>', () => part(`${own ? `<nav class="ns-bar" aria-label="Website">${hub}</nav>` : `<footer class="ns-bar">${brand(up)}</footer>`}<script>(()=>{${TOGGLE}document.querySelector('.ns-theme')?.addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));document.querySelector('#theme')?.addEventListener('click',()=>set(d.theme))})()</script>`) + '\n</body>');
+    .replace('</body>', () => part(`<div class="ns-bar">${shareLinks(url, title)}</div>${own ? `<nav class="ns-bar" aria-label="Website">${hub}</nav>` : `<footer class="ns-bar">${brand(up)}</footer>`}<script>(()=>{${TOGGLE}document.querySelector('.ns-theme')?.addEventListener('click',()=>set(d.theme==='dark'?'light':'dark'));document.querySelector('#theme')?.addEventListener('click',()=>set(d.theme))})()</script>`) + '\n</body>');
 }
 for (const f of ['samples/sample-gate-report.html', 'samples/sample-maturity-report.html']) if (fs.existsSync(path.join(DOCS, f))) wr(path.join(DOCS, f), brandCopy(rd(DOCS, f), '../', f));
 const PHONE = '@media (max-width:44rem){body{overflow-wrap:anywhere}main,body>div{max-width:100%}table{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-wrap:normal}pre{overflow-x:auto;max-width:100%}img,svg{max-width:100%;height:auto}nav a,summary{display:inline-block;min-height:44px;padding:.65rem 0}}';
@@ -612,6 +629,32 @@ urls.push(page({
 mdCopy('answers.md', more.answersMarkdown());
 mdCopy('brand/index.md', `# Brand\n\nThe logo and colours of NiyamSutra AI.\n\n${Object.entries(tokens.colors).map(([n, c]) => `- ${n}: ${c}`).join('\n')}`);
 
+// gaps and flows, from data/gaps.json and flows/*.mmd
+flows.build(KIT);
+const gaps = JSON.parse(rd(KIT, 'data/gaps.json'));
+const flowList = flows.FLOWS.map((name) => ({ name, ...flows.parse(rd(KIT, 'flows', name + '.mmd')) }));
+const gapsUrl = SITE + 'gaps.html';
+urls.push(page({
+  file: path.join(DOCS, 'gaps.html'),
+  title: 'Known gaps and flows | NiyamSutra AI',
+  description: describe('gaps'),
+  ld: { '@context': 'https://schema.org', '@graph': docLd(gapsUrl, 'Known gaps and flows', describe('gaps')) },
+  body: `<article><h1>Known gaps and flows</h1><p class="lead">What the kit does not do, and how the main steps go.</p>
+<h2 id="gaps">Gaps</h2>
+${gaps.map((g) => `<h3 id="${g.id}">${esc(g.missing)}</h3><p>${inline(g.why)} Workaround: ${inline(g.workaround)} Planned: ${g.planned ? 'yes' : 'no'}.</p>`).join('\n')}
+<h2 id="flows">Flows</h2>
+${flowList.map((f) => `<h3 id="${f.name}">${esc(f.title)}</h3><figure><img src="flows/${f.name}.svg" alt="${esc(f.desc)}" loading="lazy"></figure><details><summary>Text version</summary><ol>${f.steps.map((s) => `<li>${esc(s.label)}${s.next.length ? ` (${esc(s.next.join('; '))})` : ''}</li>`).join('')}</ol></details>`).join('\n')}</article>`,
+}));
+mdCopy('gaps.md', `# Known gaps and flows\n\n${gaps.map((g) => `- ${g.missing}. ${g.why} Workaround: ${g.workaround} Planned: ${g.planned ? 'yes' : 'no'}.`).join('\n')}\n\n${flowList.map((f) => `\`\`\`text\n${flows.textOf(f).trim()}\n\`\`\``).join('\n\n')}`);
+
+// RSS feed of releases, from CHANGELOG.md
+const releases = [...rd(KIT, 'CHANGELOG.md').matchAll(/^## \[(\d[^\]]*)\] - (\d{4}-\d\d-\d\d)\n([\s\S]*?)(?=^## |(?![\s\S]))/gm)];
+wr(path.join(DOCS, 'releases.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>NiyamSutra AI releases</title><link>${SITE}whats-new.html</link><description>Releases of NiyamSutra AI, from its changelog.</description>
+${releases.map(([, v, date, text]) => `<item><title>NiyamSutra AI ${v}</title><link>${SITE}whats-new.html</link><guid isPermaLink="false">niyamsutra-${v}</guid><pubDate>${new Date(date + 'T00:00:00Z').toUTCString()}</pubDate><description>${esc(text.trim())}</description></item>`).join('\n')}
+</channel></rss>
+`);
+
 // docs hub: every page, listed from what was built
 const list = (heading, items) => `<h2 id="${slug(heading)}">${heading}</h2>\n<ul>${items.map(([href, label, note]) => `<li><a href="${href}">${esc(label)}</a>: ${esc(note)}</li>`).join('')}</ul>`;
 const chapterItem = (c) => [`niyamsutra/html/${c.name}.html`, c.title, c.description];
@@ -622,7 +665,7 @@ urls.push(page({
   ld: { '@context': 'https://schema.org', '@graph': docLd(SITE + HUB, 'All docs', describe('docs')) },
   body: `<article><h1>All docs</h1><p class="lead">Every page on this website.</p>
 ${GROUPS.map(([g, ids]) => list(g, chapters.filter((c) => ids.includes(c.name.slice(0, 2))).map(chapterItem))).join('\n')}
-${list('Project', [['index.html', 'Home', 'What NiyamSutra AI is, in one page.'], ['answers.html', 'Answers', describe('answers')], ...PROJECT.map(([n, t]) => [`${n}.html`, t, describe(n, t)]), ['brand/index.html', 'Brand', 'Logo files and colours.']])}
+${list('Project', [['index.html', 'Home', 'What NiyamSutra AI is, in one page.'], ['answers.html', 'Answers', describe('answers')], ...PROJECT.map(([n, t]) => [`${n}.html`, t, describe(n, t)]), ['gaps.html', 'Known gaps and flows', describe('gaps')], ['brand/index.html', 'Brand', 'Logo files and colours.']])}
 ${list('Guides and real output', [['samples/index.html', 'Proof', 'Real command output from a demo project.'], ...reports.map((r) => [r.rel, r.title, r.description])])}</article>`,
 }));
 
@@ -649,6 +692,7 @@ ${PROJECT.map(([n, t]) => `- [${t}](${SITE}${n}.html): ${describe(n, t)}`).join(
 ## Optional
 
 - [Answers](${SITE}answers.html): ${describe('answers')}
+- [Known gaps and flows](${SITE}gaps.html): ${describe('gaps')}
 - [Facts](${SITE}facts.json): Name, version, tool count, install command and licence in one JSON file.
 - [Full text of all chapters](${SITE}llms-full.txt): Every chapter of the documentation in one text file.
 - [Real command output](${SITE}samples/): ${samplesAbout}
@@ -685,6 +729,7 @@ function sourceOf(rel) {
   const chapter = /^niyamsutra\/html\/(.*)\.html$/.exec(rel), project = PROJECT.find(([n]) => rel === n + '.html');
   if (chapter) return `documents/niyamsutra/${chapter[1]}.md`;
   if (project) return project[2];
+  if (rel === 'gaps.html') return 'data/gaps.json';
   if (rel === 'answers.html') return 'documents/questions.json';
   return rel.startsWith('guides/') ? 'payload/docs/' + path.basename(rel) : 'tools/build-site.mjs';
 }

@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import os from 'node:os';
+import { part } from './selftest-lib.mjs';
 import path from 'node:path';
 // text between tags, without the tags
 const noTags = (h) => h.split('<').map((part, i) => (i ? part.slice(part.indexOf('>') + 1) : part)).join('');
@@ -43,15 +44,15 @@ const mk = (installArgs = [], pre = () => {}) => {
 };
 
 // ---- only the IDEs / AI tools the team uses ----
-{
+if (part()) {
   const p = mk();
   ok(JSON.stringify(p.cfg().tools) === '["agents"]' && p.E('AGENTS.md') && !p.E('CLAUDE.md') && !p.E('.cursor') && !p.E('.kiro') && !p.E('GEMINI.md'), 'no AI tool in the repo: only the shared AGENTS.md is generated (not all 16 tools)', JSON.stringify(p.cfg().tools));
 }
-{
+if (part()) {
   const p = mk([], (d) => fs.mkdirSync(path.join(d, '.cursor'), { recursive: true }));
   ok(p.cfg().tools.includes('cursor') && p.E('.cursor/rules/niyamsutra-core.mdc') && !p.E('CLAUDE.md'), 'a tool that is already in the repo (.cursor) is detected and gets files; others do not', JSON.stringify(p.cfg().tools));
 }
-{
+if (part()) {
   const p = mk(['--tools=claude,cursor']);
   p.F('CLAUDE.md', '# My own notes\n\n' + p.R('CLAUDE.md'));
   ok(p.E('.claude/skills/niyamsutra-docgen/SKILL.md') && p.E('.cursor/rules/niyamsutra-core.mdc'), '--tools gives exactly those tools');
@@ -62,13 +63,13 @@ const mk = (installArgs = [], pre = () => {}) => {
   const q = p.A('setup');
   ok(q.code === 0 && /ASK THE USER/.test(q.out) && /GitHub Enterprise|enterprise-cloud/.test(q.out) && /--tools=/.test(q.out), 'setup without flags in a script prints the questions an AI tool must ask', q.out);
 }
-{
+if (part()) {
   const p = mk(['--tools=claude']);
   p.F('src/x.js', 'x');
 }
 
 // ---- platform questions: UNKNOWN is not MISSING, declared/central answers are honoured ----
-{
+if (part()) {
   const p = mk(['--tools=claude']);
   p.g('remote', 'add', 'origin', 'https://github.com/acme/demo.git');
   const a = p.item('2B.protection');
@@ -88,7 +89,7 @@ const mk = (installArgs = [], pre = () => {}) => {
   const m = p.A('maturity', '--no-gh');
   ok(!/UNKNOWN \(\d+, not counted\): [^\n]*2B\.ci/.test(m.out), 'answered items are no longer unknown', m.out);
 }
-{
+if (part()) {
   const p = mk(['--tools=claude']);
   // unknown is excluded from the score: same score whether the unknown item exists or is "na"
   p.g('remote', 'add', 'origin', 'https://gitlab.com/acme/demo.git');
@@ -98,7 +99,7 @@ const mk = (installArgs = [], pre = () => {}) => {
 }
 
 // ---- hooks matrix ----
-{
+if (part()) {
   const p = mk(['--tools=claude']);
   let h = p.item('1A.hooks');
   ok(Array.isArray(h.details) && h.details.length >= 5 && h.details.some((l) => /Commit message format/.test(l)) && h.details.some((l) => /Secret scan/.test(l)) && h.details.some((l) => /Push guard/.test(l)) && h.details.some((l) => /Branch naming/.test(l)), 'hooks check lists every capability (commit message, secrets, push guard, branch name)', JSON.stringify(h));
@@ -116,7 +117,7 @@ const mk = (installArgs = [], pre = () => {}) => {
 }
 
 // ---- project review ----
-{
+if (part()) {
   const p = mk(['--tools=claude'], (d) => {
     fs.mkdirSync(path.join(d, 'docs'), { recursive: true });
     fs.writeFileSync(path.join(d, 'docs/architecture.md'), '# Arch\n\n```mermaid\ngraph TD; A-->B\n```\n');
@@ -145,7 +146,7 @@ const mk = (installArgs = [], pre = () => {}) => {
 }
 
 // ---- document generator ----
-{
+if (part()) {
   const p = mk(['--tools=claude'], (d) => {
     fs.writeFileSync(path.join(d, 'tailwind.config.js'), "module.exports = { theme: { extend: { colors: { primary: '#7c3aed', accent: '#f59e0b' } } } };\n");
     fs.mkdirSync(path.join(d, 'docs'), { recursive: true });
@@ -182,7 +183,7 @@ const mk = (installArgs = [], pre = () => {}) => {
 }
 
 // ---- round-4 audit regressions ----
-{
+if (part()) {
   const p = mk(['--tools=claude,cursor']);
   const agent = spawnSync(process.execPath, [path.join(p.d, '.niyamsutra/scripts/niyamsutra.mjs'), 'setup', '--declare=branchProtection'], { cwd: p.d, encoding: 'utf8', env: { ...env, CLAUDECODE: '1' } });
   ok(agent.status === 1 && /HUMAN decision/.test((agent.stdout || '') + (agent.stderr || '')) && !(p.cfg().platform.declared || {}).branchProtection, 'R4-002 platform answers cannot be declared from an AI agent shell', agent.stdout + agent.stderr);
@@ -197,7 +198,7 @@ const mk = (installArgs = [], pre = () => {}) => {
   const mm = p.A('maturity', '--no-gh', '--min-level', '2');
   ok(mm.code === 1, 'R4-003 --min-level does not pass while checks at that level are UNKNOWN', mm.out);
 }
-{
+if (part()) {
   const p = mk(['--tools=claude']);
   p.g('config', '--unset', 'core.hooksPath');
   p.F('package.json', JSON.stringify({ devDependencies: { secretlint: '1', 'conventional-changelog': '1' } }));
@@ -213,7 +214,7 @@ const mk = (installArgs = [], pre = () => {}) => {
   p.A('project-review');
   ok(!/marketing\.svg/.test(p.R('.niyamsutra/reports/project-review.md')), 'R4-015 marketing.svg is not mistaken for a logo');
 }
-{
+if (part()) {
   const p = mk(['--tools=claude'], (d) => {
     for (let i = 0; i < 400; i++) { fs.mkdirSync(path.join(d, 'aaa/d' + i), { recursive: true }); fs.writeFileSync(path.join(d, 'aaa/d' + i + '/f.txt'), 'x'); }
     fs.mkdirSync(path.join(d, 'docs'), { recursive: true });
@@ -225,7 +226,7 @@ const mk = (installArgs = [], pre = () => {}) => {
   ok(/Architecture \/ design documents \| found/.test(rep) && /API specification \| found/.test(rep), 'R4-009 a huge folder does not hide docs/ or the API spec', rep);
   ok(!/pull_request_template/.test(p.R('.niyamsutra/reports/project-review.json')), 'R4-021 the kit own PR template is not counted as project documentation');
 }
-{
+if (part()) {
   const p = mk(['--tools=claude']);
   const n = p.A('doc', 'new', '--type', 'flow', '--level', '1', '--title', '支付流程');
   const n2 = p.A('doc', 'new', '--type', 'flow', '--level', '1', '--title', '订单流程');
@@ -238,7 +239,7 @@ const mk = (installArgs = [], pre = () => {}) => {
   ok(!/javascript:/i.test(html) && /href="https:\/\/example\.com\/a"/.test(html) && !/data:text\/html/.test(html), 'R4-011 javascript: and data: links are neutralised in the HTML');
   ok(p.A('doc', 'html', 'docs/x.md', '--force', '--out', '../escape.html').code === 1 && p.A('doc', 'new', '--type', 'flow', '--level', '1', '--title', 'Zed', '--out', '.niyamsutra/scripts/zz.mjs').code === 1 && p.A('doc', 'new', '--type', 'flow', '--level', '1', '--title', 'Zed', '--out', '.git/zz.md').code === 1, 'R4-012 output paths stay inside the project and out of .git / .niyamsutra');
 }
-{
+if (part()) {
   const p = mk(['--tools=claude,cursor']);
   const c = p.cfg(); delete c.tools; delete c.platform; delete c.docs; p.F('.niyamsutra/niyamsutra.config.json', JSON.stringify(c, null, 2));
   const r = run(process.execPath, [path.join(KIT, 'install.mjs'), p.d, '--quiet'], p.d);
@@ -246,7 +247,7 @@ const mk = (installArgs = [], pre = () => {}) => {
 }
 
 // ---- many projects in one folder; complete guide ----
-{
+if (part()) {
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra14m-'))); cleanup.push(root);
   for (const [d, files] of Object.entries({ shop: { 'package.json': '{}', 'src/a.js': 'x' }, api: { 'requirements.txt': 'x', 'main.py': 'x=1' }, 'group/tool': { 'go.mod': 'module x' }, notes: { 'a.txt': 'hi' }, 'node_modules/dep': { 'package.json': '{}' } })) for (const [n, c] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(root, d, n)), { recursive: true }); fs.writeFileSync(path.join(root, d, n), c); }
   run('git', ['init', '-q', '-b', 'main'], path.join(root, 'shop'));
@@ -263,7 +264,7 @@ const mk = (installArgs = [], pre = () => {}) => {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra14e-')); cleanup.push(empty);
   ok(run(process.execPath, [path.join(KIT, 'scan.mjs'), empty, '--all', '--no-gh'], KIT).code === 1, 'a folder with no project at all with --all says so (exit 1)');
 }
-{
+if (part()) {
   const guide = fs.readFileSync(path.join(KIT, 'payload/docs/complete-guide.md'), 'utf8');
   const map = fs.readFileSync(path.join(KIT, 'payload/scripts/niyamsutra.mjs'), 'utf8');
   const cmds = [...map.matchAll(/^  ([a-z-]+)(?: \[|\s{2,}| [a-z<|])/gm)].map((m) => m[1]).filter((c) => !['gen'].includes(c) || true);
@@ -273,7 +274,7 @@ const mk = (installArgs = [], pre = () => {}) => {
 }
 
 // ---- native skills / agents / workflows / commands per tool ----
-{
+if (part()) {
   const d = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra14n-'))); cleanup.push(d);
   run('git', ['init', '-q', '-b', 'main'], d); fs.writeFileSync(path.join(d, 'package.json'), '{}');
   const ALLTOOLS = 'claude,cursor,kiro,antigravity,copilot,windsurf,agents,cline,roo,continue,amazonq,augment,trae,junie,zed,aider';
@@ -296,7 +297,7 @@ const mk = (installArgs = [], pre = () => {}) => {
 }
 
 // ---- per-tool commands in the maturity report, install in many projects, guides in sync ----
-{
+if (part()) {
   const { TOOL_CALLS, TOOL_ORDER } = await import(pathToFileURL(path.join(KIT, 'payload/scripts/toolcalls.mjs')).href);
   const { ALL } = await import(pathToFileURL(path.join(KIT, 'payload/scripts/gen.mjs')).href);
   ok(TOOL_ORDER.length === ALL.length && ALL.every((t) => TOOL_CALLS[t] && TOOL_ORDER.includes(t)), 'toolcalls.mjs knows every tool the generator supports');
@@ -316,7 +317,7 @@ const mk = (installArgs = [], pre = () => {}) => {
   const b = mk('');
   ok(/No tools chosen yet/.test(b.html) && /setup --tools=/.test(b.html), 'no tools chosen: the report says how to choose (and lists every tool until then)');
 }
-{
+if (part()) {
   const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra14i-'))); cleanup.push(root);
   for (const [d, n] of [['one', 'package.json'], ['two', 'go.mod'], ['grp/three', 'pom.xml'], ['docs', 'a.txt']]) { fs.mkdirSync(path.join(root, d), { recursive: true }); fs.writeFileSync(path.join(root, d, n), 'x'); }
   const IN = (...x) => run(process.execPath, [path.join(KIT, 'install.mjs'), root, ...x, '--no-git-config'], KIT);
@@ -336,7 +337,7 @@ const mk = (installArgs = [], pre = () => {}) => {
   const r4 = run(process.execPath, [path.join(KIT, 'install.mjs'), fs.mkdtempSync(path.join(os.tmpdir(), 'niyamsutra14z-')), '--all', '--no-git-config'], KIT);
   ok(r4.code === 1 && /no project found/.test(r4.out), '--all in a folder with no project says so (exit 1)', r4.out);
 }
-{
+if (part()) {
   const { TOOL_ORDER } = await import(pathToFileURL(path.join(KIT, 'payload/scripts/toolcalls.mjs')).href);
   const rd = (p) => fs.readFileSync(path.join(KIT, p), 'utf8');
   for (const [name, files] of [['Getting Started', ['payload/docs/getting-started.html', 'GETTING-STARTED.html']], ['User Guide', ['payload/docs/user-guide.html', 'NiyamSutra-Developer-Guide.html']], ['Complete Guide', ['payload/docs/complete-guide.html', 'COMPLETE-GUIDE.html', 'COMPLETE-GUIDE.md']]]) {
@@ -348,7 +349,7 @@ const mk = (installArgs = [], pre = () => {}) => {
 }
 
 // ---- scan guide and metadata ----
-{
+if (part()) {
   const r = run(process.execPath, [path.join(KIT, 'tools/build-scan-doc.mjs')], KIT);
   ok(r.code === 0 && /checks documented/.test(r.out), 'scan guide builds: every maturity check has a "how it is detected" text', r.out);
   const html = fs.readFileSync(path.join(KIT, 'payload/docs/scan-guide.html'), 'utf8');

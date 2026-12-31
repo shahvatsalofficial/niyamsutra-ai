@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const STEPS = [
-  'tools/check-syntax.mjs', 'tools/check-versions.mjs', 'tools/check-deps.mjs', 'tools/check-skills.mjs', 'tools/check-pins.mjs', 'tools/secret-scan.mjs',
+  'tools/check-syntax.mjs', 'tools/check-versions.mjs', 'tools/check-deps.mjs', 'tools/check-skills.mjs', 'tools/check-pins.mjs', 'tools/check-ci-rules.mjs', 'tools/secret-scan.mjs',
   'tests/package.mjs', 'tools/build-all.mjs', 'tools/build-samples.mjs', 'tools/build-site.mjs', 'tools/build-plugin.mjs',
   'tools/check-links.mjs', 'tests/accept/all.mjs', 'tools/check-coverage.mjs', 'tests/selftest.mjs', 'tests/planted.mjs',
 ];
@@ -18,6 +18,7 @@ const SYNC = ['tools/build-site.mjs', 'tools/build-plugin.mjs'];
 export const CI_ONLY = {
   'workflow lint (actionlint, needs Docker)': /^docker (build|run) /,
   'browser checks and screenshots': /^(npm install --no-save |npx playwright install )/,
+  'gate and auto-merge decisions (read GitHub)': /^node tools\/(gate|automerge-decide)\.mjs\b/,
   'CodeQL': /^github\/codeql-action\//,
   'workflow security scan (zizmor)': /^zizmorcore\/zizmor-action@/,
   'dependency review': /^actions\/dependency-review-action@/,

@@ -10,10 +10,12 @@ import { decodePng } from '../../payload/scripts/png.mjs';
 const read = (f) => fs.readFileSync(path.join(DOCS, f), 'utf8');
 const OLD = /viewBox=["']0 0 32 32["'][\s\S]{0,80}rx=["']7["']/;
 ok(pages.length >= 27, `all pages found (${pages.length})`);
+// the home page shares og.png, every other page its own card (the error page too)
+const card = (f) => (f === 'index.html' ? 'og.png' : `cards/${f.replace(/\.html$/, '').replace(/\//g, '-')}.png`);
 pages.forEach((f, i) => {
   const html = planted && i === 0 ? read(f).replace('rel="manifest"', 'rel="x"') : read(f);
   for (const tag of ['header', 'footer']) ok([...html.matchAll(new RegExp(`<${tag}[\\s>][\\s\\S]*?</${tag}>`, 'g'))].some(([h]) => h.includes('ns-brand') && h.includes('NiyamSutra AI')), `${f}: logo and name in the ${tag}`);
-  for (const want of ['favicon.ico"', 'favicon.svg"', 'apple-touch-icon.png"', 'rel="manifest"', 'name="theme-color"', `property="og:image" content="${SITE}og.png"`, 'og:image:width" content="1200"', 'og:image:height" content="630"', 'og:image:alt"', `name="twitter:image" content="${SITE}og.png"`]) ok(html.includes(want), `${f}: ${want}`);
+  for (const want of ['favicon.ico"', 'favicon.svg"', 'apple-touch-icon.png"', 'rel="manifest"', 'name="theme-color"', `property="og:image" content="${SITE}${card(f)}"`, 'og:image:width" content="1200"', 'og:image:height" content="630"', 'og:image:alt"', `name="twitter:image" content="${SITE}${card(f)}"`]) ok(html.includes(want), `${f}: ${want}`);
   ok(!OLD.test(html) && !html.includes("viewBox='0 0 32 32'"), `${f}: no old inline logo`);
 });
 for (const [f, w, h] of [['og.png', 1200, 630], ['apple-touch-icon.png', 180, 180], ['icon-192.png', 192, 192], ['icon-512-maskable.png', 512, 512]]) {

@@ -93,7 +93,20 @@
     "accept:workflow-limits": "node tests/accept/workflow-limits.mjs",
     "accept:manual-path": "node tests/accept/manual-path.mjs",
     "check:secrets": "node tools/secret-scan.mjs",
-    "check:repo-settings": "node tools/check-repo-settings.mjs"
+    "check:repo-settings": "node tools/check-repo-settings.mjs",
+    "accept:gate": "node tests/accept/gate.mjs",
+    "accept:ruleset": "node tests/accept/ruleset.mjs",
+    "accept:automerge": "node tests/accept/automerge.mjs",
+    "check:ci-rules": "node tools/check-ci-rules.mjs",
+    "check:ruleset": "node tools/verify-ruleset.mjs",
+    "apply:ruleset": "node tools/apply-ruleset.mjs",
+    "accept:launch-kit": "node tests/accept/launch-kit.mjs",
+    "accept:data-pack": "node tests/accept/data-pack.mjs",
+    "build:flows": "node scripts/build-flows.mjs",
+    "check:data": "node tools/check-data.mjs",
+    "check:launch": "node tools/check-launch.mjs",
+    "growth": "node tools/growth.mjs",
+    "ai-questions": "node tools/ai-questions.mjs"
   },
   "keywords": [
     "agentic-sdlc",

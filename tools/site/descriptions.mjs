@@ -28,6 +28,7 @@ export const DESCRIPTIONS = {
   contribute: 'How to set up the source, run the tests and send a pull request to NiyamSutra AI.',
   security: 'How to report a vulnerability in NiyamSutra AI privately, and what counts as one.',
   privacy: 'NiyamSutra AI collects nothing. See what stays on your machine and when data leaves it.',
+  gaps: 'What NiyamSutra AI does not do yet, with a workaround for each gap, and five flow diagrams.',
   docs: 'Every page of the NiyamSutra AI website in one list, with a plain line about each.',
   'audit-report.html': 'AI-assisted review report of NiyamSutra AI: findings, fixes and what is still open.',
   'complete-guide.html': 'The whole NiyamSutra AI guide on one page, for reading offline or printing.',

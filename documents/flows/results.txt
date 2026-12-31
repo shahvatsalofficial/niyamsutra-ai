@@ -1,0 +1,8 @@
+Each result and the next step
+What the exit code of a command means.
+
+1. Run: npx niyamsutra gate (exit 0: step 2; exit 1: step 3)
+2. No check failed. Read any WARN lines, then ask for approval
+3. A check failed. Read the report (next: step 4)
+4. Look up the message with: npx niyamsutra explain (next: step 5)
+5. Fix it and run the gate again (next: step 1)
