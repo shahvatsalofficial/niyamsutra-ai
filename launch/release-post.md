@@ -1,6 +1,6 @@
 # Draft: release post
 
-NiyamSutra AI 0.3.0 is an open-source (Apache-2.0) governance kit for AI coding agents.
+NiyamSutra AI 0.4.0 is an open-source (Apache-2.0) governance kit for AI coding agents.
 
 - One set of rules and skills, written for 23 AI tools, with 64 skills and 6 agent roles.
 - One quality gate that runs on your laptop and in CI.
