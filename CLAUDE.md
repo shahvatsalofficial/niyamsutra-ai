@@ -4,7 +4,7 @@ Same text in `CLAUDE.md`, `AGENTS.md` and `GEMINI.md`.
 
 ## What this is
 
-NiyamSutra AI, version in `VERSION` (0.3.0). Agentic SDLC kit. It installs into any project as a `.niyamsutra` folder and gives AI coding tools (Claude Code, Cursor, Codex, Gemini CLI, Kiro and 18 more) the same stages, roles, skills, gates and evidence ledgers. Node 22+, zero dependencies, ESM `.mjs`. Licence: Apache 2.0.
+NiyamSutra AI, version in `VERSION` (0.4.0). Agentic SDLC kit. It installs into any project as a `.niyamsutra` folder and gives AI coding tools (Claude Code, Cursor, Codex, Gemini CLI, Kiro and 18 more) the same stages, roles, skills, gates and evidence ledgers. Node 22+, zero dependencies, ESM `.mjs`. Licence: Apache 2.0.
 Public name: **NiyamSutra AI**. Repo slug `niyamsutra-ai` under github.com/shahvatsalofficial. CLI: `niyamsutra`. Install folder: `.niyamsutra`. Skills and roles: `niyamsutra-*`.
 
 ## Find your way (all tools: Claude Code, Cursor, Antigravity)

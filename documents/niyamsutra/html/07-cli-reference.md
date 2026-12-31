@@ -2,7 +2,7 @@
 
 **In short:** Every command of the kit, taken from its own help text.
 
-Generated from the command-line help of version 0.3.0. Do not edit by hand.
+Generated from the command-line help of version 0.4.0. Do not edit by hand.
 
 ## From npm, in any folder
 

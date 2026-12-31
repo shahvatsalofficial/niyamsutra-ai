@@ -4,6 +4,30 @@ All notable changes to NiyamSutra AI. Format: Keep a Changelog. Versioning: SemV
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
+### Added
+
+- Blocking hooks for Cursor, Codex, Gemini CLI, Copilot and Antigravity, next to Claude Code.
+- Package check before an agent installs one, and a scan of AI agent config for poisoned hooks, MCP servers and rules.
+- Breach radar from OSV, CISA KEV and EPSS; lock files of all major ecosystems; CycloneDX 1.6 and SPDX.
+- One phone-friendly report page with verdict, filters and browser checks.
+- Release-file upgrade with verification and rollback.
+- History secret scan, benchmark and answer pages, known gaps page, maintain guide.
+- CI gate, ruleset and auto-merge workflows for this repository (off until the owner switches them on).
+
+### Changed
+
+- An unknown non-interactive shell now counts as an agent.
+- `maturity` and `modernize` ask GitHub only with `--online` or the `net.online` setting.
+- Many more secret types; files of any size are scanned or reported as NOT_SCANNED.
+
+### Fixed
+
+- Command-guard bypasses, shell edits of NiyamSutra controls, and a broken config no longer turns the guard off.
+- The gate counts only real tests and fails new unsafe lines.
+- `init --tools` accepts `codex` and other names; `setup --tools` no longer crashes.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

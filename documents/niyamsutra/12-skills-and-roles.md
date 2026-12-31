@@ -2,7 +2,7 @@
 
 **In short:** The [skills](16-limits-and-glossary.md#glossary), roles and document templates that come with the kit.
 
-Generated from the source (version 0.3.0): 64 skills, 6 roles, 31 templates.
+Generated from the source (version 0.4.0): 64 skills, 6 roles, 31 templates.
 
 ## Roles
 

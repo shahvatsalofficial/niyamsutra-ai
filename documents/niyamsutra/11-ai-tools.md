@@ -2,7 +2,7 @@
 
 **In short:** Which AI tools the kit supports, how far, and which files it writes for each.
 
-Generated from the kit's tool table (version 0.3.0). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
+Generated from the kit's tool table (version 0.4.0). 23 tools are built in. Any other tool can be described with `customTools` in the configuration.
 
 ## Support levels
 
