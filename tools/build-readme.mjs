@@ -159,6 +159,10 @@ More: [known gaps, workarounds and flow diagrams](https://shahvatsalofficial.git
 
 The npm release and the website deploy first wait until CI, quality, security and CodeQL passed on the same commit. A red, cancelled or missing result stops them, also when you start the workflow by hand. On a pull request the packed file list is checked and \`npm publish --dry-run\` runs. After a publish, the new version is installed in an empty folder; if that fails, an issue is opened with the \`npm deprecate\` command. A merge made by auto-merge starts no workflows, so a scheduled catch-up starts them.
 
+## When main turns red
+
+A failed gate on main opens one issue. If a bot made the merge, a revert pull request is opened too; a person reviews and merges it. A person's commit is never reverted, and nothing is force pushed. The issue closes when the gate is green again. The revert needs the repository setting "Allow GitHub Actions to create and approve pull requests".
+
 ## More checks
 
 ### Files an agent cannot change
