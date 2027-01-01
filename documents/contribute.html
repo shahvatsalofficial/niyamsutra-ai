@@ -53,9 +53,11 @@
 <h2 id="set-up-and-run-the-tests">Set up and run the tests</h2>
 <div class="code"><pre tabindex="0"><code>git clone https://github.com/shahvatsalofficial/niyamsutra-ai.git
 cd niyamsutra-ai
-node tests/selftest.mjs        # about 60 to 80 minutes; it prints the final count
+node tests/selftest.mjs        # the full set, in parallel; it prints the final count
 node tests/selftest17.mjs      # one part, a few minutes (also selftest14 ... selftest16)</code></pre><button class="copy" type="button">Copy</button></div>
 <p>Tests that need a browser use Chrome, Edge, Brave or Chromium on your machine (<code>NIYAMSUTRA_BROWSER</code> points at one). Without a browser they say SKIPPED.</p>
+<h2 id="fast-and-full-tests">Fast and full tests</h2>
+<p><code>npm run precheck</code> is the fast set (a few minutes). <code>node tests/selftest.mjs</code> is the full set; <code>--only=selftest17</code> runs one file and <code>--seed=7</code> changes the fixed random order. CI runs the full set in two shards per system, and the check &quot;full self-test&quot; adds them up: a missing or failed part, or fewer assertions than the floor, fails it.</p>
 <h2 id="changing-things">Changing things</h2>
 <ul><li><strong>A skill:</strong> <code>payload/src/skills/&lt;name&gt;/SKILL.md</code>. Front matter <code>name</code> (same as the folder, prefix <code>niyamsutra-</code>), <code>description</code> (at most 260 characters), optional <code>manual: true</code> for skills that ship, deploy or delete. Add it to a group in <code>tools/skill-groups.mjs</code> (a test fails if you forget). A skill may not share a name with a role in <code>payload/src/agents</code>.</li><li><strong>A command:</strong> <code>payload/scripts/&lt;name&gt;.mjs</code> exporting <code>run(args)</code>; register it in <code>payload/scripts/niyamsutra.mjs</code> (MAP and HELP); add it to the command table in <code>tools/build-complete-guide.mjs</code>; add tests.</li><li><strong>A tool layout</strong> (a new AI tool): <code>payload/scripts/gen.mjs</code> (build), <code>payload/scripts/toolcalls.mjs</code> (how to call a skill, tier), <code>tools/build-ready.mjs</code> (label); mark it <code>experimental</code> until someone has opened it in the real tool.</li><li>After changes: <code>npm run build &amp;&amp; node tools/build-samples.mjs &amp;&amp; node tools/build-site.mjs</code>.</li></ul>
 <h2 id="publishing-needs-a-green-gate">Publishing needs a green gate</h2>

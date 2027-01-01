@@ -75,6 +75,10 @@ The npm release and the website deploy first wait until CI, quality, security an
 
 A failed gate on main opens one issue. If a bot made the merge, a revert pull request is opened too; a person reviews and merges it. A person's commit is never reverted, and nothing is force pushed. The issue closes when the gate is green again. The revert needs the repository setting "Allow GitHub Actions to create and approve pull requests".
 
+## Fast and full tests
+
+`npm run precheck` is the fast set (a few minutes). `node tests/selftest.mjs` is the full set; `--only=selftest17` runs one file and `--seed=7` changes the fixed random order. CI runs the full set in two shards per system, and the check "full self-test" adds them up: a missing or failed part, or fewer assertions than the floor, fails it.
+
 ## CI templates
 
 The workflows installed into your project pin every action to a commit and every container to a digest, check a sha256 for each download, use a read-only token and cancel superseded runs.
