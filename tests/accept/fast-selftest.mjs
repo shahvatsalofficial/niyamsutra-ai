@@ -19,6 +19,6 @@ for (const id of ['package', 'selftest-shard', 'selftest']) ok(Number(job(id).ma
 ok(Number(read('.github/workflows/codeql.yml').match(/timeout-minutes: (\d+)/)?.[1]) <= 10, 'code scanning is capped at 10 minutes');
 ok(/name: full self-test \(\$\{\{ matrix\.os \}\}\)/.test(job('selftest')) && /if: always\(\)/.test(job('selftest')) && /selftest-run\.mjs --verify=/.test(job('selftest')), 'the required check keeps its name and adds up the shards');
 ok(/--shard=\$\{\{ matrix\.shard \}\}\/2/.test(job('selftest-shard')), 'CI runs the shards');
-for (const f of ['.github/CODEOWNERS', '.github/PULL_REQUEST_TEMPLATE.md']) ok(read(f).includes('@vatsalshah-ai'), `${f} names the reviewer`);
+for (const f of ['.github/CODEOWNERS', '.github/pull_request_template.md']) ok(read(f).includes('@vatsalshah-ai'), `${f} names the reviewer`);
 docs('Fast and full tests', '13-ci-cd-and-releases');
 done('fast-selftest');
