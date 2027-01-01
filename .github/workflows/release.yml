@@ -102,3 +102,27 @@ jobs:
           tag="v$(cat payload/VERSION)"
           node tools/release-notes.mjs > notes.md
           gh release create "$tag" niyamsutra-ready-*.zip niyamsutra-*.tgz kit-files.sha256.json niyamsutra.cdx.json SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "NiyamSutra AI $tag" --notes-file notes.md
+
+  smoke:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install the published version in an empty folder
+        run: node tools/publish-check.mjs smoke "$(cat payload/VERSION)"
+      - name: Report a broken release
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(cat payload/VERSION)
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Release $v fails the install smoke test" --body "See the Release run for $GITHUB_SHA. If the package is broken: npm deprecate niyamsutra@$v \"broken release, use the previous version\""

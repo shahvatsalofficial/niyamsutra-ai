@@ -114,7 +114,9 @@
     "check:skills": "node tools/check-skills.mjs",
     "check:pins": "node tools/check-pins.mjs",
     "check:links": "node tools/check-links.mjs",
-    "accept:publish-gate": "node tests/accept/publish-gate.mjs"
+    "accept:publish-gate": "node tests/accept/publish-gate.mjs",
+    "accept:release-flow": "node tests/accept/release-flow.mjs",
+    "check:publish": "node tools/publish-check.mjs"
   },
   "keywords": [
     "agentic-sdlc",

@@ -127,7 +127,7 @@ More: [known gaps, workarounds and flow diagrams](https://shahvatsalofficial.git
 
 ## Publishing needs a green gate
 
-The npm release and the website deploy first wait until CI, quality, security and CodeQL passed on the same commit. A red, cancelled or missing result stops them, also when you start the workflow by hand.
+The npm release and the website deploy first wait until CI, quality, security and CodeQL passed on the same commit. A red, cancelled or missing result stops them, also when you start the workflow by hand. On a pull request the packed file list is checked and `npm publish --dry-run` runs. After a publish, the new version is installed in an empty folder; if that fails, an issue is opened with the `npm deprecate` command. A merge made by auto-merge starts no workflows, so a scheduled catch-up starts them.
 
 ## More checks
 
