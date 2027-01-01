@@ -116,7 +116,8 @@
     "check:links": "node tools/check-links.mjs",
     "accept:publish-gate": "node tests/accept/publish-gate.mjs",
     "accept:release-flow": "node tests/accept/release-flow.mjs",
-    "check:publish": "node tools/publish-check.mjs"
+    "check:publish": "node tools/publish-check.mjs",
+    "accept:main-health": "node tests/accept/main-health.mjs"
   },
   "keywords": [
     "agentic-sdlc",

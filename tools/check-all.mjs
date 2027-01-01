@@ -24,7 +24,7 @@ const SYNC = ['tools/build-site.mjs', 'tools/build-plugin.mjs'];
 export const CI_ONLY = {
   'workflow lint (actionlint, needs Docker)': /^docker (build|run) /,
   'browser checks and screenshots': /^(npm install --no-save |npx playwright install )/,
-  'gate and auto-merge decisions (read GitHub)': /^node tools\/(gate|automerge-decide)\.mjs\b/,
+  'gate and auto-merge decisions (read GitHub)': /^node tools\/(gate|automerge-decide|main-health)\.mjs\b/,
   'CodeQL': /^github\/codeql-action\//,
   'workflow security scan (zizmor)': /^zizmorcore\/zizmor-action@/,
   'dependency review': /^actions\/dependency-review-action@/,

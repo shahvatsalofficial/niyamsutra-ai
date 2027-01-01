@@ -4,6 +4,7 @@ import path from 'node:path';
 import { ok, done, planted, root } from './_lib.mjs';
 
 const WRITE = {
+  'gate.yml health': ['contents', 'issues', 'pull-requests'], // red main: one issue, one revert pull request
   'catch-up.yml catch-up': ['actions'], // starts the push workflows after a bot merge
   'release.yml smoke': ['issues'], // reports a release that does not install
   'automerge.yml automerge': ['contents', 'pull-requests'],
