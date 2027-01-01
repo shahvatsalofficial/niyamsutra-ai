@@ -117,7 +117,8 @@
     "accept:publish-gate": "node tests/accept/publish-gate.mjs",
     "accept:release-flow": "node tests/accept/release-flow.mjs",
     "check:publish": "node tools/publish-check.mjs",
-    "accept:main-health": "node tests/accept/main-health.mjs"
+    "accept:main-health": "node tests/accept/main-health.mjs",
+    "accept:fast-selftest": "node tests/accept/fast-selftest.mjs"
   },
   "keywords": [
     "agentic-sdlc",

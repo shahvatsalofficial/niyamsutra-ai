@@ -13,10 +13,14 @@ Thank you for helping. The kit is small on purpose: Node only, no dependencies, 
 ```
 git clone https://github.com/shahvatsalofficial/niyamsutra-ai.git
 cd niyamsutra-ai
-node tests/selftest.mjs        # about 60 to 80 minutes; it prints the final count
+node tests/selftest.mjs        # the full set, in parallel; it prints the final count
 node tests/selftest17.mjs      # one part, a few minutes (also selftest14 ... selftest16)
 ```
 Tests that need a browser use Chrome, Edge, Brave or Chromium on your machine (`NIYAMSUTRA_BROWSER` points at one). Without a browser they say SKIPPED.
+
+## Fast and full tests
+
+`npm run precheck` is the fast set (a few minutes). `node tests/selftest.mjs` is the full set; `--only=selftest17` runs one file and `--seed=7` changes the fixed random order. CI runs the full set in two shards per system, and the check "full self-test" adds them up: a missing or failed part, or fewer assertions than the floor, fails it.
 
 ## Changing things
 - **A skill:** `payload/src/skills/<name>/SKILL.md`. Front matter `name` (same as the folder, prefix `niyamsutra-`), `description` (at most 260 characters), optional `manual: true` for skills that ship, deploy or delete. Add it to a group in `tools/skill-groups.mjs` (a test fails if you forget). A skill may not share a name with a role in `payload/src/agents`.
