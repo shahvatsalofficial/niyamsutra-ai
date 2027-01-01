@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const STEPS = [
   'tools/check-syntax.mjs', 'tools/check-versions.mjs', 'tools/check-deps.mjs', 'tools/check-skills.mjs', 'tools/check-pins.mjs', 'tools/check-ci-rules.mjs', 'tools/secret-scan.mjs',
-  'tests/package.mjs', 'tools/build-all.mjs', 'tools/build-samples.mjs', 'tools/build-site.mjs', 'tools/build-plugin.mjs',
+  'tests/package.mjs', 'tools/publish-check.mjs', 'tools/build-all.mjs', 'tools/build-samples.mjs', 'tools/build-site.mjs', 'tools/build-plugin.mjs',
   'tools/check-links.mjs', 'tests/accept/all.mjs', 'tools/check-coverage.mjs', 'tests/selftest.mjs', 'tests/planted.mjs',
 ];
 const SLOW = ['tools/build-all.mjs', 'tools/build-samples.mjs', 'tools/check-coverage.mjs', 'tests/selftest.mjs', 'tests/planted.mjs'];

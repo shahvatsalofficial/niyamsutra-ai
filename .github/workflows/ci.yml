@@ -36,6 +36,8 @@ jobs:
         run: node tools/check-syntax.mjs
       - name: Pack, install the tarball, drive the command line
         run: node tests/package.mjs
+      - name: Publish dry run and packed file list
+        run: node tools/publish-check.mjs
 
   accept:
     name: acceptance (${{ matrix.os }}, Node ${{ matrix.node }})
