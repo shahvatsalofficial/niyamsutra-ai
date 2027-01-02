@@ -4,7 +4,7 @@ All notable changes to NiyamSutra AI. Format: Keep a Changelog. Versioning: SemV
 
 ## Unreleased
 
-- `niyamsutra engine` and a small loader: run the pinned engine from your user folder; blocked when it is missing. `init --small` (preview) uses it: no engine copy in the project, CI fetches the pinned engine from npm (needs a release that has `engine`).
+- `niyamsutra engine` and a small loader: run the pinned engine from your user folder; blocked when it is missing. `init --small` (preview) uses it: no engine copy in the project, 5 core skills, CI fetches the pinned engine from npm (needs a release that has `engine`).
 
 - `uninstall` command: takes the kit out and restores what `init` changed.
 

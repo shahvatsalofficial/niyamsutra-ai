@@ -234,6 +234,7 @@ if (freshCfg || a.force) {
   if (a.docs) cfg.docs = { ...(cfg.docs || {}), format: a.docs };
   if (a.profile) applyProfile(cfg);
   if (a.light) cfg.skillSet = 'core';
+  if (small) cfg.skillSet = 'small';
   // New installs only; the test suite, which has no terminal, sets the variable.
   if (!process.env.NIYAMSUTRA_INSTALL_NO_TERMINAL) cfg.hitl = { ...(cfg.hitl || {}), requireTerminal: true };
   fs.writeFileSync(T(cfgPath), JSON.stringify(cfg, null, 2) + '\n');

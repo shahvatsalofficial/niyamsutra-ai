@@ -75,6 +75,7 @@ const dirOf = (d) => (fs.existsSync(path.join(ASD, 'src', d)) ? path.join(ASD, '
 const ls = (d) => (fs.existsSync(dirOf(d)) ? fs.readdirSync(dirOf(d)).sort() : []);
 
 // --light / skillSet "core": only these go into the AI tools' folders (all stay readable in .niyamsutra/src/skills).
+export const SMALL_SKILLS = ['workflow', 'spec', 'testgen', 'verify', 'review'].map((n) => 'niyamsutra-' + n); // init --small
 export const CORE_SKILLS = ['workflow', 'spec', 'testgen', 'debug', 'verify', 'review', 'review-disposition', 'pr-ready'].map((n) => 'niyamsutra-' + n);
 
 export function load() {
@@ -88,7 +89,8 @@ export function load() {
 
 export function build(cfg = config()) {
   const { cons, agents, skills: library, rules } = load();
-  const skills = cfg.skillSet === 'core' ? library.filter((s) => CORE_SKILLS.includes(s.name)) : library;
+  const only = { core: CORE_SKILLS, small: SMALL_SKILLS }[cfg.skillSet];
+  const skills = only ? library.filter((s) => only.includes(s.name)) : library;
   const tools = cfg.tools && cfg.tools.length ? cfg.tools : ['agents']; // only the tools the team uses; never all 16 by default
   const has = (t) => tools.includes(t);
   const out = [];
@@ -98,7 +100,7 @@ export function build(cfg = config()) {
   const mrg = (p, s) => { if (!seenM.has(key(p)) && !seen.has(key(p))) { seenM.add(key(p)); out.push([p.replace(/\\/g, '/').replace(/^\.\//, ''), s, 'merge']); } };
   const d = (x) => x.fm.description || x.name;
 
-  const more = skills.length < library.length ? `\n\n${library.length - skills.length} more skills: read \`.niyamsutra/src/skills/<name>/SKILL.md\` when a task needs one, or switch all on with \`niyamsutra config set skillSet all\` then \`niyamsutra gen\`.` : '';
+  const more = skills.length < library.length ? cfg.skillSet === 'small' ? `\n\n${library.length - skills.length} more skills: switch all on with \`niyamsutra config set skillSet all\` then \`niyamsutra gen\`.` : `\n\n${library.length - skills.length} more skills: read \`.niyamsutra/src/skills/<name>/SKILL.md\` when a task needs one, or switch all on with \`niyamsutra config set skillSet all\` then \`niyamsutra gen\`.` : '';
   const list = skills.map((s) => `- \`${s.name}\` - ${d(s)}`).join('\n') + more;
   const roles = agents.map((a) => `- \`${a.name}\` - ${d(a)}`).join('\n');
   const cli = '## NiyamSutra commands\n`niyamsutra <cmd>` means `node .niyamsutra/scripts/niyamsutra.mjs <cmd>` (wrappers: `.niyamsutra\\niyamsutra.cmd` on Windows, `.niyamsutra/niyamsutra.sh` elsewhere). Commands: gen, gate, artifact, review, approve, quality, report, docs, maturity, merge, feedback, version, doctor, protect. Run `gate` before every push. Human-only (never run by an agent): approve, review reject|defer, maturity mark.';
