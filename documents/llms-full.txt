@@ -1303,6 +1303,7 @@ Generated from `payload/scripts` by `tools/build-module-map.mjs`. Do not edit th
 | `tools.mjs` | tools [status/list]: which AI tools does this project support, which are selected, which have their files, how far the kit can vouch for each. |
 | `trace.mjs` | trace &lt;spec.md / spec-id&gt; [--tests &lt;glob-ish folder&gt;] [--json]: which acceptance criterion has a test, and which has none. |
 | `tune.mjs` | tune set/get/list/forget: remember the answer to a TASTE question so the AI tool stops asking it ("tabs or spaces?", "which test style?"). |
+| `uninstall.mjs` | Takes the kit out again. install.mjs records what it created and changed; only that is undone, and a file edited since then is kept. |
 | `upgrade.mjs` | upgrade: bring this project to a newer kit version, keep your edits, run migrations. |
 | `verify.mjs` | verify: do the installed kit files still match what was installed or released? Works offline. |
 | `vet.mjs` | vet: look at a package before it is installed. |
