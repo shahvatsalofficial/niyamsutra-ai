@@ -70,13 +70,15 @@ export function validateCustom(list) {
   });
   return errs;
 }
-const ls = (d) => (fs.existsSync(path.join(SRC, d)) ? fs.readdirSync(path.join(SRC, d)).sort() : []);
+// a small install keeps only its own constitution; the rest comes from the engine
+const dirOf = (d) => (fs.existsSync(path.join(ASD, 'src', d)) ? path.join(ASD, 'src', d) : path.join(SRC, d));
+const ls = (d) => (fs.existsSync(dirOf(d)) ? fs.readdirSync(dirOf(d)).sort() : []);
 
 // --light / skillSet "core": only these go into the AI tools' folders (all stay readable in .niyamsutra/src/skills).
 export const CORE_SKILLS = ['workflow', 'spec', 'testgen', 'debug', 'verify', 'review', 'review-disposition', 'pr-ready'].map((n) => 'niyamsutra-' + n);
 
 export function load() {
-  const cons = ls('constitution').filter((f) => f.endsWith('.md')).map((f) => ({ file: f, name: f.replace(/\.md$/, ''), ...parseFM(read(path.join(SRC, 'constitution', f))) }));
+  const cons = ls('constitution').filter((f) => f.endsWith('.md')).map((f) => ({ file: f, name: f.replace(/\.md$/, ''), ...parseFM(read(path.join(dirOf('constitution'), f))) }));
   const agents = ls('agents').filter((f) => f.endsWith('.md')).map((f) => ({ name: f.replace(/\.md$/, ''), ...parseFM(read(path.join(SRC, 'agents', f))) }));
   const skills = ls('skills').filter((d) => fs.existsSync(path.join(SRC, 'skills', d, 'SKILL.md'))).map((d) => ({ name: d, ...parseFM(read(path.join(SRC, 'skills', d, 'SKILL.md'))) }));
   const clash = skills.filter((x) => agents.some((r) => r.name === x.name)).map((x) => x.name);

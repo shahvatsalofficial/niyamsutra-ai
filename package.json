@@ -120,7 +120,8 @@
     "accept:main-health": "node tests/accept/main-health.mjs",
     "accept:fast-selftest": "node tests/accept/fast-selftest.mjs",
     "accept:uninstall": "node tests/accept/uninstall.mjs",
-    "accept:engine-loader": "node tests/accept/engine-loader.mjs"
+    "accept:engine-loader": "node tests/accept/engine-loader.mjs",
+    "accept:small-init": "node tests/accept/small-init.mjs"
   },
   "keywords": [
     "agentic-sdlc",

@@ -8,7 +8,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
-const home = path.dirname(fileURLToPath(import.meta.url));
+// sits in .niyamsutra/, or at .niyamsutra/scripts/niyamsutra.mjs so that every existing path keeps working
+const here = path.dirname(fileURLToPath(import.meta.url));
+const home = path.basename(here) === 'scripts' ? path.dirname(here) : here;
 const block = (why) => { process.stderr.write(`NiyamSutra: BLOCKED. ${why}\n`); process.exit(2); };
 
 let version = '';

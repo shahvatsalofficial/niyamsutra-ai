@@ -6,6 +6,7 @@
 //   [--owners=@a,@b] [--tools=claude,cursor,...] [--platform=github|gitlab|...] [--plan=...] [--ci=repo|central|none] [--docs=md|md+html] [--light] [--no-hooks] [--no-git-config] [--no-ci] [--quiet] [--force]
 // Re-running upgrades: kit files are refreshed, files you edited are kept (new default is written as <file>.kit-new).
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -27,7 +28,7 @@ for (let i = 0; i < raw.length; i++) {
   else a[k] = true;
 }
 const die = (m) => { console.error('NiyamSutra install: ' + m); process.exit(1); };
-const KNOWN = [...VALUE_FLAGS, 'no-hooks', 'no-git-config', 'no-ci', 'quiet', 'force', 'all', 'single', 'light'];
+const KNOWN = [...VALUE_FLAGS, 'no-hooks', 'no-git-config', 'no-ci', 'quiet', 'force', 'all', 'single', 'light', 'small'];
 for (const k of Object.keys(a)) if (!KNOWN.includes(k)) die(`unknown option --${k}. Valid: ${KNOWN.map((x) => '--' + x).join(' ')}`);
 if (+process.versions.node.split('.')[0] < 22) die('Node 22+ required');
 const target = path.resolve(pos[0] || process.cwd());
@@ -177,9 +178,18 @@ const prevVersion = exists('.niyamsutra/VERSION') ? readT('.niyamsutra/VERSION')
 let manifest = { files: {} };
 try { manifest = JSON.parse(readT('.niyamsutra/.kit-manifest.json')); } catch { /* first install */ }
 const stats = { added: 0, refreshed: 0, kept: [] };
+// small = no engine copy: a stub runs the cached engine. A small project stays small on the next install.
+const small = !!a.small || (exists('.niyamsutra/scripts/niyamsutra.mjs') && !exists('.niyamsutra/scripts/lib.mjs'));
+if (small) {
+  fs.cpSync(PAY, path.join(process.env.NIYAMSUTRA_ENGINES || path.join(os.homedir(), '.niyamsutra', 'engines'), VERSION), { recursive: true });
+  put('.niyamsutra/scripts/niyamsutra.mjs', fs.readFileSync(path.join(PAY, 'loader.mjs')), { overwrite: true });
+  manifest.files['scripts/niyamsutra.mjs'] = sha(fs.readFileSync(path.join(PAY, 'loader.mjs')));
+  if (!a['no-ci']) { a['no-ci'] = true; notes.push('--small does not set up CI yet: CI has no engine until that is added.'); }
+}
 for (const f of walkAll(PAY)) {
   const r = path.relative(PAY, f).split(path.sep).join('/');
   if (r === 'niyamsutra.config.json') continue; // merged below
+  if (small && r !== 'VERSION' && !r.startsWith('src/constitution/')) continue;
   const kitOwned = /^(scripts|docs|ci|githooks)\//.test(r) || /^(niyamsutra\.(sh|cmd)|VERSION|CHANGELOG\.md)$/.test(r);
   let content = fs.readFileSync(f);
   if (r === 'src/constitution/00-project-context.md') {

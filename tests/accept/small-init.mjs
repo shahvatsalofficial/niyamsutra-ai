@@ -1,0 +1,29 @@
+// init --small: no engine copy in the project, the hooks still block, and a re-install stays small.
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { ok, done, planted, root } from './_lib.mjs';
+import { folder } from './_fixture.mjs';
+
+const engines = folder({ 'keep.txt': '' });
+const dir = folder({ 'package.json': '{"name":"x"}' });
+const env = { ...process.env, NIYAMSUTRA_ENGINES: engines, NIYAMSUTRA_INSTALL_NO_TERMINAL: '1' };
+delete env.NIYAMSUTRA_HOME; delete env.NIYAMSUTRA_ROOT;
+const node = (args, input = '') => spawnSync(process.execPath, args, { cwd: dir, env, input, encoding: 'utf8', timeout: 90_000 });
+const install = (...x) => node([path.join(root, 'install.mjs'), dir, '--tools=claude', '--light', '--no-ci', '--quiet', ...x]);
+const has = (p) => fs.existsSync(path.join(dir, p));
+const hook = (command) => node([path.join(dir, '.niyamsutra/scripts/niyamsutra.mjs'), 'hook', 'claude-bash'], JSON.stringify({ tool_input: { command } }));
+spawnSync('git', ['init', '-q'], { cwd: dir });
+
+const r = install(...(planted ? [] : ['--small']));
+ok(r.status === 0, 'installs: ' + (r.stderr + r.stdout).slice(-300));
+ok(!has('.niyamsutra/scripts/lib.mjs') && !has('.niyamsutra/src/skills'), 'no engine copy in the project');
+ok(has('.niyamsutra/src/constitution/00-project-context.md'), 'the project keeps its own constitution');
+ok(has('CLAUDE.md') && !fs.readFileSync(path.join(dir, 'CLAUDE.md'), 'utf8').includes('{{'), 'rules are generated with no placeholders');
+ok(has('.claude/skills'), 'skills are generated from the cached engine');
+ok(hook('git status').status === 0, 'a safe command runs');
+ok(hook('git push --force origin main').status === 2, 'a dangerous command is blocked');
+ok(install().status === 0 && !has('.niyamsutra/scripts/lib.mjs'), 'installing again without the flag stays small');
+fs.rmSync(path.join(engines, fs.readFileSync(path.join(root, 'payload/VERSION'), 'utf8').trim()), { recursive: true, force: true });
+ok(hook('git status').status === 2, 'without the engine everything is blocked');
+done('small-init');
