@@ -99,7 +99,7 @@ How the parts fit: [architecture](documents/niyamsutra/06-architecture.md). Ever
 
 ## Uninstall
 
-`npx niyamsutra uninstall` removes what `init` added and puts back what it changed. A file you edited since then is kept and listed. It runs only in your own terminal, not in an AI agent shell. Projects installed with 0.4.0 or older have no install record, so remove those by hand.
+`npx niyamsutra uninstall` removes what `init` added and puts back what it changed. A file you edited since then is kept and listed. It runs only in your own terminal, not in a shell that an AI tool runs. Projects installed with 0.4.0 or older have no install record, so remove those by hand.
 
 ## Reports
 

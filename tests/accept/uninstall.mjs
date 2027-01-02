@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ok, done, docs, planted, root } from './_lib.mjs';
 import { folder } from './_fixture.mjs';
-import { snapshot, undo, RECORD } from '../../uninstall.mjs';
+import { snapshot, undo, RECORD } from '../../payload/scripts/uninstall.mjs';
 
 const seed = { 'README.md': '# app\n', '.gitignore': 'node_modules\n', '.claude/settings.json': '{\n  "model": "x"\n}\n', 'src/a.js': 'export const a = 1;\n' };
 const git = (cwd, ...a) => spawnSync('git', a, { cwd, encoding: 'utf8' });

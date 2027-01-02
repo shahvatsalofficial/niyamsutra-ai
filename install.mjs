@@ -10,7 +10,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { snapshot, record } from './uninstall.mjs';
+import { snapshot, record } from './payload/scripts/uninstall.mjs';
 import { isProject, findProjects, isKit } from './projects.mjs';
 
 const KIT = path.dirname(fileURLToPath(import.meta.url));

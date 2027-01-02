@@ -82,7 +82,7 @@ function main(argv) {
     case 'install':
       return run(path.join(PKG, 'install.mjs'), rest);
     case 'uninstall':
-      return run(path.join(PKG, 'uninstall.mjs'), rest);
+      return run(path.join(PKG, 'payload', 'scripts', 'uninstall.mjs'), rest);
     case 'scan':
       return run(path.join(PKG, 'scan.mjs'), rest);
     case 'one-click':

@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 
 export const RECORD = '.niyamsutra/.install-record.json';
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
@@ -62,15 +62,26 @@ export function undo(target) {
     return rel && !rel.startsWith('..') && !path.isAbsolute(rel) && rel.split(path.sep)[0] !== '.git' ? full : null;
   };
   const kept = [];
-  const untouched = (p, e) => { const f = inside(p); if (!f || !fs.existsSync(f)) return null; if (!fs.lstatSync(f).isFile() || sha(fs.readFileSync(f)) !== e.after) { kept.push(p); return null; } return f; };
   let removed = 0, restored = 0;
-  for (const [p, e] of Object.entries(rec.modified)) {
-    const f = untouched(p, e);
-    if (!f) continue;
-    if (e.before === null) kept.push(p);
-    else { fs.writeFileSync(f, Buffer.from(e.before, 'base64')); restored++; }
-  }
-  for (const [p, e] of Object.entries(rec.created)) { const f = untouched(p, e); if (f) { fs.rmSync(f); removed++; } }
+  // one open file for the check and the write; a link that leads elsewhere is kept, never followed
+  const untouched = (p, e, use) => {
+    const f = inside(p);
+    if (!f) return;
+    let fd;
+    try { fd = fs.openSync(f, 'r+'); } catch { return; } // already gone
+    try {
+      if (fs.realpathSync(f) !== path.join(fs.realpathSync(target), p) || sha(fs.readFileSync(fd)) !== e.after) kept.push(p);
+      else use(fd, f);
+    } finally { fs.closeSync(fd); }
+  };
+  for (const [p, e] of Object.entries(rec.modified)) untouched(p, e, (fd) => {
+    if (e.before === null) return kept.push(p);
+    const old = Buffer.from(e.before, 'base64');
+    fs.ftruncateSync(fd, 0);
+    fs.writeSync(fd, old, 0, old.length, 0);
+    restored++;
+  });
+  for (const [p, e] of Object.entries(rec.created)) untouched(p, e, (fd, f) => { fs.rmSync(f); removed++; });
   if (rec.hooksPath && git(target, 'config', 'core.hooksPath').stdout.trim() === rec.hooksPath) git(target, 'config', '--unset', 'core.hooksPath');
   fs.rmSync(path.join(target, RECORD));
   for (const d of [...rec.dirs].sort((a, b) => b.length - a.length)) { const f = inside(d); if (f) try { fs.rmdirSync(f); } catch { /* still holds files */ } }
@@ -79,7 +90,7 @@ export function undo(target) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const target = path.resolve(process.argv[2] || process.cwd());
-  const { humanOnly } = await import(new URL('./payload/scripts/lib.mjs', import.meta.url));
+  const { humanOnly } = await import(new URL('./lib.mjs', import.meta.url));
   humanOnly('uninstall');
   const r = undo(target);
   if (!r) { console.error(`niyamsutra uninstall: no install record in ${target} (installed by 0.4.0 or older, or not installed). Nothing was changed.`); process.exit(1); }
