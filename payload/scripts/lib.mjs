@@ -10,7 +10,8 @@ import { tag } from './messages.mjs';
 
 export const ASD = process.env.NIYAMSUTRA_HOME ? path.resolve(process.env.NIYAMSUTRA_HOME) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = process.env.NIYAMSUTRA_ROOT ? path.resolve(process.env.NIYAMSUTRA_ROOT) : path.dirname(ASD);
-export const SRC = path.join(ASD, 'src');
+export const SCRIPTS = path.dirname(fileURLToPath(import.meta.url)); // the engine: in the project, or in the per-user cache
+export const SRC = fs.existsSync(path.join(ASD, 'src')) ? path.join(ASD, 'src') : path.join(SCRIPTS, '..', 'src');
 export const DATA = path.join(ASD, 'data');
 export const ARTIFACTS = path.join(ASD, 'artifacts');
 

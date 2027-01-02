@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
-import { ROOT, ASD, config, read, write, die, humanOnly, safeOut } from './lib.mjs';
+import { SCRIPTS, ROOT, ASD, config, read, write, die, humanOnly, safeOut } from './lib.mjs';
 import { stateDir } from './guard.mjs';
 import { pathToFileURL } from 'node:url';
 import { egress } from './egress.mjs';
@@ -128,7 +128,7 @@ async function ensureBrowser(opts = {}) {
   // recorder: a small detached process that keeps console errors and failed requests for `console` / `network`
   fs.rmSync(logFile(), { force: true }); fs.rmSync(readyFile(), { force: true });
   writeState(st); // the recorder reads this file, so it must exist before the recorder starts
-  const rec = spawn(process.execPath, [path.join(ASD, 'scripts', 'niyamsutra.mjs'), 'browse', '__recorder'], { detached: true, stdio: 'ignore', windowsHide: true, cwd: ROOT });
+  const rec = spawn(process.execPath, [path.join(SCRIPTS, 'niyamsutra.mjs'), 'browse', '__recorder'], { detached: true, stdio: 'ignore', windowsHide: true, cwd: ROOT });
   rec.unref();
   st.recorder = rec.pid;
   writeState(st);

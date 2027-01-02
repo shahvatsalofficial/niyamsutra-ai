@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { ROOT, ASD, read, die, config, humanOnly } from './lib.mjs';
+import { SCRIPTS, ROOT, ASD, read, die, config, humanOnly } from './lib.mjs';
 import { allow } from './net.mjs';
 
 const parse = (v) => { const m = /^(\d+)\.(\d+)\.(\d+)/.exec(String(v).trim()); return m ? [+m[1], +m[2], +m[3]] : null; };
@@ -61,7 +61,7 @@ function backup(files) {
   fs.writeFileSync(path.join(BACKUP(), '.gitignore'), '*\n');
 }
 function regen() {
-  const g = spawnSync(process.execPath, [path.join(ASD, 'scripts', 'niyamsutra.mjs'), 'gen'], { encoding: 'utf8' });
+  const g = spawnSync(process.execPath, [path.join(SCRIPTS, 'niyamsutra.mjs'), 'gen'], { encoding: 'utf8' });
   if (g.status) die('the files were refreshed but gen failed: ' + ((g.stderr || g.stdout || '').trim().split('\n').pop()) + ' (fix the cause, then run: node .niyamsutra/scripts/niyamsutra.mjs gen)');
   console.log((g.stdout || '').trim());
 }

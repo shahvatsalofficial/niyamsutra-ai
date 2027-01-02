@@ -66,9 +66,12 @@ function facts() {
 
 // ---------- checks ----------
 const W = 2; // weight for the checks that matter most
+// not SRC: it falls back to the engine's own
+const isInstalled = () => ['src', 'loader.mjs'].some((f) => fs.existsSync(path.join(ASD, f)));
+
 function checks(F, P, cfg) {
+  const installed = isInstalled();
   const out = [];
-  const installed = fs.existsSync(SRC);
   // kit:true checks only mean something once the kit is installed
   const add = (id, area, title, run, fix, extra = {}) => out.push({ id, area, level: +area[0], title, run: extra.kit ? () => (installed ? run() : ['missing', 'kit not installed in this project (run the installer or copy ready/)']) : run, fix, w: 1, ...extra });
   const done = (e) => ['done', e], part = (e) => ['partial', e], miss = (e) => ['missing', e], na = (e) => ['na', e];
@@ -477,7 +480,7 @@ export async function run(a) {
   };
   const questions = items.filter((i) => i.state === 'unknown');
   const next = items.filter((i) => i.state === 'missing' || i.state === 'partial').sort((x, y) => x.level - y.level || y.w - x.w || (x.state === 'missing' ? -1 : 1)).slice(0, 10);
-  const d = { tools: (cfg.tools || []).filter((t) => ALL_TOOLS.includes(t)), at: now.slice(0, 16).replace('T', ' ') + 'Z', project: cfg.project?.name || path.basename(ROOT), branch: git(['rev-parse', '--abbrev-ref', 'HEAD']), platform: { host: P.host, url: P.url, private: P.private, protection: P.protection, plan: P.plan, kind: P.probe?.kindLabel || P.host, planLabel: P.probe?.planLabel || '', ci: cfg.platform?.ciLocation || '', cli: P.probe?.cli || {}, declared: !!P.probe?.configured, facts: P.probe?.facts || {} }, questions: questions.map(({ run, ...x }) => x), installed: fs.existsSync(SRC), sc, reached, items: items.map(({ run, ...x }) => x), next: next.map(({ run, ...x }) => x), changes: Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v.map(({ run, ...x }) => x)])) };
+  const d = { tools: (cfg.tools || []).filter((t) => ALL_TOOLS.includes(t)), at: now.slice(0, 16).replace('T', ' ') + 'Z', project: cfg.project?.name || path.basename(ROOT), branch: git(['rev-parse', '--abbrev-ref', 'HEAD']), platform: { host: P.host, url: P.url, private: P.private, protection: P.protection, plan: P.plan, kind: P.probe?.kindLabel || P.host, planLabel: P.probe?.planLabel || '', ci: cfg.platform?.ciLocation || '', cli: P.probe?.cli || {}, declared: !!P.probe?.configured, facts: P.probe?.facts || {} }, questions: questions.map(({ run, ...x }) => x), installed: isInstalled(), sc, reached, items: items.map(({ run, ...x }) => x), next: next.map(({ run, ...x }) => x), changes: Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v.map(({ run, ...x }) => x)])) };
   write(path.join(OUT, 'niyamsutra-maturity.html'), html(d));
   writeJson(path.join(OUT, 'niyamsutra-maturity.json'), d);
   writeJson(STATE_F, { items: stateItems, manual: prev.manual || {}, lastScan: now });
