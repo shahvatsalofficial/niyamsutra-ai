@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
 let bad = 0;
-// --clean leaves out the planted-bad runs; --shard=i/n runs every n-th script. Both are for local use only.
+// --clean leaves out the planted-bad runs (local use only); --shard=i/n runs every n-th script (CI uses 2).
 const clean = process.argv.includes('--clean');
 const [k, n] = (process.argv.find((a) => a.startsWith('--shard='))?.slice(8) || '1/1').split('/').map(Number);
 const one = (f, args) => new Promise((done) => execFile(process.execPath, [path.join(dir, f), ...args], { encoding: 'utf8', maxBuffer: 64 << 20, windowsHide: true }, (e, stdout, stderr) => done({ status: e ? e.code : 0, stdout, stderr })));

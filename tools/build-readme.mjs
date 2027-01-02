@@ -165,7 +165,7 @@ A failed gate on main opens one issue. If a bot made the merge, a revert pull re
 
 ## Fast and full tests
 
-\`npm run precheck\` is the fast set (a few minutes). \`node tests/selftest.mjs\` is the full set; \`--only=selftest17\` runs one file and \`--seed=7\` changes the fixed random order. CI runs the full set in two shards per system, and the check "full self-test" adds them up: a missing or failed part, or fewer assertions than the floor, fails it.
+\`npm run precheck\` is the fast set (a few minutes). \`node tests/selftest.mjs\` is the full set; \`--only=selftest17\` runs one file and \`--seed=7\` changes the fixed random order. CI runs the full set in two shards per system, and the check "full self-test" adds them up: a missing or failed part, or fewer assertions than the floor, fails it. The acceptance checks run in two shards the same way.
 
 ## More checks
 

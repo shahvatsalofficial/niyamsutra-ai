@@ -26,6 +26,7 @@ export const CI_ONLY = {
   'browser checks and screenshots': /^(npm install --no-save |npx playwright install )/,
   'gate and auto-merge decisions (read GitHub)': /^node tools\/(gate|automerge-decide|main-health)\.mjs\b/,
   'adding up the CI shards': /^(gh run download |node tests\/selftest-run\.mjs --verify=)/,
+  'adding up the acceptance shards': /^test "\$\{\{ needs\.accept-shard\.result/,
   'CodeQL': /^github\/codeql-action\//,
   'workflow security scan (zizmor)': /^zizmorcore\/zizmor-action@/,
   'dependency review': /^actions\/dependency-review-action@/,
