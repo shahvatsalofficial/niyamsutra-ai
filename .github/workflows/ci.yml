@@ -39,15 +39,16 @@ jobs:
       - name: Publish dry run and packed file list
         run: node tools/publish-check.mjs
 
-  accept:
-    name: acceptance (${{ matrix.os }}, Node ${{ matrix.node }})
+  accept-shard:
+    name: acceptance shard ${{ matrix.shard }} (${{ matrix.os }}, Node ${{ matrix.node }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
         node: [22, 24]
+        shard: [1, 2]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,7 +59,23 @@ jobs:
       - name: Build the website from its sources
         run: node tools/build-samples.mjs && node tools/build-site.mjs
       - name: Acceptance checks, clean and planted-bad
-        run: node tests/accept/all.mjs
+        run: node tests/accept/all.mjs --shard=${{ matrix.shard }}/2
+
+  # the required checks: they keep these names and fail unless every shard passed
+  accept:
+    name: acceptance (${{ matrix.os }}, Node ${{ matrix.node }})
+    needs: accept-shard
+    if: always()
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22, 24]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Every acceptance shard passed
+        run: test "${{ needs.accept-shard.result }}" = success
 
   visual:
     name: report pages in a browser (${{ matrix.os }})
