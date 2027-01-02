@@ -184,7 +184,7 @@ if (small) {
   fs.cpSync(PAY, path.join(process.env.NIYAMSUTRA_ENGINES || path.join(os.homedir(), '.niyamsutra', 'engines'), VERSION), { recursive: true });
   put('.niyamsutra/scripts/niyamsutra.mjs', fs.readFileSync(path.join(PAY, 'loader.mjs')), { overwrite: true });
   manifest.files['scripts/niyamsutra.mjs'] = sha(fs.readFileSync(path.join(PAY, 'loader.mjs')));
-  if (!a['no-ci']) { a['no-ci'] = true; notes.push('--small does not set up CI yet: CI has no engine until that is added.'); }
+  if (!a['no-ci']) notes.push(`--small CI downloads niyamsutra@${VERSION} from npm; it fails until a published version has the "engine" command.`);
 }
 for (const f of walkAll(PAY)) {
   const r = path.relative(PAY, f).split(path.sep).join('/');
@@ -297,7 +297,25 @@ function workflow() {
   y = y.replace(/ *# NIYAMSUTRA:TOOLCHAIN[^\n]*/, () => toolchain());
   const ni = nodeInstall();
   if (ni) y = y.replace(/        run: \|\n          if \[ -f package-lock\.json \]; then npm ci\n          elif \[ -f package\.json \]; then npm install\n          fi/, () => `        run: |\n${ni}`);
-  return y;
+  return small ? withEngine(y.replace(/\r\n/g, '\n')) : y;
+}
+// A small project has no engine in it: every job fetches the pinned one first. npx runs from a temp folder, so that
+// nothing inside the repository (a local "niyamsutra" package, an .npmrc) can stand in for the published engine.
+function withEngine(y) {
+  const step = [
+    '      - name: NiyamSutra engine (the version this project pins)',
+    '        shell: bash',
+    '        run: |',
+    "          v=$(tr -d '[:space:]' < .niyamsutra/VERSION)",
+    "          echo \"$v\" | grep -Eqx '[0-9]+\\.[0-9]+\\.[0-9]+' && cd \"$RUNNER_TEMP\" && npx --yes \"niyamsutra@$v\" engine",
+    '',
+  ].join('\n');
+  // before the first engine call of each job; twice in the gate, because a PR is judged with the base branch's version
+  for (const at of ['      - name: Rule files in sync', '      - name: Report must be committed', '      - run: node .niyamsutra/scripts/niyamsutra.mjs quality scan', '      - name: Check locked packages']) {
+    if (!y.includes(at)) die('workflow template changed: no place for the engine step before "' + at.trim() + '"');
+    y = y.replace(at, () => step + at);
+  }
+  return y.replace('-- .niyamsutra/scripts ', () => '-- .niyamsutra/scripts .niyamsutra/VERSION ');
 }
 function dependabot() {
   const E = [['package.json', 'npm'], ['requirements.txt', 'pip'], ['pyproject.toml', 'pip'], ['Pipfile', 'pip'], ['go.mod', 'gomod'], ['Cargo.toml', 'cargo'], ['composer.json', 'composer'], ['Gemfile', 'bundler'], ['pom.xml', 'maven'], ['build.gradle', 'gradle'], ['build.gradle.kts', 'gradle'], ['pubspec.yaml', 'pub'], ['mix.exs', 'mix'], ['Package.swift', 'swift'], ['Dockerfile', 'docker']];
