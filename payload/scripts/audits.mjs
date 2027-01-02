@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { ROOT, SRC, ASD, git, read, die, rel, readCapped } from './lib.mjs';
+import { SCRIPTS, ROOT, SRC, git, read, die, rel, readCapped } from './lib.mjs';
 
 const CODE = /\.(js|jsx|mjs|cjs|ts|tsx|py|go|java|cs|rb|php|rs|kt|swift|c|cc|cpp|h)$/i;
 const GENERATED = /(^|\/)(node_modules|vendor|dist|build|coverage|\.next|\.git|\.niyamsutra\/(scripts|src|docs|ci|data|reports)|ready)\/|\.min\.|\.d\.ts$|package-lock|\.lock$/i;
@@ -81,7 +81,7 @@ function testaudit(a) {
   process.exitCode = (nF || !tf.length) && a.strict ? 1 : 0;
 }
 
-const KNOWN = () => { const s = read(path.join(ASD, 'scripts', 'niyamsutra.mjs')); const m = /const MAP = \{([^}]*)\}/s.exec(s); return new Set(m ? [...m[1].matchAll(/'?([\w-]+)'?\s*:/g)].map((x) => x[1]).concat(['version', 'hook', 'help']) : []); };
+const KNOWN = () => { const s = read(path.join(SCRIPTS, 'niyamsutra.mjs')); const m = /const MAP = \{([^}]*)\}/s.exec(s); return new Set(m ? [...m[1].matchAll(/'?([\w-]+)'?\s*:/g)].map((x) => x[1]).concat(['version', 'hook', 'help']) : []); };
 function skill(a) {
   if ((a._[0] || 'lint') !== 'lint') die('usage: skill lint [name]');
   const dir = path.join(SRC, 'skills'); if (!fs.existsSync(dir)) die('no skills folder at ' + rel(dir));

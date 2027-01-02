@@ -119,7 +119,8 @@
     "check:publish": "node tools/publish-check.mjs",
     "accept:main-health": "node tests/accept/main-health.mjs",
     "accept:fast-selftest": "node tests/accept/fast-selftest.mjs",
-    "accept:uninstall": "node tests/accept/uninstall.mjs"
+    "accept:uninstall": "node tests/accept/uninstall.mjs",
+    "accept:engine-loader": "node tests/accept/engine-loader.mjs"
   },
   "keywords": [
     "agentic-sdlc",

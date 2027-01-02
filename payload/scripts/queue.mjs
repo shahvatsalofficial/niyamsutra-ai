@@ -10,7 +10,7 @@
 // Needs the gh CLI logged in. Why a train: two PRs that are each green can break main together; the train re-tests every PR on top of the one before it.
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { ASD, readLedger, putRecord, newId, me, die, humanOnly } from './lib.mjs';
+import { SCRIPTS, readLedger, putRecord, newId, me, die, humanOnly } from './lib.mjs';
 import { allow } from './net.mjs';
 
 const gh = (x) => (process.env.NIYAMSUTRA_GH_JS ? spawnSync(process.execPath, [process.env.NIYAMSUTRA_GH_JS, ...x], { encoding: 'utf8' }) : (allow('https://github.com', { kind: 'gh', why: 'gh ' + x.slice(0, 2).join(' ') }), spawnSync('gh', x, { encoding: 'utf8' })));
@@ -37,7 +37,7 @@ export async function run(a) {
   const q = latest();
   if (!q.length) { console.log('the merge queue is empty'); return; }
   const wait = Math.min(120, Math.max(1, +a.wait || 20));
-  const asd = path.join(ASD, 'scripts', 'niyamsutra.mjs');
+  const asd = path.join(SCRIPTS, 'niyamsutra.mjs');
   let merged = 0;
   for (const r of q) {
     const v = gh(['pr', 'view', r.pr, '--json', 'state,isDraft,baseRefName']);

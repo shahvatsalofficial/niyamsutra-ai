@@ -4,6 +4,7 @@
 // Entry point of the npm package (`npx niyamsutra`). Package commands run from the package folder; every other command is
 // handed to the kit already installed in the current project (.niyamsutra), so the project's own version decides.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +25,7 @@ Add it to a project
   one-click [folder] [--yes] [--dry-run]
                                guided setup: detect tools, install, review, scan
   uninstall [folder]           take the kit out again (a person only; files you edited stay)
+  engine                       put this version's engine in your user folder (for projects without their own copy)
   upgrade [folder] [--yes]     bring an installed project to version ${VERSION}
 
 Inside an installed project (runs that project's kit)
@@ -81,6 +83,12 @@ function main(argv) {
     case 'init':
     case 'install':
       return run(path.join(PKG, 'install.mjs'), rest);
+    case 'engine': { // the per-user copy that projects without their own engine run
+      const dir = path.join(process.env.NIYAMSUTRA_ENGINES || path.join(os.homedir(), '.niyamsutra', 'engines'), VERSION);
+      fs.cpSync(path.join(PKG, 'payload'), dir, { recursive: true });
+      console.log(`NiyamSutra: engine ${VERSION} is ready in ${dir}`);
+      return 0;
+    }
     case 'uninstall':
       return run(path.join(PKG, 'payload', 'scripts', 'uninstall.mjs'), rest);
     case 'scan':
