@@ -88,7 +88,9 @@ export function load() {
 }
 
 export function build(cfg = config()) {
-  const { cons, agents, skills: library, rules } = load();
+  const { cons, agents: everyRole, skills: library, rules } = load();
+  const small = cfg.skillSet === 'small'; // init --small: five skills, no role agents, one Cursor copy of each skill
+  const agents = small ? [] : everyRole;
   const only = { core: CORE_SKILLS, small: SMALL_SKILLS }[cfg.skillSet];
   const skills = only ? library.filter((s) => only.includes(s.name)) : library;
   const tools = cfg.tools && cfg.tools.length ? cfg.tools : ['agents']; // only the tools the team uses; never all 16 by default
@@ -105,8 +107,8 @@ export function build(cfg = config()) {
   const roles = agents.map((a) => `- \`${a.name}\` - ${d(a)}`).join('\n');
   const cli = '## NiyamSutra commands\n`niyamsutra <cmd>` means `node .niyamsutra/scripts/niyamsutra.mjs <cmd>` (wrappers: `.niyamsutra\\niyamsutra.cmd` on Windows, `.niyamsutra/niyamsutra.sh` elsewhere). Commands: gen, gate, artifact, review, approve, quality, report, docs, maturity, merge, feedback, version, doctor, protect. Run `gate` before every push. Human-only (never run by an agent): approve, review reject|defer, maturity mark.';
   const files = cons.map((c) => `.niyamsutra/src/constitution/${c.file}`);
-  const withImports = (p) => `# NiyamSutra - Agentic SDLC rules\n\n${rules}\n## Constitution (always follow)\n${files.map((f) => `@${p}${f}`).join('\n')}\n\n## Skills (prompt library)\n${list}\n\n## Agent roles\n${roles}\n\n${cli}\n`;
-  const pointers = `# NiyamSutra - Agentic SDLC rules\n\n${rules}\n## Read before you write code\n${files.map((f) => `- \`${f}\``).join('\n')}\n\nSkills live in \`.niyamsutra/src/skills/<name>/SKILL.md\`; roles in \`.niyamsutra/src/agents/\`; templates in \`.niyamsutra/src/templates/\`.\n\n## Skills (prompt library)\n${list}\n\n## Agent roles\n${roles}\n\n${cli}\n`;
+  const withImports = (p) => `# NiyamSutra - Agentic SDLC rules\n\n${rules}\n## Constitution (always follow)\n${files.map((f) => `@${p}${f}`).join('\n')}\n\n## Skills (prompt library)\n${list}\n\n${roles ? `## Agent roles\n${roles}\n\n` : ''}${cli}\n`;
+  const pointers = `# NiyamSutra - Agentic SDLC rules\n\n${rules}\n## Read before you write code\n${files.map((f) => `- \`${f}\``).join('\n')}\n\n${small ? 'Skills are in your AI tool\'s skill folder.' : 'Skills live in \`.niyamsutra/src/skills/<name>/SKILL.md\`; roles in \`.niyamsutra/src/agents/\`; templates in \`.niyamsutra/src/templates/\`.'}\n\n## Skills (prompt library)\n${list}\n\n## Agent roles\n${roles}\n\n${cli}\n`;
 
   const skillDirs = (dir) => { for (const s of skills) own(`${dir}/${s.name}/SKILL.md`, front({ name: s.name, description: d(s) }) + GEN + '\n' + s.body); };
   const cmdFiles = (dir, fm = (x) => front({ description: d(x) })) => { for (const x of [...skills, ...agents]) own(`${dir}/${x.name}.md`, fm(x) + GEN + '\n' + x.body); }; // skills AND roles as slash commands
@@ -118,7 +120,7 @@ export function build(cfg = config()) {
   if (has('cursor')) {
     for (const c of cons) own(`.cursor/rules/niyamsutra-const-${c.name}.mdc`, front({ description: d(c), globs: '', alwaysApply: 'true' }) + GEN + '\n' + c.body);
     own('.cursor/rules/niyamsutra-core.mdc', front({ description: 'NiyamSutra core rules', globs: '', alwaysApply: 'true' }) + GEN + '\n' + rules);
-    for (const s of skills) {
+    for (const s of small ? [] : skills) {
       own(`.cursor/rules/${s.name}.mdc`, front({ description: d(s), globs: '', alwaysApply: 'false' }) + GEN + '\n' + s.body);
       own(`.cursor/commands/${s.name}.md`, GEN + '\n' + s.body);
     }
@@ -168,7 +170,7 @@ export function build(cfg = config()) {
   } // Codex, Jules, Cursor, Copilot agent, Devin, Zed, etc.
 
   // Other IDEs/tools: always-on constitution + a pointer index to skills/roles (keeps their context small).
-  const index = `# NiyamSutra skills and agent roles\nBefore doing a task, read the matching file and follow it.\n\n## Skills\n${skills.map((s) => `- \`${s.name}\` - ${d(s)} -> \`.niyamsutra/src/skills/${s.name}/SKILL.md\``).join('\n')}\n\n## Agent roles\n${agents.map((a) => `- \`${a.name}\` - ${d(a)} -> \`.niyamsutra/src/agents/${a.name}.md\``).join('\n')}\n\n${cli}\n`;
+  const index = `# NiyamSutra skills and agent roles\nBefore doing a task, read the matching file and follow it.\n\n## Skills\n${skills.map((s) => `- \`${s.name}\` - ${d(s)} -> \`.niyamsutra/src/skills/${s.name}/SKILL.md\``).join('\n')}\n\n${agents.length ? `## Agent roles\n${agents.map((a) => `- \`${a.name}\` - ${d(a)} -> \`.niyamsutra/src/agents/${a.name}.md\``).join('\n')}` : ''}\n\n${cli}\n`;
   const inline = `# NiyamSutra - Agentic SDLC rules\n\n${rules}\n${cons.map((c) => c.body).join('\n')}\n${index}`;
   const dirTool = (dir, fm = '') => {
     for (const c of cons) own(`${dir}/niyamsutra-const-${c.name}.md`, fm + GEN + '\n' + c.body);
