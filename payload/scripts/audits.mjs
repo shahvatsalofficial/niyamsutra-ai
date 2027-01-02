@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { SCRIPTS, ROOT, SRC, ASD, git, read, die, rel, readCapped } from './lib.mjs';
+import { SCRIPTS, ROOT, SRC, git, read, die, rel, readCapped } from './lib.mjs';
 
 const CODE = /\.(js|jsx|mjs|cjs|ts|tsx|py|go|java|cs|rb|php|rs|kt|swift|c|cc|cpp|h)$/i;
 const GENERATED = /(^|\/)(node_modules|vendor|dist|build|coverage|\.next|\.git|\.niyamsutra\/(scripts|src|docs|ci|data|reports)|ready)\/|\.min\.|\.d\.ts$|package-lock|\.lock$/i;

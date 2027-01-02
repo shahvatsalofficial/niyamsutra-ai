@@ -10,7 +10,7 @@
 // Needs the gh CLI logged in. Why a train: two PRs that are each green can break main together; the train re-tests every PR on top of the one before it.
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { SCRIPTS, ASD, readLedger, putRecord, newId, me, die, humanOnly } from './lib.mjs';
+import { SCRIPTS, readLedger, putRecord, newId, me, die, humanOnly } from './lib.mjs';
 import { allow } from './net.mjs';
 
 const gh = (x) => (process.env.NIYAMSUTRA_GH_JS ? spawnSync(process.execPath, [process.env.NIYAMSUTRA_GH_JS, ...x], { encoding: 'utf8' }) : (allow('https://github.com', { kind: 'gh', why: 'gh ' + x.slice(0, 2).join(' ') }), spawnSync('gh', x, { encoding: 'utf8' })));
