@@ -127,6 +127,10 @@ One source of rules, ${nSkills} skills, ${nRoles} roles and ${nTemplates} templa
 
 How the parts fit: [architecture](documents/niyamsutra/06-architecture.md). Everyday cases: [real-world scenarios](documents/niyamsutra/17-scenarios.md).
 
+## Uninstall
+
+\`npx niyamsutra uninstall\` removes what \`init\` added and puts back what it changed. A file you edited since then is kept and listed. It runs only in your own terminal, not in an AI agent shell. Projects installed with 0.4.0 or older have no install record, so remove those by hand.
+
 ## Reports
 
 A gate report per branch and a maturity report. Open the samples from a clone: [gate report](documents/samples/sample-gate-report.html), [maturity report](documents/samples/sample-maturity-report.html). All samples are captured from real runs by \`node tools/build-samples.mjs\`.

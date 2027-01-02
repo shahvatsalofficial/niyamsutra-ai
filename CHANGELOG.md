@@ -2,6 +2,10 @@
 
 All notable changes to NiyamSutra AI. Format: Keep a Changelog. Versioning: SemVer.
 
+## Unreleased
+
+- `uninstall` command: takes the kit out and restores what `init` changed.
+
 ## [Unreleased]
 
 ## [0.4.0] - 2026-12-31

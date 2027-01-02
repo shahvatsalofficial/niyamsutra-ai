@@ -23,6 +23,7 @@ Add it to a project
                                install .niyamsutra and the files for your AI tools
   one-click [folder] [--yes] [--dry-run]
                                guided setup: detect tools, install, review, scan
+  uninstall [folder]           take the kit out again (a person only; files you edited stay)
   upgrade [folder] [--yes]     bring an installed project to version ${VERSION}
 
 Inside an installed project (runs that project's kit)
@@ -60,7 +61,7 @@ function main(argv) {
   }
   const [cmd = 'help', ...rest] = argv;
   const wantsHelp = rest.includes('--help') || rest.includes('-h');
-  if (wantsHelp && ['init', 'install', 'scan', 'one-click', 'upgrade'].includes(cmd)) {
+  if (wantsHelp && ['init', 'install', 'uninstall', 'scan', 'one-click', 'upgrade'].includes(cmd)) {
     console.log(HELP);
     return 0;
   }
@@ -80,6 +81,8 @@ function main(argv) {
     case 'init':
     case 'install':
       return run(path.join(PKG, 'install.mjs'), rest);
+    case 'uninstall':
+      return run(path.join(PKG, 'uninstall.mjs'), rest);
     case 'scan':
       return run(path.join(PKG, 'scan.mjs'), rest);
     case 'one-click':

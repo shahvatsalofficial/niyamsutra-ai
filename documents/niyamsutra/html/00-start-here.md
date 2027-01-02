@@ -9,6 +9,10 @@ NiyamSutra AI puts **one rulebook, one quality gate and one human approval step*
 
 ![The journey of one change from request to merge](../../img/journey.svg)
 
+## Uninstall
+
+`npx niyamsutra uninstall` removes what `init` added and puts back what it changed. A file you edited since then is kept and listed. It runs only in your own terminal, not in an AI agent shell. Projects installed with 0.4.0 or older have no install record, so remove those by hand.
+
 ## New here?
 
 **What it is.** A free kit that lives in your repository. It gives every AI coding tool the same rules, checks each change, and records which person approved it.
