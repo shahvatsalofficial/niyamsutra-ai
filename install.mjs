@@ -10,6 +10,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { snapshot, record } from './payload/scripts/uninstall.mjs';
 import { isProject, findProjects, isKit } from './projects.mjs';
 
 const KIT = path.dirname(fileURLToPath(import.meta.url));
@@ -152,6 +153,10 @@ const top = sh('git', ['rev-parse', '--show-toplevel']).stdout.trim();
 const inSub = !!top && real(top) !== real(target);
 const natv = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
 const relSub = inSub ? path.relative(natv(top), natv(target)).split(path.sep).join('/') : '';
+
+// what the project looked like before, so that `uninstall` can put it back
+const before = snapshot(target);
+let hooksSet = '';
 
 // ---------- 3. copy payload with a manifest (safe upgrades) ----------
 const { c: cmds, stack, keys, nodeDirs } = detect();
@@ -319,7 +324,7 @@ if (!a['no-hooks']) {
   if (!a['no-git-config']) {
     if (top) {
       const cur = sh('git', ['config', 'core.hooksPath']).stdout.trim();
-      if (!cur || cur === hp) { sh('git', ['config', 'core.hooksPath', hp]); hooks = `active (core.hooksPath=${hp})`; }
+      if (!cur || cur === hp) { sh('git', ['config', 'core.hooksPath', hp]); if (!cur) hooksSet = hp; hooks = `active (core.hooksPath=${hp})`; }
       else hooks = `NOT set: core.hooksPath is already "${cur}" - call ${hp}/* from it`;
     } else hooks = `files written; run "git init" then "git config core.hooksPath ${hp}"`;
   } else hooks += ` (run: git config core.hooksPath ${hp})`;
@@ -381,6 +386,7 @@ fs.writeFileSync(T('.niyamsutra/.kit-manifest.json'), JSON.stringify(manifest, n
 // ---------- 9. generate tool files + first docs refresh ----------
 const g = spawnSync(process.execPath, [T('.niyamsutra/scripts/niyamsutra.mjs'), 'docs'], { encoding: 'utf8' });
 log((g.stdout || g.stderr || '').trim());
+record(target, before, hooksSet);
 if (a.quiet && notes.length) console.log('NiyamSutra NOTES:\n  - ' + notes.join('\n  - '));
 log(`
 NiyamSutra kit ${VERSION} ${prevVersion && prevVersion !== VERSION ? `(upgraded from ${prevVersion})` : prevVersion ? '(re-installed)' : 'installed'} in ${target}${inSub ? `  [sub-folder "${relSub}" of repo ${top}]` : ''}

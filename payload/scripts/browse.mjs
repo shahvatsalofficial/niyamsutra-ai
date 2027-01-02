@@ -86,6 +86,7 @@ class Cdp {
 const getJson = (port, p, method = 'GET') => new Promise((resolve, reject) => { const r = localRequest({ host: '127.0.0.1', port, path: p, method, timeout: 5000 }, (res) => { let s = ''; res.on('data', (d) => (s += d)); res.on('end', () => { try { resolve(JSON.parse(s)); } catch { resolve(s); } }); }); r.on('error', reject); r.on('timeout', () => { r.destroy(); reject(new Error('timeout')); }); r.end(); });
 
 // ---------------- find and start the browser ----------------
+export const START_WAIT_MS = 60_000; // a busy machine can need far more than a few seconds
 export function findBrowser() {
   if (process.env.NIYAMSUTRA_BROWSER && fs.existsSync(process.env.NIYAMSUTRA_BROWSER)) return process.env.NIYAMSUTRA_BROWSER;
   const win = ['PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA'].map((k) => process.env[k]).filter(Boolean);
@@ -105,8 +106,12 @@ async function startBrowser({ headed = false, profile = profileDir(), keep = tru
   const child = spawn(exe, args, { detached: true, stdio: 'ignore', windowsHide: true });
   child.unref();
   let port = 0;
-  for (let i = 0; i < 100 && !port; i++) { await sleep(150); try { port = +fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { /* not yet */ } if (child.exitCode !== null) break; }
-  if (!port) die('the browser did not start (no DevTools port). If it is already open with this profile, run: browse stop');
+  for (let i = 0; i < START_WAIT_MS / 150 && !port; i++) { await sleep(150); try { port = +fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { /* not yet */ } if (child.exitCode !== null) break; }
+  if (!port) {
+    const why = child.exitCode === null ? 'no DevTools port' : 'it quit with exit code ' + child.exitCode;
+    child.kill(); // never leave a hidden browser behind
+    die('the browser did not start (' + why + '). If it is already open with this profile, run: browse stop');
+  }
   return { pid: child.pid, port, exe, headed, profile, started: new Date().toISOString(), tab: 0, lastUsed: Date.now(), keep };
 }
 async function killBrowser(st) {

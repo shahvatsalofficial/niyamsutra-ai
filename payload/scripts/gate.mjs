@@ -453,7 +453,7 @@ export async function run(a) {
 const stagedFiles = () => git(['diff', '--cached', '--name-only', '--relative']).split('\n').filter(Boolean);
 const dirtyGenerated = () => git(['status', '--porcelain', '--', '.niyamsutra/src', '.niyamsutra/niyamsutra.config.json', ...generate(config(), true)]).split('\n').filter(Boolean);
 
-const HUMAN_ONLY = /niyamsutra(\.mjs|\.cmd|\.sh)?\s+(approve\b|maturity\s+(mark|unmark)\b|review\s+(reject|defer)\b|guard\s+(unfreeze|careful\s+off)\b|browse\s+(login|reset)\b|browse\s+compare\b[^\n]*--update|queue\s+run\b[^\n]*--yes|release\s+stamp\b|eval\s+lock\b|team\s+init\b|decision\s+redact\b|upgrade\b[^\n]*--yes|export\b[^\n]*--install|second-opinion\b[^\n]*--send-anyway)/i;
+const HUMAN_ONLY = /niyamsutra(\.mjs|\.cmd|\.sh)?\s+(approve\b|uninstall\b|maturity\s+(mark|unmark)\b|review\s+(reject|defer)\b|guard\s+(unfreeze|careful\s+off)\b|browse\s+(login|reset)\b|browse\s+compare\b[^\n]*--update|queue\s+run\b[^\n]*--yes|release\s+stamp\b|eval\s+lock\b|team\s+init\b|decision\s+redact\b|upgrade\b[^\n]*--yes|export\b[^\n]*--install|second-opinion\b[^\n]*--send-anyway)/i;
 
 // git + Claude Code hooks
 // the one rule engine for an agent's shell command: -> null (allow) | { level: 'deny' | 'ask', why }
